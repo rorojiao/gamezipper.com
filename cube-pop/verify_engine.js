@@ -18,6 +18,7 @@ const g = bootGame('cube-pop', { inject: {
     objIdx: () => objIdx,
     objs: () => cells.objectives,
     busy: () => busy,
+    levels: () => LEVELS,
     group: (r, c) => findGroup(r, c, grid[r][c]).length,
     cell: () => cell,
   };`,
@@ -30,6 +31,21 @@ const cv = () => g.els.game;
 T('boot-clean', g.loadErrors.length === 0, JSON.stringify(g.loadErrors[0] || '').slice(0, 120));
 const N = g.call('__U.n()');
 T('levels-exist', N === 30, 'n=' + N);
+
+// Static gate: objective collect colors must be inside the level's palette
+// (R1223: L5/L11 shipped collect colors >= palette size => provably unwinnable).
+{
+  const LEVELS = g.call('__U.levels()') || [];
+  if (!Array.isArray(LEVELS) || LEVELS.length !== 30) { T('objectives-within-palette', false, 'LEVELS not visible via harness: ' + JSON.stringify(LEVELS).slice(0, 60)); }
+  else {
+  const bad = [];
+  LEVELS.forEach((d, i) => {
+    const lv = i + 1, colors = Math.min(5, 3 + Math.floor((lv - 1) / 6));
+    (d.objectives || []).forEach(o => { if (o.color !== undefined && o.color >= colors) bad.push('L' + lv + ':' + JSON.stringify(o)); });
+  });
+  T('objectives-within-palette', bad.length === 0, bad.slice(0, 4).join(' | '));
+  }
+}
 
 const settle = (frames) => { for (let f = 0; f < (frames || 40) && g.call('__U.busy()'); f++) g.pump(1); g.pump(3); };
 
@@ -124,12 +140,21 @@ const solved = [];
  * reported in their own field (`extra.unwon`) and the gate's own failure
  * text stays in `fails`. */
 const unwon = [];
-for (let lv = 1; lv <= N; lv++) {
+// CP_ATTEMPTS / CP_LEVELS env overrides: deep-retry specific levels to
+// distinguish stochastic bot misses from genuinely unwinnable objectives.
+const ATTEMPTS = parseInt(process.env.CP_ATTEMPTS || '12', 10);
+const ONLY = (process.env.CP_LEVELS || '').split(',').map(s => parseInt(s, 10)).filter(Number.isFinite);
+const LVSET = ONLY.length ? ONLY : Array.from({ length: N }, (_, i) => i + 1);
+for (const lv of LVSET) {
   let ok = false;
-  for (let t = 0; t < 12 && !ok; t++) ok = attempt(lv);
+  for (let t = 0; t < ATTEMPTS && !ok; t++) ok = attempt(lv);
   if (ok) solved.push(lv); else unwon.push('L' + lv + ' objectives not met');
 }
-T('levels-won', solved.length >= N - 3, solved.length + '/' + N + ' won:[' + solved.join(',') + '] missing:[' + [...Array(N).keys()].map(x => x + 1).filter(x => !solved.includes(x)).join(',') + ']'); // random boards; 3-level allowance
+if (ONLY.length) {
+  T('deep-retry-won', solved.length === ONLY.length, solved.join(',') + ' won of [' + ONLY.join(',') + '] attempts=' + ATTEMPTS);
+} else {
+  T('levels-won', solved.length >= N - 3, solved.length + '/' + N + ' won:[' + solved.join(',') + '] missing:[' + [...Array(N).keys()].map(x => x + 1).filter(x => !solved.includes(x)).join(',') + ']'); // random boards; 3-level allowance
+}
 
 T('no-vm-errors', !(g.sandbox.__errors || []).some(e => /TypeError|ReferenceError/.test(e)),
   JSON.stringify((g.sandbox.__errors || []).find(e => /TypeError|ReferenceError/.test(e)) || '').slice(0, 120));
