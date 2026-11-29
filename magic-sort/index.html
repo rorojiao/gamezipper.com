@@ -1778,15 +1778,15 @@ function saveDailyReward() {
     localStorage.setItem("magicSort_v2", JSON.stringify(d));
   } catch (e) {}
 }
-function claimDailyReward() {
+function claimDailyReward(claimSource) {
   const today = getDailySeed();
   if (dailyRewardClaimed[today]) return false;
   dailyRewardClaimed[today] = true;
   extraTubeUses += 1; // gift: +1 extra tube
   saveSave();
   saveDailyReward();
-  // [MS-tracker R643] daily reward claim event
-  try { _msSend('ms_daily_reward_claimed', { streak: streakCount, totalTubes: extraTubeUses }); } catch(e){}
+  // [MS-tracker R643] daily reward claim event (R1228: +source for shown→claim funnel)
+  try { _msSend('ms_daily_reward_claimed', { streak: streakCount, totalTubes: extraTubeUses, source: claimSource || 'unknown' }); } catch(e){}
   // [R672] Celebrate: spawn confetti burst + trigger tube counter pulse animation
   try {
     spawnConfetti();
@@ -1804,6 +1804,17 @@ loadDailyReward();
 
 // ─── Daily Reward popup state ───
 let dailyRewardOpen = false;
+// R1228 (2026-11-30): idle auto-claim for the WIN-CARD offer only.
+// BI evidence: first-win exit leak — 45 lv0 starts vs 16 lv1 starts (lifetime,
+// humans). The win-card popup blocks R1057 auto-advance (by design, "never yank
+// the board"), and NO-TAP users (rgey9lub3w: won lv0, left 5s post-win, no claim)
+// get NEITHER the reward NOR the next level. A tap anywhere already claims (R731),
+// so the unclaimed residue is exactly the idle segment. Fix: win-card popups
+// auto-claim + close 2s after opening, which restores the compulsion loop
+// (veil countdown + auto-advance resume) and guarantees the reward lands.
+// Menu-path popups keep manual claim (no autoAt).
+let dailyRewardAutoAt = 0;
+const DAILY_REWARD_AUTOCLAIM_MS = 2000;
 // R1168 (2026-11-18): impression instrumentation. R1156-class lesson: a feature
 // with 0 events for 4 weeks straight (lifetime claims died exactly at the R980
 // deploy, 31 before) could not be diagnosed as "never shown" vs "shown, ignored"
@@ -1811,6 +1822,8 @@ let dailyRewardOpen = false;
 function maybeShowDailyReward(source) {
   if (!dailyRewardClaimed[getDailySeed()]) {
     dailyRewardOpen = true;
+    // R1228: win-card offers auto-claim after an idle window (see update()).
+    dailyRewardAutoAt = (source === 'win_card') ? Date.now() + DAILY_REWARD_AUTOCLAIM_MS : 0;
     try { _msSend('ms_daily_reward_popup_shown', { source: source || 'menu' }); } catch(e){}
   }
 }
@@ -4820,6 +4833,15 @@ function renderDailyRewardPopup() {
   X.textAlign = "center";
   X.textBaseline = "middle";
   X.fillText("CLAIM", btnX + btnW / 2, btnY + btnH / 2);
+
+  // R1228: idle auto-claim countdown (win-card offer only) — tells idle users
+  // they don't have to do anything; the reward lands and play resumes.
+  if (dailyRewardAutoAt) {
+    const rem = Math.max(0, Math.ceil((dailyRewardAutoAt - Date.now()) / 1000));
+    X.fillStyle = "rgba(255,165,2,0.9)";
+    X.font = `600 11px 'Nunito',sans-serif`;
+    X.fillText(`✨ auto-adding in ${rem}s — keep playing`, cx + cardW / 2, cy + 152);
+  }
 }
 
 function handleDailyRewardTap(px, py) {
@@ -4835,7 +4857,8 @@ function handleDailyRewardTap(px, py) {
   if (hitTest(px, py, btnX, btnY, btnW, btnH)) {
     // [MS-tracker R643] daily reward popup opened (claimDailyReward fires its own claimed event)
     try { _msSend('ms_daily_reward_popup_claimed', { source: 'menu_popup' }); } catch(e){}
-    claimDailyReward();
+    dailyRewardAutoAt = 0;
+    claimDailyReward('claim_button');
     dailyRewardOpen = false;
     sfxWin();
     toastMsg = { text: "🎁 +1 Extra Tube claimed!", timer: 120, color: "#ffa502" };
@@ -4850,7 +4873,8 @@ function handleDailyRewardTap(px, py) {
     // popup_claimed with source='outside_tap_auto' for BI A/B tracking, and
     // claimDailyReward() is idempotent on the seed key.
     try { _msSend('ms_daily_reward_popup_claimed', { source: 'outside_tap_auto' }); } catch(e){}
-    claimDailyReward();
+    dailyRewardAutoAt = 0;
+    claimDailyReward('outside_tap_auto');
     dailyRewardOpen = false;
     sfxWin();
     toastMsg = { text: "🎁 +1 Extra Tube claimed!", timer: 120, color: "#ffa502" };
@@ -6429,6 +6453,18 @@ function update(dt) {
       transitionAlpha = 0;
       transitionScale = 1;
     }
+  }
+
+  // R1228: idle auto-claim for the win-card daily-reward popup (2s after open).
+  // Placed BEFORE the win auto-advance check so the same tick that closes the
+  // popup can also resume the R1057 advance on its next guard pass.
+  if (dailyRewardOpen && dailyRewardAutoAt && Date.now() >= dailyRewardAutoAt) {
+    dailyRewardAutoAt = 0;
+    try { _msSend('ms_daily_reward_popup_claimed', { source: 'idle_auto_claim' }); } catch(e){}
+    claimDailyReward('idle_auto_claim');
+    dailyRewardOpen = false;
+    try { sfxWin(); } catch(e){}
+    toastMsg = { text: "🎁 +1 Extra Tube auto-added!", timer: 120, color: "#ffa502" };
   }
 
   // R1057: win-card idle -> auto-start next level (competitor compulsion loop;
