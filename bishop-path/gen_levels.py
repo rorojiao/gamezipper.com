@@ -192,6 +192,12 @@ def main():
     ]
 
     level_id = 0
+    # R470 d21 guard: cross-level board dedup. Beginner tier has walls_count=0,
+    # so two draws with the same start/goal pair produce the IDENTICAL puzzle
+    # (found on seed 20260920: Beginner 2 == Beginner 3, player meets the same
+    # board twice — d21 dup-levels class). Identity = all rule-bearing fields
+    # (n/walls/start/goal); length/solution_path are derived from those.
+    seen = set()
     for tier_name, n, walls_count, count in tier_specs:
         attempts = 0
         tier_count = 0
@@ -200,6 +206,10 @@ def main():
             lvl = generate_level(n, walls_count, rng)
             if lvl is None:
                 continue
+            sig = (lvl['n'], tuple(map(tuple, lvl['walls'])), tuple(lvl['start']), tuple(lvl['goal']))
+            if sig in seen:
+                continue
+            seen.add(sig)
             lvl['id'] = level_id
             lvl['name'] = f'{tier_name} {tier_count + 1}'
             lvl['tier'] = tier_name
