@@ -25,18 +25,18 @@ function bfsShortest(n, wallsSet, start, goal) {
         if (nr < 0 || nr >= n || nc < 0 || nc >= n) break;
         if (wallsSet.has(key(nr, nc))) break;
         const nxtKey = key(nr, nc);
-        if (visited.has(nxtKey)) {
-          step++;
-          continue;
+        if (!visited.has(nxtKey)) {
+          visited.set(nxtKey, { parent: cur, len: curLen + 1 });
+          if (nr === goal[0] && nc === goal[1]) {
+            found = [nr, nc];
+            break;
+          }
+          queue.push([nr, nc]);
         }
-        visited.set(nxtKey, { parent: cur, len: curLen + 1 });
-        if (nr === goal[0] && nc === goal[1]) {
-          found = [nr, nc];
-          queue.length = 0;
-          break;
-        }
-        queue.push([nr, nc]);
-        break;
+        step++;  // R469 FIX: engine rule — the player may stop at ANY empty
+                 // cell along the ray, so keep sliding and record all landings.
+                 // (Old code stopped at the first unvisited cell, modelling a
+                 // non-minimal shortest path.)
       }
       if (found) break;
     }
@@ -89,10 +89,13 @@ function findAllShortest(n, wallsSet, start, goal) {
             if (nr === goal[0] && nc === goal[1]) {
               foundLen = visited.get(nxtKey);
             }
-            break;
-          } else {
-            step++;
+          } else if (visited.get(nxtKey) === visited.get(key(cur[0], cur[1])) + 1) {
+            const ps = parents.get(nxtKey) || [];
+            const ck = key(cur[0], cur[1]);
+            if (!ps.some(p => key(p[0], p[1]) === ck)) ps.push(cur);
+            parents.set(nxtKey, ps);
           }
+          step++;  // R469 FIX: engine rule — stop at ANY empty cell along ray
         }
       }
     }

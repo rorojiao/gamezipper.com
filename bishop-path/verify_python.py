@@ -32,16 +32,13 @@ def bfs_shortest(n, walls_set, start, goal):
                 if not (0 <= nr < n and 0 <= nc < n): break
                 if (nr, nc) in walls_set: break
                 nxt = (nr, nc)
-                if nxt in visited:
-                    step += 1
-                    continue
-                visited[nxt] = (cur, cur_len + 1)
-                if nxt == tuple(goal):
-                    found = nxt
-                    queue.clear()
-                    break
-                queue.append(nxt)
-                break
+                if nxt not in visited:
+                    visited[nxt] = (cur, cur_len + 1)
+                    if nxt == tuple(goal):
+                        found = nxt
+                        break
+                    queue.append(nxt)
+                step += 1  # R469 FIX: engine rule — stop at ANY empty cell along ray
             if found: break
         if found: break
     if not found: return None, None
@@ -80,9 +77,10 @@ def find_all_shortest(n, walls_set, start, goal):
                         next_layer.append(nxt)
                         if nxt == tuple(goal):
                             found_len = visited[nxt]
-                        break
-                    else:
-                        step += 1
+                    elif visited[nxt] == visited[cur] + 1:
+                        if cur not in parents[nxt]:
+                            parents[nxt].append(cur)
+                    step += 1  # R469 FIX: engine rule — stop at ANY empty cell along ray
         if not next_layer: break
         layers.append(next_layer)
         if found_len is not None: break

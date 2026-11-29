@@ -38,7 +38,13 @@ def bfs_shortest(n, walls_set, start, goal):
         cur_len = visited[cur][1]
 
         for dr, dc in DIRS:
-            # Slide from cur along this diagonal
+            # Slide from cur along this diagonal.
+            # FIX R469: the engine (isBishopMove) lets the player stop at ANY
+            # empty cell along the ray, so every empty cell on the ray is a
+            # legal 1-move landing. The old model stopped recording after the
+            # first unvisited cell per ray, which made stored solution_path a
+            # NON-minimal path under the engine's own rules (P1: a player who
+            # found the true minimum was scored non-optimal).
             step = 1
             while True:
                 nr, nc = cur[0] + dr * step, cur[1] + dc * step
@@ -47,17 +53,15 @@ def bfs_shortest(n, walls_set, start, goal):
                 if (nr, nc) in walls_set:
                     break  # wall blocks
                 nxt = (nr, nc)
-                if nxt in visited:
-                    step += 1
-                    continue  # can pass over visited, but not stop
-                visited[nxt] = (cur, cur_len + 1)
-                if nxt == tuple(goal):
-                    found = nxt
-                    queue.clear()
-                    break
-                queue.append(nxt)
-                break  # bishop path step stops at first unvisited cell on this diagonal
+                if nxt not in visited:
+                    visited[nxt] = (cur, cur_len + 1)
+                    if nxt == tuple(goal):
+                        found = nxt
+                        break
+                    queue.append(nxt)
+                step += 1  # pass over visited cells, keep sliding
             if found:
+                queue.clear()
                 break
         if found:
             break
@@ -106,13 +110,15 @@ def find_all_shortest(n, walls_set, start, goal):
                         next_layer.append(nxt)
                         if nxt == tuple(goal):
                             found_len = visited[nxt]
-                        break  # stop at first new cell
-                    else:
-                        step += 1  # can pass over visited cells
+                    elif visited[nxt] == visited[cur] + 1:
+                        if cur not in parents[nxt]:
+                            parents[nxt].append(cur)
+                    step += 1  # engine rule: can stop at ANY empty cell along ray
         if not next_layer:
             break
         layers.append(next_layer)
         if found_len is not None:
+            # finish processing current layer's remaining rays for equal-length parents
             break
 
     if found_len is None:
