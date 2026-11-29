@@ -73,7 +73,8 @@ g.pump(2);
 let cells = el(g, 'ls-grid').children.slice(-30);
 ck('levels: 30 cells', cells.length === 30, String(cells.length));
 ck('levels: L1 unlocked fresh', cells[0].classList.contains('unlocked') && !cells[0].classList.contains('completed'));
-ck('levels: L2 unlocked fresh', cells[1].classList.contains('unlocked'));
+// R468 P3 fix: fresh player must have ONLY L1 unlocked (old code double-counted +1).
+ck('levels: L2 locked fresh', cells[1].classList.contains('locked'));
 ck('levels: L3 locked fresh', cells[2].classList.contains('locked'));
 ck('levels: L30 locked fresh', cells[29].classList.contains('locked'));
 ck('levels: locked cell has no onclick', typeof cells[29].onclick !== 'function');
@@ -98,11 +99,11 @@ ck('reset: cancel hides modal', !el(g, 'reset-modal').classList.contains('show')
 g.key('ArrowUp');
 ck('input: keydown on menu is a no-op (no errors)', errs(g).length === 0, errs(g).join(' | '));
 
-// fresh Continue: maxUnlocked=1 -> loads Level 2
+// fresh Continue: R468 P3 fix -> loads Level 1 (idx0); old code skipped to L2
 click(g, 'btn-continue');
 ck('continue: game screen shown', shown(g, 'game-screen'));
-ck('continue: fresh loads L2 (idx1)', +el(g, 'hud-level').textContent === 2, String(el(g, 'hud-level').textContent));
-ck('continue: level name', el(g, 'level-name').textContent === 'Level 2');
+ck('continue: fresh loads L1 (idx0)', +el(g, 'hud-level').textContent === 1, String(el(g, 'hud-level').textContent));
+ck('continue: level name', el(g, 'level-name').textContent === 'Level 1');
 ck('continue: hud fish 0/0', el(g, 'hud-fish').textContent === '0/0');
 ck('dpad: hidden on non-touch', el(g, 'dpad').style.display === 'none');
 click(g, 'btn-game-menu');
