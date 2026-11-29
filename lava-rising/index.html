@@ -261,21 +261,39 @@ var enemyChance=t>=3?0.03+t*0.03:0;
 var rng=seededRNG(42+li*137);
 var plats=[];
 var ey=H-100;
+/* FIX(R1244): horizontal reachability. px was fully random per row: BFS over all 25 challenge
+ * levels (bounce apex vs ±85px drift budget) showed NO ladder reaches its own targetH and L1
+ * max climb = 0px — the next level only unlocks at 1 star (targetH*0.3), so challenge mode was
+ * soft-locked from level 1. New: chain anchor — every SAFE row is placed within ±70px horizontal
+ * of the previous chain row; spiky rows no longer consume a chain slot (they were guaranteed
+ * death rows) and become off-chain decoys at the same height. */
+var chX=W/2-56,chW=112;
 while(ey>-targetH-400){
 var pw=basePlatW+rng()*40;
-var px=rng()*(W-pw);
+var chLo=Math.max(0,chX-70-pw+28),chHi=Math.min(W-pw,chX+chW-28+70);
+if(chLo>chHi){chLo=chHi=Math.max(0,Math.min(W-pw,chX));}
+var px=plats.length===0?(W-pw)/2:chLo+rng()*(chHi-chLo);
 var ptype="normal";
 var r=rng();
-if(r<spikyChance)ptype="spiky";
-else if(r<spikyChance+breakableChance)ptype="breakable";
+var isSpikyDecoy=r<spikyChance;
+if(!isSpikyDecoy){
+if(r<spikyChance+breakableChance)ptype="breakable";
 else if(r<spikyChance+breakableChance+movingChance)ptype="moving";
 else if(r<spikyChance+breakableChance+movingChance+springChance)ptype="spring";
+}
 var hasCoin=rng()<0.3;
 var hasPowerup=rng()<0.08;
 var eType=null;
 if(rng()<enemyChance)eType=rng()<0.5?"bat":"rock";
 plats.push({x:px,y:ey,w:pw,type:ptype,coin:hasCoin,powerup:hasPowerup,enemy:eType,moveDir:rng()<0.5?-1:1,moveSpd:30+rng()*40,broken:false,breakT:0});
-ey-=platGap+rng()*30;
+chX=px;chW=pw;
+if(isSpikyDecoy){
+var dw=70+rng()*40;
+var dl=px+pw+90,dd=px-dw-90;
+var dx=(dl+dw<=W)?dl:(dd>=0?dd:-1);
+if(dx>=0)plats.push({x:dx,y:ey,w:dw,type:"spiky",coin:false,powerup:null,enemy:null,moveDir:1,moveSpd:0,broken:false,breakT:0});
+}
+var maxJump=(420+diff*20)*(420+diff*20)/1800;ey-=Math.min(platGap+rng()*30,Math.max(60,maxJump*0.95-14));
 }
 LVLS.push({id:li,tier:t,tierName:tierNames[t],plats:plats,lavaSpeed:lavaSpeed,targetH:targetH,diff:diff});
 }
@@ -327,17 +345,31 @@ genEndlessPlatforms();
 function genEndlessPlatforms(){
 platforms=[];
 var y=H-80;
+/* FIX(R1244): same chain-anchor reachability fix as challenge levels (see level-gen block).
+ * chain:true marks ladder rows; spiky rows are off-chain decoys. */
+var chX=W/2-56,chW=112;
 while(y>-2000){
 var w=90+Math.random()*40;
-var x=Math.random()*(W-w);
+var eLo=Math.max(0,chX-70-w+28),eHi=Math.min(W-w,chX+chW-28+70);
+if(eLo>eHi){eLo=eHi=Math.max(0,Math.min(W-w,chX));}
+var x=platforms.length===0?(W-w)/2:eLo+Math.random()*(eHi-eLo);
 var t="normal";
 var r=Math.random();
-if(r<0.05)t="spiky";
-else if(r<0.12)t="breakable";
+var mkDecoy=r<0.05;
+if(!mkDecoy){
+if(r<0.12)t="breakable";
 else if(r<0.25)t="moving";
 else if(r<0.3)t="spring";
-platforms.push({x:x,y:y,w:w,type:t,coin:Math.random()<0.3,powerup:Math.random()<0.06,enemy:Math.random()<0.03?"bat":"rock",moveDir:Math.random()<0.5?-1:1,moveSpd:30+Math.random()*50,broken:false,breakT:0,origX:x});
-y-=80+Math.random()*40;
+}
+platforms.push({x:x,y:y,w:w,type:t,coin:Math.random()<0.3,powerup:Math.random()<0.06,enemy:Math.random()<0.03?(Math.random()<0.5?"bat":"rock"):null,moveDir:Math.random()<0.5?-1:1,moveSpd:30+Math.random()*50,broken:false,breakT:0,origX:x,chain:true});
+chX=x;chW=w;
+if(mkDecoy){
+var ew=60+Math.random()*40;
+var edl=x+w+90,edd=x-ew-90;
+var edx=(edl+ew<=W)?edl:(edd>=0?edd:-1);
+if(edx>=0)platforms.push({x:edx,y:y,w:ew,type:"spiky",coin:false,powerup:null,enemy:null,moveDir:1,moveSpd:0,broken:false,breakT:0,origX:edx,chain:false});
+}
+var mj0=(420+20)*(420+20)/1800;y-=Math.min(80+Math.random()*40,mj0*0.95-14);
 }
 }
 
@@ -472,6 +504,7 @@ if(jetpackTime<=0)jetpackActive=false;
 
 player.vy+=900*dt;
 player.x+=player.vx*dt;
+var prevFeet=player.y+player.h;/* FIX(R1244b): swept landing — no fall-velocity cap means vy can exceed 720px/s (12px/frame); the old p.y..p.y+12 band let fast falls tunnel through platforms (endless soft-lock: fall-through bottom rows into lava). */
 player.y+=player.vy*dt;
 
 if(player.x<0)player.x=0;
@@ -483,7 +516,7 @@ var p=platforms[i];
 if(p.broken&&p.breakT>0.3)continue;
 if(p.type==="spiky")continue;
 if(player.vy>=0&&player.x+player.w>p.x&&player.x<p.x+p.w&&
-player.y+player.h>=p.y&&player.y+player.h<=p.y+12){
+prevFeet<=p.y+2&&player.y+player.h>=p.y){
 player.y=p.y-player.h;
 player.vy=0;
 player.grounded=true;
@@ -614,17 +647,31 @@ if(platforms[i].y>lavaY+cameraY+200)platforms.splice(i,1);
 
 if(isEndless){
 while(platforms.length>0&&platforms[platforms.length-1].y>cameraY-200){
-var lastY=platforms[platforms.length-1].y;
+var chainP=null;
+for(var ci=platforms.length-1;ci>=0;ci--){if(platforms[ci].chain){chainP=platforms[ci];break;}}
+if(!chainP)chainP=platforms[platforms.length-1];
+var lastY=chainP.y;
 var nw=80+Math.random()*50-diff*3;
 nw=Math.max(50,nw);
-var nx=Math.random()*(W-nw);
+/* FIX(R1244): chain-anchor placement (see level-gen block) */
+var sLo=Math.max(0,chainP.x-70-nw+28),sHi=Math.min(W-nw,chainP.x+chainP.w-28+70);
+if(sLo>sHi){sLo=sHi=Math.max(0,Math.min(W-nw,chainP.x));}
+var nx=sLo+Math.random()*(sHi-sLo);
 var t="normal";var r=Math.random();
-if(r<0.03+diff*0.01)t="spiky";
-else if(r<0.1+diff*0.02)t="breakable";
+var mkDecoy=r<0.03+diff*0.01;
+if(!mkDecoy){
+if(r<0.1+diff*0.02)t="breakable";
 else if(r<0.2+diff*0.03)t="moving";
 else if(r<0.25+diff*0.01)t="spring";
-var ny=lastY-70-Math.random()*40-diff*2;
-platforms.push({x:nx,y:ny,w:nw,type:t,coin:Math.random()<0.25,powerup:Math.random()<0.04,enemy:Math.random()<(0.01+diff*0.01)?(Math.random()<0.5?"bat":"rock"):null,moveDir:Math.random()<0.5?-1:1,moveSpd:30+Math.random()*50+diff*10,broken:false,breakT:0,origX:nx});
+}
+var maxJumpE=(420+diff*20)*(420+diff*20)/1800;var ny=lastY-Math.min(70+Math.random()*40+diff*2,Math.max(60,maxJumpE*0.95-14));
+platforms.push({x:nx,y:ny,w:nw,type:t,coin:Math.random()<0.25,powerup:Math.random()<0.04,enemy:Math.random()<(0.01+diff*0.01)?(Math.random()<0.5?"bat":"rock"):null,moveDir:Math.random()<0.5?-1:1,moveSpd:30+Math.random()*50+diff*10,broken:false,breakT:0,origX:nx,chain:true});
+if(mkDecoy){
+var sw=60+Math.random()*40;
+var sdl=nx+nw+90,sdd=nx-sw-90;
+var sdx=(sdl+sw<=W)?sdl:(sdd>=0?sdd:-1);
+if(sdx>=0)platforms.push({x:sdx,y:ny,w:sw,type:"spiky",coin:false,powerup:null,enemy:null,moveDir:1,moveSpd:0,broken:false,breakT:0,origX:sdx,chain:false});
+}
 }
 }
 
