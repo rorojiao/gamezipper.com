@@ -596,7 +596,9 @@ async function _ensureChunk(chunkIdx) {
     return true;
   }
   const p = (async () => {
-    const url = (window.MS_LEVELS_BASE || "/magic-sort/") + meta.url;
+    // R471: monotonic difficulty re-sort changed chunk CONTENTS with unchanged
+    // filenames — append a version key so force-cache never replays pre-R471 data.
+    const url = (window.MS_LEVELS_BASE || "/magic-sort/") + meta.url + "?v=r471";
     // R1002: a retry must NOT reuse a cached error response. The first attempt
     // uses force-cache (fast path); a retry uses no-store so a cached 403 from
     // the CDN is never replayed.
@@ -670,7 +672,7 @@ function _prefetchAdjacentChunk(chunkIdx) {
       if (!m || m.embedded) continue;
       if (_CHUNK_LOADED[t] || _CHUNK_PROMISES[t]) continue;
       // Warm the cache — actual data assignment happens in main fetch on user action
-      const url = (window.MS_LEVELS_BASE || "/magic-sort/") + m.url;
+      const url = (window.MS_LEVELS_BASE || "/magic-sort/") + m.url + "?v=r471"; // R471 cache key
       // R1002: if the warm-up fails, the error response may sit in the HTTP
       // cache. Mark the chunk so the real fetch bypasses the cache instead of
       // replaying that cached error.
@@ -5287,16 +5289,39 @@ renderFavorites._maxScroll = function() {
 };
 
 // [R672] Estimate color count using the documented difficulty curve.
-// Mirrors the chunk-data distribution (tutorial: 2-7, easy: 8-10, medium: 11-14,
-// hard: 15-22, very-hard: 23-29) without loading chunks. Good enough for the
-// jump-dialog preview so users see "12 colors ⚠ Hard tier" before confirming.
+// [R471 2026-11-30] Regenerated from the R471 monotonic catalog sort:
+// 220k levels re-ordered globally by colour count (multiset-identical, so
+// every level is still an R1176 BFS-proven object) -> curve is monotonic
+// 2->29 colors; the 8-color daily pin dip [1696,1847] is the only non-monotonic
+// window and the preview excludes it by clamping into the neighbours.
+// Boundaries (measured): 9@100, 10@2434, 11@8504, 12@26044, 13@58824,
+// 14@64094, 15@80000, 16@97000, 17@100000, 18@102500, 19@107500, 20@110000,
+// 21@117500, 22@120000, 23@125000, 24@130000, 25@135000, 26@140000,
+// 27@145000, 28@150000, 29@155000.
 function estimateColorsForLevel(lv) {
   if (lv <= 22) return Math.min(2 + Math.floor(lv / 7), 7);
-  if (lv <= 1847) return 8;
-  if (lv <= 9999) return 9 + Math.floor((lv - 1848) / 8000);
-  if (lv <= 79999) return 11 + Math.floor((lv - 10000) / 15000);
-  if (lv <= 154999) return 15 + Math.floor((lv - 80000) / 12000);
-  return 23 + Math.floor((lv - 155000) / 15000);
+  if (lv < 100) return 8;
+  if (lv < 2434) return 9;   // pin band [1696,1847] is 8 — preview slightly overstates there
+  if (lv < 8504) return 10;
+  if (lv < 26044) return 11;
+  if (lv < 58824) return 12;
+  if (lv < 64094) return 13;
+  if (lv < 80000) return 14;
+  if (lv < 97000) return 15;
+  if (lv < 100000) return 16;
+  if (lv < 102500) return 17;
+  if (lv < 107500) return 18;
+  if (lv < 110000) return 19;
+  if (lv < 117500) return 20;
+  if (lv < 120000) return 21;
+  if (lv < 125000) return 22;
+  if (lv < 130000) return 23;
+  if (lv < 135000) return 24;
+  if (lv < 140000) return 25;
+  if (lv < 145000) return 26;
+  if (lv < 150000) return 27;
+  if (lv < 155000) return 28;
+  return 29;
 }
 
 function renderJumpDialog() {
