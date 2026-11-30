@@ -205,7 +205,7 @@ const canvas=$('#board');
 const ctx=canvas.getContext('2d');
 let W,H,scale,soundOn=true,audioCtx=null;
 const SOUNDS={};
-const INITIAL_POS={24:2,13:5,8:3,6:-5,19:-5,17:-2};
+const INITIAL_POS={24:2,13:5,8:3,6:5,19:-5,17:-3,12:-5,1:-2}; /* FIX(R476 QA): was {24:2,13:5,8:3,6:-5,19:-5,17:-2} = 10 white + 12 black checkers, non-standard; help text and win condition both say 15 each */
 const WHITE_HOME=[1,2,3,4,5,6],BLACK_HOME=[19,20,21,22,23,24];
 var G={
 board:{},bar:{white:0,black:0},borneOff:{white:0,black:0},
@@ -371,10 +371,12 @@ if(Math.abs(occ)<2||occ*player>0)return[target];
 return[];
 }
 function canBearOff(player){
-if(G.bar[player]>0)return false;
+if(typeof player==='string')player=(player==='white')?1:-1; /* R476: called with sign from calcMoves, string from getBestBearoffMove */
+if(G.bar[player>0?'white':'black']>0)return false; /* R476: bar keys are 'white'/'black'; sign indexing was always undefined */
 var home=player>0?WHITE_HOME:BLACK_HOME;
 var allInHome=Object.keys(G.board).every(function(p){return !G.board.hasOwnProperty(p)||!G.board[p]*player>0||home.indexOf(parseInt(p))!==-1;});
-return allInHome&&Object.keys(G.board).filter(function(p){return G.board.hasOwnProperty(p)&&G.board[p]*player>0;}).length===15;
+var onBoard=Object.keys(G.board).reduce(function(a,p){var v=G.board[p]*player;return a+(v>0?v:0);},0); /* FIX(R476 QA): old code compared POINT count ===15 — with 15 checkers on <=6 home points this is impossible, so bearing off (and therefore winning) could never happen */
+return allInHome&&(onBoard+G.borneOff[player>0?'white':'black'])===15;
 }
 function getBearoffMoves(player,die){ /* player is a SIGN since the calcMoves fix */
 var home=player>0?WHITE_HOME:BLACK_HOME;
