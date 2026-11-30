@@ -537,6 +537,10 @@ function onLevelComplete(){
   if(G.levelIdx+2>save.unlocked&&G.levelIdx+1<LEVELS.length)save.unlocked=G.levelIdx+2;
   saveSave(save);
   updateCoinDisplay();
+  /* R478 (2026-11-30): commercial-break wiring — see showFail comment.
+     'level-complete' (win) + 'gameover' (fail) are the events monetag-manager
+     listens for; canShowAd guards frequency. */
+  try{window.dispatchEvent(new CustomEvent('level-complete',{detail:{level:G.levelIdx+1,stars:stars,moves:G.moves}}));}catch(e){}
   // Show overlay — UX-OPT 2026-07-19 INP FIX: tracked setTimeout (cancelled on next level load)
   var _t1=setTimeout(function(){
     var ov=document.getElementById('win-overlay');
@@ -561,6 +565,15 @@ function showFail(){
   playSfx('fail');
   document.getElementById('fail-overlay').classList.add('active');
   stopBGM();
+  /* R478 (2026-11-30): commercial-break wiring. Overlays here are toggled via
+     classList ('active'), and monetag-manager's MutationObserver style-change
+     branch only inspects attribute mutations of `style`, so this game never
+     fired a natural break (70 PV/7d, 0 commercial_break in 7d BI). Dispatch
+     the standard 'gameover' / 'level-complete' CustomEvents that
+     monetag-manager.initCustomEventListeners already listens for →
+     onNaturalBreak → commercialBreak (canShowAd enforces 60s cooldown +
+     session/daily caps, user is never spammed). */
+  try{window.dispatchEvent(new Event('gameover'));}catch(e){}
 }
 
 // ============ PARTICLES ============

@@ -655,6 +655,10 @@ function updatePhysics(dt) {
         if (v.y > 650) {
           state.lost = true;
           playSound('fail');
+          /* R478 (2026-11-30): canvas game — no DOM overlay ever mutates, so
+             monetag-manager's observer never fired a natural break. Dispatch the
+             events initCustomEventListeners listens for; canShowAd guards freq. */
+          try{window.dispatchEvent(new Event('gameover'));}catch(e){}
         }
       }
     }
@@ -681,6 +685,8 @@ function updatePhysics(dt) {
     }
     saved.level = state.level;
     save();
+    /* R478 (2026-11-30): commercial-break wiring — see gameover comment above. */
+    try{window.dispatchEvent(new CustomEvent('level-complete',{detail:{level:state.level,stars:stars,cuts:state.cuts}}));}catch(e){}
     setTimeout(() => playSound('complete'), 100);
     setTimeout(() => playSound('star'), 300);
   }
