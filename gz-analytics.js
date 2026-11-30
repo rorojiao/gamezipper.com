@@ -199,7 +199,12 @@
   // the ps() chokepoint (same pattern as R962/R1117b/R1193). Explicit tokens
   // only; real-browser UAs never carry these names. HeadlessChrome is NOT
   // listed: test-library synthetic monitoring posts it on purpose.
-  var _crawlerUA = /(meta-webindexer|meta-externalagent|googleother|bingpreview|yandexbot|bytespider|petalbot|ahrefsbot|semrushbot|dotbot|barkruptbot)/i.test(UA);
+  // R1249 (2026-11-30): post-gate residual audit — 11-26 14:35Z deploy 后 7d 窗口内
+  // 仍有 43 条 crawler vitals_rating 行（meta-*/yandex 等已归零），100% 来自列表外
+  // 且执行 JS 的搜索爬虫 UA：Sogou web spider (24, 含首页 fcp 3996ms poor 行)、
+  // Baiduspider-render (13, render 抓取跑页面 JS)、bingbot (6, 与 bingpreview 不同
+  // UA). Explicit tokens only — real browsers never carry these substrings.
+  var _crawlerUA = /(meta-webindexer|meta-externalagent|googleother|bingpreview|bingbot|yandexbot|bytespider|petalbot|ahrefsbot|semrushbot|dotbot|barkruptbot|sogou|baiduspider)/i.test(UA);
 
   // R1193: tag genuine iframe-embed sessions (R1129 embed-farm contention: vitals measured
   // under host-page multi-iframe contention skew CLS/INP; triage must be able to isolate
