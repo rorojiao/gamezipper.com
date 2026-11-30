@@ -246,6 +246,12 @@ if(G.gameMode==='ai'&&G.turn==='black')setTimeout(aiTurn,500);
 }catch(e){startGame('ai');}
 }
 function resize(){
+/* FIX(R1250 QA): the flex parent (.screen) stretches #board-container to a near-square
+   box on narrow viewports (measured 355x367 at 390px wide) — aspect-ratio CSS loses to
+   flex stretch, so the board rendered at ~half width with dead margins on mobile.
+   Pin container height = width*0.65 (its declared 2/1.3 ratio) before measuring. */
+var ct=document.getElementById('board-container');
+if(ct)ct.style.height=(ct.offsetWidth*0.65)+'px';
 canvas.width=canvas.offsetWidth*2;
 canvas.height=canvas.offsetHeight*2;
 ctx.setTransform(2,0,0,2,0,0);
@@ -271,6 +277,7 @@ G.turn='white';
 G.selected=null;
 G.moves=[];
 G.gameOver=false;
+G.statsSaved=false; /* R1250: reset one-shot stats guard per game */
 G.canUndo=false;
 G.history=[];
 G.scores={white:0,black:0};
@@ -296,12 +303,9 @@ clearSavedGame();
 play('lose');
 updateUI();
 }
-function rollDice(){
-if(G.dice.length>0&&G.diceUsed.length>=G.dice.length*2){
-msg('All moves used!');
-return;
-}
-if(G.turn==='black'&&G.gameMode==='ai')return;
+function rollDice(fromAi){ /* FIX(R1250 QA): aiTurn calls rollDice() with no flag — the black/AI guard below blocked ALL AI rolls, so the AI opponent never moved in production (statue opponent). fromAi bypasses the guard. */
+if(G.dice.length>0){msg('Make your move first');return;} /* FIX(R1250 QA): old guard let the player re-roll infinitely, discarding a pending roll — rules violation + soft-stall when the fresh roll had no legal moves */
+if(!fromAi&&G.turn==='black'&&G.gameMode==='ai')return;
 G.dice=[];
 G.diceUsed=[];
 var d1=rand(6),d2=rand(6); /* FIX(verify 2026-08-17): rand(6) already returns 1..6 — the extra +1 rolled dice in the 2..7 range (a SEVEN on a d6, biased distribution, every roll in production) */
@@ -319,6 +323,10 @@ updateUI();
 render();
 if(G.turn==='black'&&G.gameMode==='ai'){
 setTimeout(aiTurn,600);
+}else if(G.moves.length===0){
+/* FIX(R1250 QA): a fresh roll with zero legal moves left the human turn stalled forever (no message, no pass — player could only re-roll). Rules: turn must pass. */
+msg('No valid moves!');
+setTimeout(endTurn,800);
 }
 }
 function rand(n){return Math.floor(Math.random()*n)+1;}
@@ -326,10 +334,11 @@ function calcMoves(){
 var player=G.turn==='white'?1:-1; /* FIX(verify 2026-08-17): was the string G.turn — every `c*player` below evaluated NaN>0=false, so calcMoves ALWAYS returned [] and NOBODY could ever move in production */
 var moves=[];
 var avail=G.dice.filter(function(_,i){return !G.diceUsed.includes(i);});
-if(G.bar[player]>0){
+var barKey=player>0?'white':'black'; /* FIX(R1250 QA): G.bar keys are 'white'/'black' — sign indexing G.bar[±1] was always undefined, so (a) bar re-entry was never generated and (b) the bearoff block gate `G.bar[player]===0` was never true, meaning NO body could ever bear off in production (game unwinnable) */
+if(G.bar[barKey]>0){
 for(var i=0;i<avail.length;i++){
 var die=avail[i];
-var entry=player>0?242+die:7-die;
+var entry=player>0?25-die:7-die; /* FIX(R1250 QA): was 242+die → 247..252, always out of 1..24 → white could never re-enter from bar */
 if(entry<1||entry>24)continue;
 var occ=G.board[entry]||0;
 if(Math.abs(occ)<2||occ*player>0){
@@ -351,7 +360,7 @@ moves.push({from:parseInt(p),to:targets[k],die:die2});
 }
 }
 }
-if(canBearOff(player)&&G.bar[player]===0){
+if(canBearOff(player)&&G.bar[barKey]===0){
 for(var m=0;m<avail.length;m++){
 var die3=avail[m];
 var bm=getBearoffMoves(player,die3);
@@ -374,7 +383,7 @@ function canBearOff(player){
 if(typeof player==='string')player=(player==='white')?1:-1; /* R476: called with sign from calcMoves, string from getBestBearoffMove */
 if(G.bar[player>0?'white':'black']>0)return false; /* R476: bar keys are 'white'/'black'; sign indexing was always undefined */
 var home=player>0?WHITE_HOME:BLACK_HOME;
-var allInHome=Object.keys(G.board).every(function(p){return !G.board.hasOwnProperty(p)||!G.board[p]*player>0||home.indexOf(parseInt(p))!==-1;});
+var allInHome=Object.keys(G.board).every(function(p){return !G.board.hasOwnProperty(p)||!(G.board[p]*player>0)||home.indexOf(parseInt(p))!==-1;}); /* FIX(R1250 QA): `!G.board[p]*player>0` parsed as (!G.board[p])*player>0 — the "skip opponent checkers" clause never fired, so the OPPONENT's checkers outside your home made canBearOff false forever (absorbing state: 15 white at pt1 + 15 black at pt24 → neither could ever bear off, bore stayed 0 across 200+ rolls) */
 var onBoard=Object.keys(G.board).reduce(function(a,p){var v=G.board[p]*player;return a+(v>0?v:0);},0); /* FIX(R476 QA): old code compared POINT count ===15 — with 15 checkers on <=6 home points this is impossible, so bearing off (and therefore winning) could never happen */
 return allInHome&&(onBoard+G.borneOff[player>0?'white':'black'])===15;
 }
@@ -387,15 +396,13 @@ for(var i=0;i<myPts.length;i++){
 var p=myPts[i];
 var dist=player>0?parseInt(p):25-parseInt(p);
 var valid=false;
-if(player>0){
-if(parseInt(p)===die)valid=true;
-else if(die>parseInt(p)&&!myPts.some(function(pp){return parseInt(pp)<die;}))valid=true;
-}else{
-if(parseInt(p)===25-die)valid=true;
-else if(die>25-parseInt(p)&&!myPts.some(function(pp){return 25-parseInt(pp)<die;}))valid=true;
-}
+/* FIX(R1250 QA): old rule was inverted — exact-die only, else required NO point below
+   the die, which is never true once you're down near 1. Correct bearing-off rule:
+   a die may remove any checker whose distance-to-off <= die (overshoot allowed).
+   Symptom: all 15 white checkers at point 1, dice 4/5 → 0 moves, stall forever. */
+if(dist<=die)valid=true;
 if(valid){
-var target=player==='white'?0:25;
+var target=player>0?0:25; /* FIX(R1250 QA): player is a sign here — `player==='white'` was always false, white bearoff target was 25 not 0 (both map to 'off', latent-only) */
 if(target<1||target>24){
 moves.push({from:parseInt(p),to:'off',die:die});
 }else{
@@ -438,14 +445,14 @@ hitCheck(move.to,pn);
 G.board[move.to]=(G.board[move.to]||0)+pn;
 play('move');
 }else if(to==='off'){
-G.board[from]--;
+G.board[from]-=pn; /* FIX(R1250 QA): was `--` — with signed board counts (black negative) decrementing ADDED a black checker every bear-off; board totals exploded (15 → 700+ observed) */
 if(G.board[from]===0)delete G.board[from];
 G.borneOff[player]++;
 play('bearoff');
 }else{
 hitCheck(to,pn);
 G.board[to]=(G.board[to]||0)+pn;
-G.board[from]--;
+G.board[from]-=pn; /* FIX(R1250 QA): same sign bug as the off branch — every black move spawned an extra checker at the origin point */
 if(G.board[from]===0)delete G.board[from];
 play('move');
 }
@@ -553,7 +560,7 @@ updateUI();
 function aiTurn(){
 if(G.turn!=='black'||G.gameOver||G.gameMode!=='ai')return;
 if(G.dice.length===0){
-rollDice();
+rollDice(true);
 setTimeout(execAiMove,500);
 }else{
 execAiMove();
@@ -664,24 +671,25 @@ function isBlot(board,p){return Math.abs(board[p]||0)===1;}
 function getBoardMoves(board,bar,borne,player){
 var moves=[];
 var dir=player==='white'?-1:1;
+var sn=player==='white'?1:-1; /* FIX(R1250 QA): `player` is a NAME here — c*player was NaN for every point, so this AI/opponent move generator returned [] forever; plus entry `242+d` was out of range for white */
 if(bar[player]>0){
 for(var d=1;d<=4;d++){
-var entry=player==='white'?242+d:7-d;
+var entry=player==='white'?25-d:7-d;
 if(entry<1||entry>24)continue;
 var occ=board[entry]||0;
-if(Math.abs(occ)<2||occ*player>0)moves.push({from:'bar',to:entry,die:d});
+if(Math.abs(occ)<2||occ*sn>0)moves.push({from:'bar',to:entry,die:d});
 }
 return moves;
 }
 for(var p in board){
 if(!board.hasOwnProperty(p))continue;
 var c=board[p];
-if(c*player>0){
+if(c*sn>0){
 for(var d2=1;d2<=4;d2++){
 var t=parseInt(p)+d2*dir;
 if(t<1||t>24)continue;
 var occ2=board[t]||0;
-if(Math.abs(occ2)<2||occ2*player>0)moves.push({from:parseInt(p),to:t,die:d2});
+if(Math.abs(occ2)<2||occ2*sn>0)moves.push({from:parseInt(p),to:t,die:d2});
 }
 }
 }
@@ -689,28 +697,29 @@ return moves;
 }
 function applyMove(board,bar,borne,move){
 var player=G.turn;
+var pn=player==='white'?1:-1; /* FIX(R1250 QA): board arithmetic with the NAME string made `board[to]=player` store 'white'/'black' and `occ*player` NaN — AI evaluation was on garbage boards */
 if(move.from==='bar'){
 bar[player]--;
 var occ=board[move.to]||0;
-if(occ*player===-1){
-board[move.to]=player;
+if(occ*pn===-1){
+board[move.to]=pn;
 bar[player==='white'?'black':'white']++;
 }else{
-board[move.to]=(board[move.to]||0)+player;
+board[move.to]=(board[move.to]||0)+pn;
 }
 }else if(move.to==='off'){
-board[move.from]--;
+board[move.from]-=pn;
 if(board[move.from]===0)delete board[move.from];
 borne[player]++;
 }else{
 var occ3=board[move.to]||0;
-if(occ3*player===-1){
-board[move.to]=player;
+if(occ3*pn===-1){
+board[move.to]=pn;
 bar[player==='white'?'black':'white']++;
 }else{
-board[move.to]=(board[move.to]||0)+player;
+board[move.to]=(board[move.to]||0)+pn;
 }
-board[move.from]--;
+board[move.from]-=pn;
 if(board[move.from]===0)delete board[move.from];
 }
 }
@@ -994,7 +1003,7 @@ function drawDiceArea(){
 var dx=W/2-70*scale,dy=H/2-30*scale;
 ctx.fillStyle='rgba(0,0,0,0.4)';
 ctx.beginPath();
-ctx.roundRect(dx-10,dy-10,140,70,10);
+ctx.roundRect(dx-10*scale,dy-10*scale,140*scale,70*scale,8*scale); /* FIX(R1250 QA): box+dice were unscaled CSS-px constants — on 390px viewports the "Roll" panel covered ~40% of the board center */
 ctx.fill();
 ctx.fillStyle='#f5e6c8';
 ctx.font='bold '+18*scale+'px sans-serif';
@@ -1009,7 +1018,7 @@ ctx.fillText('No moves',W/2,H/2+6*scale);
 return;
 }
 for(var i=0;i<avail.length&&i<4;i++){
-ctx.fillText(avail[i],dx+25+i*35,H/2+7*scale);
+ctx.fillText(avail[i],dx+25*scale+i*35*scale,H/2+7*scale);
 }
 }
 function drawHighlights(){
@@ -1150,6 +1159,8 @@ return s?JSON.parse(s):{games:0,wins:0,streak:0,bestStreak:0,singles:0,gammons:0
 }
 function saveStats(){
 if(G.gameMode==='menu'||!G.gameOver)return;
+if(G.statsSaved)return; /* FIX(R1250 QA): onVis/cleanup call saveStats on every visibilitychange while gameOver stays true → games/wins inflated (observed games:3 for one finished match). One-shot guard. */
+G.statsSaved=true;
 var s=getStats();
 s.games++;
 var winner=G.borneOff.white===15?'white':'black';
