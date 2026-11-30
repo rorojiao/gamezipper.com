@@ -1,5 +1,18 @@
 /**
- * GameZipper Adsterra Ad Manager v5.17.9 (2026-11-25)
+ * GameZipper Adsterra Ad Manager v5.18.0 (2026-11-30)
+ *   R1251 (2026-11-30): mobile GAMEPLAY gestures no longer fire the
+ *   popunder. BI (inbox R1249, 11-30): iPhone Safari canvas pointerdown
+ *   popunder fill = INP 5496ms (Safari opens the popunder as a NEW TAB —
+ *   a full tab-switch stall), Edge desktop 512ms. 28d: 22 inp_poor
+ *   (>=500ms) rows / 20 sessions within 3s of a popunder fill = 10% of
+ *   sitewide inp_poor. Official Adsterra API 11-02..29: popunder 477 imp
+ *   / $0.438 total (eCPM $0.92 — NOT the ~$5.7 R1035 baseline); mobile
+ *   fills = 54/178 of 7d BI fills → mobile popunder ≈ $0.13/28d at stake.
+ *   Gate: mobile UA + gesture target inside game surface (CANVAS or
+ *   id/class starting with game) → return WITHOUT consuming the arm, so
+ *   a later UI click can still fill. Desktop path untouched (background
+ *   tab, ~0.5s). A/B readout: BI gz_ad_event popunder fill by
+ *   device×trigger + new pop_skipped reason=mobile_game_gate.
  *   R1205 (2026-11-25): desktop popup_blocked retry is CAPPED AT ONE per
  *   tab-session. BI 11-19..25: 20 desktop sessions logged a block; only 1 ever
  *   filled (after exactly one retry); 7 sessions with >=2 blocks never filled
@@ -272,6 +285,27 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
 
   var popArmed = false;
 
+  // ── R1251 (2026-11-30): mobile game-surface gesture gate ──
+  //   See header note. Returns true when the gesture happened on the
+  //   gameplay surface (CANVAS or an id/class starting with "game").
+  var IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  function isGameGesture(el) {
+    while (el) {
+      if (el.tagName === 'CANVAS') return true;
+      var id = el.id || '';
+      var cn = (typeof el.className === 'string') ? el.className : '';
+      if (id.indexOf('game') === 0 || cn.indexOf('game') === 0) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+  var _gzPopGateLogged = false;
+  function logMobileGate() {
+    if (_gzPopGateLogged) return;
+    _gzPopGateLogged = true; // one BI row per document, proves gate is live
+    track('pop_skipped', { zone: ZONES.popunder, reason: 'mobile_game_gate' });
+  }
+
   function canShowPop() {
     try {
       if (sessionStorage.getItem(POP_SESS_BLOCK_KEY)) return false; // R1194
@@ -367,6 +401,11 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
       gameEl = gameEl.parentElement;
     }
 
+    // R1251: mobile gameplay tap — do NOT consume the arm; a later UI
+    // click may still fill, but the 5.5s tab-switch popunder never
+    // interrupts gameplay.
+    if (IS_MOBILE && isGameGesture(e.target)) { logMobileGate(); return; }
+
     popArmed = false;
     firePopunder();
   }, { passive: true, capture: true });
@@ -407,6 +446,9 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
       }
       gameEl = gameEl.parentElement;
     }
+    // R1251: mobile canvas/board pointerdown never fires the tab-switch
+    // popunder; arm survives for a later UI gesture.
+    if (IS_MOBILE && isGameGesture(e.target)) { logMobileGate(); return; }
     popArmed = false;
     firePopunder('pointer');
   }, { passive: true, capture: true });
@@ -613,11 +655,11 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
     armPop();
     track('script_loaded', {
       zones: ZONES,
-      v: '5.17.8',
+      v: '5.18.0',
       path: location.pathname,
       readyState: document.readyState
     });
-    track('config_loaded', { v: '5.17.8', popInterval: POP_INTERVAL });
+    track('config_loaded', { v: '5.18.0', popInterval: POP_INTERVAL });
     // Run CDN health probe asynchronously — doesn't block init.
     setTimeout(runCdnHealth, 1500);
   }
