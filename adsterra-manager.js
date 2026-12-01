@@ -181,6 +181,33 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
   // tunnel-watchdog.sh, so this channel now follows rotations automatically.
   function biDirectEP() { return window.__GZ_COLLECT_EP || ''; }
 
+  // ── R1256 (2026-12-01): EP-wait queue for bounce sessions ──
+  // E2E proof (tools.gamezipper.com/dev/ean-validator.html, real Chromium):
+  //   window.__GZ_COLLECT_EP === null at DOMContentLoaded+0 — adsterra-manager
+  //   init() runs BEFORE gz-analytics.js evaluates (the EP publisher). At that
+  //   moment biDirectEP() is '' so channel 2 skips, and window.gzAnalytics is
+  //   still undefined so channel 1's batch also drops the payload. Sessions
+  //   that leave before the 30s batch flush lose ALL ad events. BI 7d:
+  //   tools adsterra script_loaded covered only 37/234 clean pv (16%) while
+  //   official per-placement API (2026-11-30) still bills Smartlink 44 imp +
+  //   Popunder 14 imp — the ads run, the measurement dies on bounces.
+  // Fix: when the EP is not yet published, enqueue the channel-2 envelope and
+  // deliver it on the first of (window load, +3s timer, next track() call).
+  var _epQ = [], _epQFlushed = false;
+  function _epFlush() {
+    var ep = window.__GZ_COLLECT_EP || '';
+    if (!ep || _epQFlushed || !_epQ.length) return;
+    _epQFlushed = true;
+    for (var i = 0; i < _epQ.length; i++) {
+      try { navigator.sendBeacon(ep, JSON.stringify(_epQ[i])); } catch (e) {}
+    }
+    _epQ.length = 0;
+  }
+  try {
+    window.addEventListener('load', _epFlush);
+    setTimeout(_epFlush, 3000);
+  } catch (e) {}
+
   // ── Bot referrer blocklist (R966, 2026-10-20) ──
   // adsterra-manager.js track() is a THIRD BI path that the R962 two-layer gate
   // never covered: channel 2 fires navigator.sendBeacon straight at the tunnel EP,
@@ -227,6 +254,8 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
       try { window.__gzAdsterraBotDrop = (window.__gzAdsterraBotDrop || 0) + 1; } catch (e) {}
       return;
     }
+    // R1256: if the EP appeared since a queued init event, deliver the queue now.
+    _epFlush();
     var payload = Object.assign({ network: 'adsterra', type: type, t: Date.now() }, extra || {});
     // Channel 1: gzAnalytics.sendAd (BI batch pipeline, may be lost on quick nav)
     try {
@@ -239,7 +268,7 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
     // batch flush, including browsers that close before the next interval.
     try {
       var ep = biDirectEP();
-      if (navigator.sendBeacon && ep) {
+      if (navigator.sendBeacon) {
         var env = {
           e: 'gz_ad_event',
           d: payload,
@@ -264,7 +293,10 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
           env.vid = localStorage.getItem('gz_vid') || '';
           env.sid = sessionStorage.getItem('gz_sid') || '';
         } catch (e2) {}
-        navigator.sendBeacon(ep, JSON.stringify(env));
+        // R1256: EP not published yet (init races gz-analytics.js) — hold the
+        // envelope; _epFlush delivers it on load/+3s/next track. Cap at 8.
+        if (ep) navigator.sendBeacon(ep, JSON.stringify(env));
+        else if (_epQ.length < 8) _epQ.push(env);
       }
     } catch (e) {}
     // Channel 3: gzTrack fallback (legacy trackers)
@@ -655,11 +687,11 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
     armPop();
     track('script_loaded', {
       zones: ZONES,
-      v: '5.18.0',
+      v: '5.18.2',
       path: location.pathname,
       readyState: document.readyState
     });
-    track('config_loaded', { v: '5.18.0', popInterval: POP_INTERVAL });
+    track('config_loaded', { v: '5.18.2', popInterval: POP_INTERVAL });
     // Run CDN health probe asynchronously — doesn't block init.
     setTimeout(runCdnHealth, 1500);
   }
@@ -762,7 +794,7 @@ v5.17.2 Changes (cron-resilient — sends direct BI beacons on init):
     fireSmartlinkPing: fireSmartlinkPing,
     getSmartlinkUrl: function () { return SMARTLINK_URL; },
     zones: ZONES,
-    version: '5.18.1-pointerfire'
+    version: '5.18.2-epqueue'
   };
 
   try {
