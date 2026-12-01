@@ -100,7 +100,7 @@ canvas{display:block;margin:0 auto;touch-action:none}
 .back-btn:hover{color:var(--txt)}
 .gz-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;padding:0;margin:-1px}
 </style>
-<script src="/gz-analytics.js?v=20261130R1249ua" defer></script>
+<script src="/gz-analytics.js?v=20261201R1258fmo" defer></script>
 <!-- AdSense Auto Ads: 2026-06-20 page-level integration (mirrors tools.gamezipper.com) -->
 <meta content="ca-pub-8346383990981353" name="google-adsense-platform-account">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8346383990981353" crossorigin="anonymous"></script>
@@ -409,6 +409,13 @@ function buildPalette(lv){
 function selectNum(n,el){
   var prev=selectedNum;
   selectedNum=n;sfxClick();
+  // R1258: palette `.active` is a MOVING state — a fast num1->num2 switch leaves the
+  // intermediate button back at its base class inside the dead-click 1.5s window, so
+  // gz-analytics sees snap==now and reports a false DIV.num-btn dead_click
+  // (BI 2026-11-30 03:33:16: 4x same-second burst on DIV.num-btn, one session).
+  // Ack every palette tap with a monotonic inline token (same pattern as R1221/
+  // tile-master --gz-tap) — a delta is guaranteed on first tap, switch, and re-tap.
+  if(el){try{el.__gzTapN=(el.__gzTapN||0)+1;el.style.setProperty('--gz-tap',String(el.__gzTapN));}catch(e){}}
   document.querySelectorAll('.num-btn').forEach(function(b){
     b.classList.toggle('active',parseInt(b.dataset.num)===n);});
   var tb=document.querySelector('.tool-btn');if(tb)tb.classList.toggle('active',n===0);
