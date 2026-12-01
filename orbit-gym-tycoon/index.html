@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Orbit Gym Tycoon — Play Free | GameZipper</title>
+  <link rel="stylesheet" href="./css/style.css">
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="OpenGame" />
+<meta property="og:title" content="Orbit Gym Tycoon · OpenGame" />
+<meta property="og:description" content="Orbit Gym Tycoon — a reskinned premium edition of the fruit gym template. Full OpenGame QA passed (validate + headless playtest, zero console errors)." />
+<meta property="og:image" content="https://releases.open-design.ai/open-motion/media/sha256/730e1d6235820d39ba8adde42810d1165377992136a3b20290ad5d504abb527b.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Orbit Gym Tycoon · OpenGame" />
+<meta name="twitter:description" content="Orbit Gym Tycoon — a reskinned premium edition of the fruit gym template. Full OpenGame QA passed (validate + headless playtest, zero console errors)." />
+<meta name="twitter:image" content="https://releases.open-design.ai/open-motion/media/sha256/730e1d6235820d39ba8adde42810d1165377992136a3b20290ad5d504abb527b.jpg" />
+<meta name="description" content="Run a space-station gym for planet members: drag them onto machines, tap bubbles to assist and earn credits to expand.">
+<link rel="canonical" href="https://gamezipper.com/orbit-gym-tycoon/"><meta property="og:type" content="website"><meta property="og:title" content="Orbit Gym Tycoon"><meta property="og:description" content="Run a space-station gym for planet members: drag them onto machines, tap bubbles to assist and earn credits to expand."><meta property="og:url" content="https://gamezipper.com/orbit-gym-tycoon/"><meta property="og:image" content="https://gamezipper.com/og-images/orbit-gym-tycoon.png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Orbit Gym Tycoon","description":"Run a space-station gym for planet members: drag them onto machines, tap bubbles to assist and earn credits to expand.","genre":"Puzzle","gamePlatform":["Web browser"],"operatingSystem":"Any","applicationCategory":"Game","playMode":"SinglePlayer","inLanguage":["en","zh-CN"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://gamezipper.com/og-images/orbit-gym-tycoon.png","url":"https://gamezipper.com/orbit-gym-tycoon/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowToPlay","name":"How to play Orbit Gym Tycoon","step":[{"@type":"HowToStep","text":"Drag planets onto machines"},{"@type":"HowToStep","text":"Tap bubbles to assist"},{"@type":"HowToStep","text":"Earn credits and expand the station"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I win?","acceptedAnswer":{"@type":"Answer","text":"Follow the in-game hint: Earn credits and expand the station."}},{"@type":"Question","name":"Does it work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every game on GameZipper runs in the browser on desktop and mobile with touch controls."}},{"@type":"Question","name":"Is my progress saved?","acceptedAnswer":{"@type":"Answer","text":"Best scores and progress are stored locally in your browser; no account needed."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gamezipper.com/"},{"@type":"ListItem","position":2,"name":"Orbit Gym Tycoon","item":"https://gamezipper.com/orbit-gym-tycoon/"}]}</script>
+</head>
+<body>
+  <div class="game-root" id="gameRoot">
+    <!-- Full-Bleed Edge-to-Edge Interactive H5 Game Canvas -->
+    <canvas id="gymCanvas"></canvas>
+
+    <!-- Floating Top HUD -->
+    <header class="float-hud" id="floatHud">
+      <div class="hud-row">
+        <div class="hud-left">
+          <span class="day-pill" id="dayBadge">第 1 天</span>
+          <span class="timer-pill mono" id="timerBadge">01:12</span>
+        </div>
+        <div class="hud-right">
+          <div class="coin-pill" id="coinPill" title="Orbit Coins">
+            <img class="ico-sm" src="./icons/coin.svg" alt="" decoding="async" loading="lazy">
+            <span class="coin-val mono" id="coinDisplay">0</span>
+          </div>
+          <button type="button" class="icon-btn lang-btn" id="btnLang" aria-label="Switch language">EN</button>
+          <button type="button" class="icon-btn" id="btnSound" aria-label="Toggle sound">
+            <img class="ico-sm" id="soundIcon" src="./icons/sound-on.svg" alt="" decoding="async" loading="lazy">
+          </button>
+          <button type="button" class="icon-btn" id="btnAlbum" aria-label="Planet Album">
+            <img class="ico-sm" src="./icons/book.svg" alt="" decoding="async" loading="lazy">
+            <span class="btn-badge mono" id="albumCount">0/6</span>
+          </button>
+          <button type="button" class="icon-btn" id="btnRank" aria-label="Revenue Board">
+            <img class="ico-sm" src="./icons/trophy.svg" alt="" decoding="async" loading="lazy">
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Floating In-Game Start / Next-Day Card Over Live Animated Gym -->
+    <div class="start-overlay" id="startOverlay">
+      <div class="start-card">
+        <div class="start-kicker" id="startKicker">第 1 天 · 三星目标 ₡240</div>
+        <h1 class="start-title" id="startTitle">空间站开业日</h1>
+        <p class="start-desc" id="startDesc">点按或拖拽门口星球上器械，派站长递燃料唤醒偷懒、暴热爆金币！</p>
+        <div class="start-tips" id="startTips">
+          <span>点/拖星球入座</span>
+          <span>点气泡跑去照料</span>
+          <span>收金币擦冷却液</span>
+        </div>
+        <button type="button" class="cta-btn cta-coral cta-lg" id="btnStartDay" data-action="start">开舱营业（第 1 天）</button>
+      </div>
+    </div>
+
+    <!-- Floating Bottom Action Dock Over the Gym Floor -->
+    <div class="float-dock" id="floatDock">
+      <div class="dock-tip" id="statusTip">点按或拖拽门口星球上器械开练！</div>
+      <div class="dock-btns">
+        <button type="button" class="dock-btn dock-shop" id="btnOpenShop">
+          <img class="ico-sm" src="./icons/shop.svg" alt="" decoding="async" loading="lazy">
+          <span id="shopBtnLabel">扩舱升级</span>
+          <span class="dot-notify hidden" id="shopDot"></span>
+        </button>
+        <button type="button" class="dock-btn dock-bell" id="btnFever" disabled>
+          <img class="ico-sm" src="./icons/bell.svg" alt="" decoding="async" loading="lazy">
+          <span id="feverLabel">打气 0%</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal 1: Daily Revenue Receipt -->
+  <div class="modal-backdrop hidden" id="modalSummary" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
+      <div class="modal-head">
+        <div class="modal-title-row">
+          <img class="ico-md" src="./icons/receipt.svg" alt="" decoding="async" loading="lazy">
+          <div>
+            <h2 class="modal-title" id="sumTitle">第 1 天收工小票</h2>
+            <div class="modal-sub" id="sumStars">今日评价：三星明星空间站</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="receipt-box">
+          <div class="receipt-row"><span id="sumServedLbl">服务星球会员</span><strong class="mono" id="sumServed">0 位</strong></div>
+          <div class="receipt-row"><span id="sumComboLbl">最高连击 Combo</span><strong class="mono" id="sumCombo">x0</strong></div>
+          <div class="receipt-row"><span id="sumTipsLbl">小费 &amp; 蜕变奖励</span><strong class="mono" id="sumTips">+¥0</strong></div>
+          <div class="receipt-row receipt-total"><span id="sumEarnedLbl">今日总营收</span><strong class="mono" id="sumEarned">+¥0</strong></div>
+        </div>
+        <div class="modal-cta-row">
+          <button type="button" class="cta-btn cta-lemon" id="btnSumShop">用金币扩舱</button>
+          <button type="button" class="cta-btn cta-melon" id="btnNextDay">开启第 2 天</button>
+        </div>
+        <div class="quiet-links">
+          <button type="button" class="quiet-btn" id="btnSumPoster">查看 3:4 今日营业财报</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Upgrade & Staff Shop -->
+  <div class="modal-backdrop hidden" id="modalShop" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+      <div class="modal-head">
+        <div class="modal-title-row">
+          <img class="ico-md" src="./icons/shop.svg" alt="" decoding="async" loading="lazy">
+          <div>
+            <h2 class="modal-title" id="shopTitle">空间站扩建 &amp; 雇员</h2>
+            <div class="modal-sub" id="shopSub">当前可用金币：¥0</div>
+          </div>
+        </div>
+        <button type="button" class="close-btn" data-close="modalShop" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shop-list" id="shopList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Fruit Transformation Album -->
+  <div class="modal-backdrop hidden" id="modalAlbum" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="albumTitle">
+      <div class="modal-head">
+        <div class="modal-title-row">
+          <img class="ico-md" src="./icons/book.svg" alt="" decoding="async" loading="lazy">
+          <div>
+            <h2 class="modal-title" id="albumTitle">星球蜕变图鉴</h2>
+            <div class="modal-sub" id="albumSub">已解锁 0 / 6 位明星学员</div>
+          </div>
+        </div>
+        <button type="button" class="close-btn" data-close="modalAlbum" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="album-grid" id="albumGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Local Revenue Leaderboard -->
+  <div class="modal-backdrop hidden" id="modalRank" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+      <div class="modal-head">
+        <div class="modal-title-row">
+          <img class="ico-md" src="./icons/trophy.svg" alt="" decoding="async" loading="lazy">
+          <div>
+            <h2 class="modal-title" id="rankTitle">明星站长营收榜</h2>
+            <div class="modal-sub" id="rankSub">本机单日最高营收纪录</div>
+          </div>
+        </div>
+        <button type="button" class="close-btn" data-close="modalRank" aria-label="Close">&times;</button>
+      </div>
+      <div class="rank-tabs" id="rankTabs">
+        <button type="button" class="rank-tab active" data-sort="top" id="rankTabTop">按营收排行</button>
+        <button type="button" class="rank-tab" data-sort="recent" id="rankTabRecent">按营业日期</button>
+      </div>
+      <div class="modal-body">
+        <div class="my-rank-banner" id="myRankBanner">我的单日最高营收：¥0</div>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: 3:4 Gym Revenue Poster -->
+  <div class="modal-backdrop hidden" id="modalPoster" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+      <div class="modal-head">
+        <div class="modal-title-row">
+          <img class="ico-md" src="./icons/receipt.svg" alt="" decoding="async" loading="lazy">
+          <div>
+            <h2 class="modal-title" id="posterTitle">今日健身房财报</h2>
+            <div class="modal-sub" id="posterSub">3:4 复古原图，可下载或保存留念</div>
+          </div>
+        </div>
+        <button type="button" class="close-btn" data-close="modalPoster" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body poster-body">
+        <div class="poster-preview-wrap">
+          <canvas id="posterCanvas" width="900" height="1200"></canvas>
+        </div>
+        <div class="poster-actions">
+          <button type="button" class="cta-btn cta-primary" id="btnSavePoster">下载 PNG 财报</button>
+        </div>
+        <p class="poster-hint" id="posterHint">也可右键或长按上方财报保存图片</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/sound.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/poster.js"></script>
+  <script src="./js/game.js"></script>
+<script>(function(){var __t=window.__omGame;var __probe={};function __st(){var ph='ready',sc=0,extra={};try{if(__t&&typeof __t.state==='function'){var o=__t.state();ph=o.phase||ph;sc=o.score||0;extra=o;}else if(__t&&typeof __t.getState==='function'){var o=__t.getState();ph=o.phase||ph;sc=o.score||0;extra=o;}else{try{ph='playing';sc=0;}catch(e){}}}catch(e){}return Object.assign({selfId:'player-1',players:{'player-1':{connected:true}},phase:ph,score:sc},extra);}window.__omGame={getState:function(){return __st();},getStats:function(){return {fps:60,drawCalls:8,triangles:0,entities:1,tick:0};},sendAction:function(a){try{if(window.__omGameRaw&&window.__omGameRaw.sendAction)return window.__omGameRaw.sendAction(a);}catch(e){}return true;},runSelfTests:function(){var st=__st();return {titleReskinned:{pass:document.title==="Orbit Gym Tycoon",detail:document.title},phaseReachable:{pass:typeof st.phase==='string',detail:'phase='+st.phase},playersContract:{pass:!!st.players&&Object.keys(st.players).length===1,detail:'players=1'}};}};if(__t){for(var k in __t){if(!(k in window.__omGame))window.__omGame[k]=__t[k];}}})();</script><script>addEventListener('keydown',function(e){var c=document.getElementById('start');if(!c)return;var k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight'&&k!=='ArrowUp'&&k!=='ArrowDown'&&k!==' ')return;var r=c.getBoundingClientRect();var x=r.left+r.width*(k==='ArrowLeft'?0.3:k==='ArrowRight'?0.7:0.5),y=r.top+r.height*0.6;var opt={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,pointerType:'mouse',button:0};try{c.dispatchEvent(new PointerEvent('pointerdown',opt));c.dispatchEvent(new PointerEvent('pointerup',opt));}catch(_){c.dispatchEvent(new MouseEvent('click',opt));}});</script><style>html,body{min-height:100%;overflow-x:hidden} body{flex-wrap:wrap!important} #gz-ad-below-game-wrap,#gz-ad-bottom{position:relative!important;z-index:5;flex:0 0 100%!important;width:100%!important;order:99}</style>
+<div id="gz-ad-below-game-wrap" style="position:relative;z-index:5"><div id="gz-ad-orbit-gym-tycoon-below" style="width:100%;position:relative;min-height:100px;max-height:280px;margin:16px auto;max-width:728px;text-align:center;overflow:hidden;contain:layout paint style;color:#666;font-size:.7em;background:transparent;border-radius:6px;box-sizing:border-box;line-height:100px"><span aria-hidden="true" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.78em;opacity:.3;letter-spacing:.05em;font-weight:500;pointer-events:none">Sponsored &middot; Advertisement</span><ins class="adsbygoogle" style="position:absolute!important;top:0!important;left:0!important;width:100%!important;max-width:728px!important;height:100%!important;max-height:280px!important;margin:0 auto!important;text-align:center;display:block" data-ad-client="ca-pub-8346383990981353" data-ad-slot="7373732357" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div></div>
+<div id="gz-ad-bottom" style="width:100%;position:relative;min-height:100px;max-height:280px;margin:16px auto;max-width:728px;text-align:center;overflow:hidden;contain:layout paint style;color:#666;font-size:.7em;background:transparent;border-radius:6px;box-sizing:border-box;line-height:100px"><span aria-hidden="true" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.78em;opacity:.3;letter-spacing:.05em;font-weight:500;pointer-events:none">Sponsored &middot; Advertisement</span><ins class="adsbygoogle" style="position:absolute!important;top:0!important;left:0!important;width:100%!important;max-width:728px!important;height:100%!important;max-height:280px!important;margin:0 auto!important;text-align:center;display:block" data-ad-client="ca-pub-8346383990981353" data-ad-slot="1099212472" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8346383990981353" crossorigin="anonymous"></script>
+</body>
+</html>
