@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 29,
-  "description": "29 premium browser games you can play instantly",
+  "numberOfItems": 45,
+  "description": "45 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -178,6 +178,102 @@ const ITEMLIST_SCHEMA = {
       "position": 29,
       "name": "Snow Wolf Ridge",
       "url": "https://gamezipper.com/snow-wolf-ridge/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 30,
+      "name": "Arcane Ace Archer",
+      "url": "https://gamezipper.com/arcane-ace-archer/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 31,
+      "name": "Neon Battle Cars Arena",
+      "url": "https://gamezipper.com/neon-battle-cars-arena/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 32,
+      "name": "Pixel Ball Laser Bounce",
+      "url": "https://gamezipper.com/pixel-ball-laser-bounce/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 33,
+      "name": "Arcane 3D Billiards Pro",
+      "url": "https://gamezipper.com/arcane-3d-billiards-pro/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 34,
+      "name": "Void Archero Bow Legend",
+      "url": "https://gamezipper.com/void-archero-bow-legend/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 35,
+      "name": "Void Barehand Fish Catch",
+      "url": "https://gamezipper.com/void-barehand-fish-catch/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 36,
+      "name": "Neon Assault Duel",
+      "url": "https://gamezipper.com/neon-assault-duel/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 37,
+      "name": "Pixel Beach Soccer Pro",
+      "url": "https://gamezipper.com/pixel-beach-soccer-pro/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 38,
+      "name": "Iron Battle Cats Clash",
+      "url": "https://gamezipper.com/iron-battle-cats-clash/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 39,
+      "name": "Void Big Hero Squad",
+      "url": "https://gamezipper.com/void-big-hero-squad/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 40,
+      "name": "Neon Alien Sniper Watch",
+      "url": "https://gamezipper.com/neon-alien-sniper-watch/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 41,
+      "name": "Pixel Apex Drift 3D",
+      "url": "https://gamezipper.com/pixel-apex-drift-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 42,
+      "name": "Arcane Arrow Out 3D",
+      "url": "https://gamezipper.com/arcane-arrow-out-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 43,
+      "name": "Turbo Bear Dash Runner",
+      "url": "https://gamezipper.com/turbo-bear-dash-runner/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 44,
+      "name": "Void 3D Physics Mahjong",
+      "url": "https://gamezipper.com/void-3d-physics-mahjong/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 45,
+      "name": "Iron Animal Tower Stack",
+      "url": "https://gamezipper.com/iron-animal-tower-stack/"
     }
   ]
 };

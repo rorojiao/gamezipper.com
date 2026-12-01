@@ -159,6 +159,22 @@ var games = [
       {n:'Stack the Sun',e:'🎮',u:'/stack-the-sun/',c:'puzzle'},
       {n:'Ukiyo Cloud Runner',e:'🎮',u:'/ukiyo-cloud-runner/',c:'puzzle'},
       {n:'Snow Wolf Ridge',e:'🎮',u:'/snow-wolf-ridge/',c:'puzzle'},
+      {n:'Arcane Ace Archer',e:'🎮',u:'/arcane-ace-archer/',c:'puzzle'},
+      {n:'Neon Battle Cars Arena',e:'🎮',u:'/neon-battle-cars-arena/',c:'puzzle'},
+      {n:'Pixel Ball Laser Bounce',e:'🎮',u:'/pixel-ball-laser-bounce/',c:'puzzle'},
+      {n:'Arcane 3D Billiards Pro',e:'🎮',u:'/arcane-3d-billiards-pro/',c:'puzzle'},
+      {n:'Void Archero Bow Legend',e:'🎮',u:'/void-archero-bow-legend/',c:'puzzle'},
+      {n:'Void Barehand Fish Catch',e:'🎮',u:'/void-barehand-fish-catch/',c:'puzzle'},
+      {n:'Neon Assault Duel',e:'🎮',u:'/neon-assault-duel/',c:'puzzle'},
+      {n:'Pixel Beach Soccer Pro',e:'🎮',u:'/pixel-beach-soccer-pro/',c:'puzzle'},
+      {n:'Iron Battle Cats Clash',e:'🎮',u:'/iron-battle-cats-clash/',c:'puzzle'},
+      {n:'Void Big Hero Squad',e:'🎮',u:'/void-big-hero-squad/',c:'puzzle'},
+      {n:'Neon Alien Sniper Watch',e:'🎮',u:'/neon-alien-sniper-watch/',c:'puzzle'},
+      {n:'Pixel Apex Drift 3D',e:'🎮',u:'/pixel-apex-drift-3d/',c:'puzzle'},
+      {n:'Arcane Arrow Out 3D',e:'🎮',u:'/arcane-arrow-out-3d/',c:'puzzle'},
+      {n:'Turbo Bear Dash Runner',e:'🎮',u:'/turbo-bear-dash-runner/',c:'puzzle'},
+      {n:'Void 3D Physics Mahjong',e:'🎮',u:'/void-3d-physics-mahjong/',c:'puzzle'},
+      {n:'Iron Animal Tower Stack',e:'🎮',u:'/iron-animal-tower-stack/',c:'puzzle'},
     ];
 
   var cur = location.pathname;
