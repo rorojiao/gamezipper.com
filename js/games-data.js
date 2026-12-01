@@ -17,7 +17,7 @@ const GAME_GRADIENTS = [
 
 
 const GAMES = [
-  {name:"2048 Galaxy",emoji:"🌌",cat:"puzzle",tags:["Puzzle","Number"],url:"/2048/",desc:"Merge tiles to reach 2048! Classic number puzzle game.",status:"live"},
-  {name:"Tetris",emoji:"🧱",cat:"puzzle",tags:["Puzzle","Block","Classic"],url:"/tetris/",desc:"Stack falling blocks and clear lines! Classic Tetris with neon cyberpunk style. Chase your high score!",isNew:false,status:"live"},
-  {name:"Magic Sort",emoji:"🧪",cat:"puzzle",tags:["Puzzle","Sort","Water","Casual"],url:"/magic-sort/",desc:"Sort colored water into matching bottles! 220,000 levels across 1,000+ difficulty tiers of relaxing color sorting puzzle fun.",isNew:false,status:"live"}
+  {name:"2048 Nebula",emoji:"🌌",cat:"puzzle",tags:["Puzzle","Number","Merge"],url:"/2048/",desc:"Slide nebula glass tiles, merge equal numbers and forge the 1024 tile or 6000 points to clear the nebula. 3 undos, saved best score, synth BGM.",isNew:true,status:"live"},
+  {name:"Tetris Neon Stack",emoji:"🧱",cat:"puzzle",tags:["Puzzle","Block","Classic","Arcade"],url:"/tetris/",desc:"Classic tetrominoes in a neon cyber grid: SRS kicks, ghost piece, hold and 3-piece preview. Clear 10 lines to reach Level 2, keyboard and touch.",isNew:true,status:"live"},
+  {name:"Magic Sort: Chroma Lab",emoji:"🧪",cat:"puzzle",tags:["Puzzle","Sort","Water","Casual"],url:"/magic-sort/",desc:"Pour colored liquids between glass tubes until each holds one color. 12 handcrafted levels across 3 tiers, undo, saved progress, keyboard and touch.",isNew:true,status:"live"}
 ];

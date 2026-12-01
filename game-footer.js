@@ -130,9 +130,9 @@
    // Guard: prevent duplicate footer if init() is called twice (RIC + setTimeout race)
    if (document.getElementById('game-footer')) return;
 var games = [
-      {n:'2048 Galaxy',e:'🌌',u:'/2048/',c:'puzzle'},
-      {n:'Tetris',e:'🧱',u:'/tetris/',c:'puzzle'},
-      {n:'Magic Sort',e:'🧪',u:'/magic-sort/',c:'puzzle'},
+      {n:'2048 Nebula',e:'🌌',u:'/2048/',c:'puzzle'},
+      {n:'Tetris Neon Stack',e:'🧱',u:'/tetris/',c:'puzzle'},
+      {n:'Magic Sort: Chroma Lab',e:'🧪',u:'/magic-sort/',c:'puzzle'},
     ];
 
   var cur = location.pathname;
@@ -172,67 +172,8 @@ var games = [
    function getRecentGames() {
      try {
        var raw = localStorage.getItem('gz_recent_games');
-       return raw ? JSON.parse(raw) : [{n:'Domino Toppler',e:'🁢',u:'/domino-toppler/',c:'puzzle'}]
-     } catch (e) { return [{name:'Compound Word',e:'🔗',u:'/compound-word/',c:'puzzle'},
-{name:'Quordle',e:'🔤',u:'/quordle/',c:'puzzle'},
-{name:'Schulte Table',e:'🧠',u:'/schulte-table/',c:'puzzle'},
-{name:'Chocolate Bean Storm',e:'🍫',u:'/bubble-shooter/',c:'arcade'},
-{name:'Waffle',e:'🧇',u:'/waffle/',c:'puzzle'},
-{name:'Contexto',e:'🧠',u:'/contexto/',c:'puzzle'},
-      
-      
-      
-      
-      
-      
-  
-  
-      {n:'Jewel Crush',e:'💎',u:'/jewel-crush/',c:'puzzle'},
-      {n:'Go Fish',e:'🐟',u:'/go-fish/',c:'card'},
-      {n:'Guess The Emoji',e:'🤔',u:'/guess-the-emoji/',c:'puzzle'},
-      {n:'Trivia Crack',e:'❓',u:'/trivia-crack/',c:'puzzle'},
-      {n:'Fireboy & Watergirl',e:'🔥',u:'/fireboy-watergirl/',c:'puzzle'},
-      {n:'Plinko',e:'⚪',u:'/plinko/',c:'arcade'},
-      {n:'Mahjong Dimensions',e:'🀄',u:'/mahjong-dimensions/',c:'puzzle'},
-      
-      
-{n:"Factory Balls",e:"🎨",u:"/factory-balls/",c:"puzzle"},
-{n:"Triple Match 3D",e:"🎯",u:"/triple-match-3d/",c:"puzzle"},
-{n:"Antistress",e:"🧸",u:"/antistress/",c:"casual"},{n:"Monkey Mart",e:"🐒",u:"/monkey-mart/",c:"casual"},{n:"Gravity Drop",e:"🔴",u:"/gravity-drop/",c:"puzzle"},{n:'Number Nexus',e:'🔢',u:'/number-nexus/',c:'puzzle'},{n:'Poly Art 3D',e:'🎨',u:'/poly-art-3d/',c:'puzzle'},{n:"Baba Is You",e:"🧩",u:"/baba-is-you/",c:"puzzle"},
-{n:"Heyawake",e:"\u25a2",u:"/heyawake/",c:"puzzle"},{n:"Gokigen Naname",e:"\u25c7",u:"/gokigen-naname/",c:"puzzle"},{n:"Stained Glass",e:"🎨",u:"/stained-glass/",c:"puzzle"},{n:"Sandtrix",e:"🏖️",u:"/sandtrix/",c:"puzzle"},
-{n:"Solitaire Roguelite",e:"\U0001f3f0",u:"/solitaire-roguelite/",c:"card"},
-
-      
-      
-      
-      {n:'String Art Studio',e:'🧵',u:'/string-art/',c:'puzzle'},
-{n:'Futoshiki',e:'🧩',u:'/futoshiki/',c:'puzzle'},
-{n:'Claw Master',e:'🦾',u:'/claw-machine/',c:'puzzle'},
-      {n:'Nail Art Studio',e:'💅',u:'/nail-art/',c:'puzzle'},
-      {n:'Odd One Out',e:'🔍',u:'/odd-one-out/',c:'puzzle'},
-      
-      
-      {n:'Quoridor Strategy',e:'🧱',u:'/quoridor/',c:'puzzle'},
-{n:'Woodoku',e:'🪵',u:'/woodoku/',c:'puzzle'},{n:'Fill-a-Pix',e:'🔢',u:'/fill-a-pix/',c:'puzzle'},
-      
-      {n:'Blue',e:'💙',u:'/blue/',c:'puzzle'},
-      
-      
-      
-
-
-{n:'Slide Cat',e:'🐱',u:'/slide-cat/',c:'puzzle'},
-
-
-
-
-
-{n:'Pulse Path',e:'⚡',u:'/pulse-path/',c:'puzzle'},
-{n:'Rullo',e:'🔢',u:'/rullo/',c:'puzzle'},
-
-
-
-]; }
+       return raw ? JSON.parse(raw) : [{n:'2048 Nebula',e:'🌌',u:'/2048/',c:'puzzle'},{n:'Tetris Neon Stack',e:'🧱',u:'/tetris/',c:'puzzle'},{n:'Magic Sort: Chroma Lab',e:'🧪',u:'/magic-sort/',c:'puzzle'}]
+     } catch (e) { return [{n:'2048 Nebula',e:'🌌',u:'/2048/',c:'puzzle'},{n:'Tetris Neon Stack',e:'🧱',u:'/tetris/',c:'puzzle'},{n:'Magic Sort: Chroma Lab',e:'🧪',u:'/magic-sort/',c:'puzzle'}]; }
    }
    function getDateSeed() {
      // Deterministic seed based on today's date string

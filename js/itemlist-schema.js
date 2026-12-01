@@ -5,9 +5,24 @@ const ITEMLIST_SCHEMA = {
   "numberOfItems": 3,
   "description": "3 premium browser games you can play instantly",
   "itemListElement": [
-    {"@type":"ListItem","position":1,"url":"https://gamezipper.com/2048/","name":"2048 Galaxy"},
-    {"@type":"ListItem","position":2,"url":"https://gamezipper.com/tetris/","name":"Tetris"},
-    {"@type":"ListItem","position":3,"url":"https://gamezipper.com/magic-sort/","name":"Magic Sort"}
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "2048 Nebula",
+      "url": "https://gamezipper.com/2048/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Tetris Neon Stack",
+      "url": "https://gamezipper.com/tetris/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Magic Sort: Chroma Lab",
+      "url": "https://gamezipper.com/magic-sort/"
+    }
   ]
 };
-if (typeof module !== 'undefined') module.exports = ITEMLIST_SCHEMA;
+if (typeof module !== "undefined") module.exports = ITEMLIST_SCHEMA;
