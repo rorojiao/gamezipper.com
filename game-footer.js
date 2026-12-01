@@ -175,6 +175,23 @@ var games = [
       {n:'Turbo Bear Dash Runner',e:'🎮',u:'/turbo-bear-dash-runner/',c:'puzzle'},
       {n:'Void 3D Physics Mahjong',e:'🎮',u:'/void-3d-physics-mahjong/',c:'puzzle'},
       {n:'Iron Animal Tower Stack',e:'🎮',u:'/iron-animal-tower-stack/',c:'puzzle'},
+      {n:'Void Billiards Trick Shot',e:'🎮',u:'/void-billiards-trick-shot/',c:'puzzle'},
+      {n:'Arcane Bistro Match Pop',e:'🎮',u:'/arcane-bistro-match-pop/',c:'puzzle'},
+      {n:'Neon Blade Clash Arena',e:'🎮',u:'/neon-blade-clash-arena/',c:'puzzle'},
+      {n:'Iron Blade Spin Survivor',e:'🎮',u:'/iron-blade-spin-survivor/',c:'puzzle'},
+      {n:'Pixel Block Gem Clear',e:'🎮',u:'/pixel-block-gem-clear/',c:'puzzle'},
+      {n:'Turbo 3D Block Jigsaw',e:'🎮',u:'/turbo-3d-block-jigsaw/',c:'puzzle'},
+      {n:'Void Blossom Bloom Match',e:'🎮',u:'/void-blossom-bloom-match/',c:'puzzle'},
+      {n:'Arcane Boba Tea Adventure',e:'🎮',u:'/arcane-boba-tea-adventure/',c:'puzzle'},
+      {n:'Neon Bottle Fill Puzzle',e:'🎮',u:'/neon-bottle-fill-puzzle/',c:'puzzle'},
+      {n:'Pixel Breakout Siege 3D',e:'🎮',u:'/pixel-breakout-siege-3d/',c:'puzzle'},
+      {n:'Turbo Bubble Bath Pop',e:'🎮',u:'/turbo-bubble-bath-pop/',c:'puzzle'},
+      {n:'Void Hex Bubble Dragon',e:'🎮',u:'/void-hex-bubble-dragon/',c:'puzzle'},
+      {n:'Arcane Bug Catcher 3D',e:'🎮',u:'/arcane-bug-catcher-3d/',c:'puzzle'},
+      {n:'Neon Bug Sprint 2D',e:'🎮',u:'/neon-bug-sprint-2d/',c:'puzzle'},
+      {n:'Iron Bullet Storm Horde',e:'🎮',u:'/iron-bullet-storm-horde/',c:'puzzle'},
+      {n:'Void Candy Island Match',e:'🎮',u:'/void-candy-island-match/',c:'puzzle'},
+      {n:'Arcane Can't Catch Me!',e:'🎮',u:'/arcane-can-t-catch-me/',c:'puzzle'},
     ];
 
   var cur = location.pathname;

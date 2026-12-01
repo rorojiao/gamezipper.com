@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 45,
-  "description": "45 premium browser games you can play instantly",
+  "numberOfItems": 62,
+  "description": "62 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -274,6 +274,108 @@ const ITEMLIST_SCHEMA = {
       "position": 45,
       "name": "Iron Animal Tower Stack",
       "url": "https://gamezipper.com/iron-animal-tower-stack/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 46,
+      "name": "Void Billiards Trick Shot",
+      "url": "https://gamezipper.com/void-billiards-trick-shot/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 47,
+      "name": "Arcane Bistro Match Pop",
+      "url": "https://gamezipper.com/arcane-bistro-match-pop/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 48,
+      "name": "Neon Blade Clash Arena",
+      "url": "https://gamezipper.com/neon-blade-clash-arena/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 49,
+      "name": "Iron Blade Spin Survivor",
+      "url": "https://gamezipper.com/iron-blade-spin-survivor/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 50,
+      "name": "Pixel Block Gem Clear",
+      "url": "https://gamezipper.com/pixel-block-gem-clear/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 51,
+      "name": "Turbo 3D Block Jigsaw",
+      "url": "https://gamezipper.com/turbo-3d-block-jigsaw/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 52,
+      "name": "Void Blossom Bloom Match",
+      "url": "https://gamezipper.com/void-blossom-bloom-match/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 53,
+      "name": "Arcane Boba Tea Adventure",
+      "url": "https://gamezipper.com/arcane-boba-tea-adventure/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 54,
+      "name": "Neon Bottle Fill Puzzle",
+      "url": "https://gamezipper.com/neon-bottle-fill-puzzle/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 55,
+      "name": "Pixel Breakout Siege 3D",
+      "url": "https://gamezipper.com/pixel-breakout-siege-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 56,
+      "name": "Turbo Bubble Bath Pop",
+      "url": "https://gamezipper.com/turbo-bubble-bath-pop/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 57,
+      "name": "Void Hex Bubble Dragon",
+      "url": "https://gamezipper.com/void-hex-bubble-dragon/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 58,
+      "name": "Arcane Bug Catcher 3D",
+      "url": "https://gamezipper.com/arcane-bug-catcher-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 59,
+      "name": "Neon Bug Sprint 2D",
+      "url": "https://gamezipper.com/neon-bug-sprint-2d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 60,
+      "name": "Iron Bullet Storm Horde",
+      "url": "https://gamezipper.com/iron-bullet-storm-horde/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 61,
+      "name": "Void Candy Island Match",
+      "url": "https://gamezipper.com/void-candy-island-match/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 62,
+      "name": "Arcane Can't Catch Me!",
+      "url": "https://gamezipper.com/arcane-can-t-catch-me/"
     }
   ]
 };
