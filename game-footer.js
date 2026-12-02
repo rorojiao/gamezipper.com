@@ -258,6 +258,23 @@ var games = [
       {n:'Iron Imperial Palace Merge',e:'🎮',u:'/iron-imperial-palace-merge/',c:'puzzle'},
       {n:'Pixel Invincible Tower TD',e:'🎮',u:'/pixel-invincible-tower-td/',c:'puzzle'},
       {n:'Turbo Judge Idiom Court',e:'🎮',u:'/turbo-judge-idiom-court/',c:'puzzle'},
+      {n:'Void Jump Jump 3D',e:'🎮',u:'/void-jump-jump-3d/',c:'puzzle'},
+      {n:'Arcane Kazehane',e:'🎮',u:'/arcane-kazehane/',c:'puzzle'},
+      {n:'Neon King Brick Breaker',e:'🎮',u:'/neon-king-brick-breaker/',c:'puzzle'},
+      {n:'Iron Kitty Block Jam',e:'🎮',u:'/iron-kitty-block-jam/',c:'puzzle'},
+      {n:'Pixel Kitty Match 3D',e:'🎮',u:'/pixel-kitty-match-3d/',c:'puzzle'},
+      {n:'Turbo Kitty Snack Shop',e:'🎮',u:'/turbo-kitty-snack-shop/',c:'puzzle'},
+      {n:'Void Knife Throw Frenzy',e:'🎮',u:'/void-knife-throw-frenzy/',c:'puzzle'},
+      {n:'Neon Knit Yarn Unravel',e:'🎮',u:'/neon-knit-yarn-unravel/',c:'puzzle'},
+      {n:'Pixel Life Restart Sim',e:'🎮',u:'/pixel-life-restart-sim/',c:'puzzle'},
+      {n:'Turbo Lipstick Pin Hit',e:'🎮',u:'/turbo-lipstick-pin-hit/',c:'puzzle'},
+      {n:'Arcane Aeroplane Chess Ludo',e:'🎮',u:'/arcane-aeroplane-chess-ludo/',c:'puzzle'},
+      {n:'Neon Magic Tower Classic',e:'🎮',u:'/neon-magic-tower-classic/',c:'puzzle'},
+      {n:'Iron Mahjong Chill Sort',e:'🎮',u:'/iron-mahjong-chill-sort/',c:'puzzle'},
+      {n:'Pixel Mahjong Kong Pop',e:'🎮',u:'/pixel-mahjong-kong-pop/',c:'puzzle'},
+      {n:'Turbo Mahjong Meld Pop',e:'🎮',u:'/turbo-mahjong-meld-pop/',c:'puzzle'},
+      {n:'Void Mahjong Slide & Pair',e:'🎮',u:'/void-mahjong-slide-pair/',c:'puzzle'},
+      {n:'Arcane Mahjong Slide Pairs',e:'🎮',u:'/arcane-mahjong-slide-pairs/',c:'puzzle'},
     ];
 
   var cur = location.pathname;
