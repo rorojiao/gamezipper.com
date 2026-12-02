@@ -242,6 +242,22 @@ var games = [
       {n:'Arcane Gold Miner Classic',e:'🎮',u:'/arcane-gold-miner-classic/',c:'puzzle'},
       {n:'Neon Gomoku AI Pro',e:'🎮',u:'/neon-gomoku-ai-pro/',c:'puzzle'},
       {n:'Iron Shelf Match Master',e:'🎮',u:'/iron-shelf-match-master/',c:'puzzle'},
+      {n:'Pixel Goofy Crazy TD',e:'🎮',u:'/pixel-goofy-crazy-td/',c:'puzzle'},
+      {n:'Turbo Grab a Baozi',e:'🎮',u:'/turbo-grab-a-baozi/',c:'puzzle'},
+      {n:'Void Gunner Rooster',e:'🎮',u:'/void-gunner-rooster/',c:'puzzle'},
+      {n:'Arcane Hammer & Screw Jam',e:'🎮',u:'/arcane-hammer-screw-jam/',c:'puzzle'},
+      {n:'Neon Hanzi Brain Spot',e:'🎮',u:'/neon-hanzi-brain-spot/',c:'puzzle'},
+      {n:'Iron Ink & Riddle',e:'🎮',u:'/iron-ink-riddle/',c:'puzzle'},
+      {n:'Pixel Happy Glass Draw',e:'🎮',u:'/pixel-happy-glass-draw/',c:'puzzle'},
+      {n:'Turbo Haunted Dorm Clash',e:'🎮',u:'/turbo-haunted-dorm-clash/',c:'puzzle'},
+      {n:'Arcane Hero Tower Climb',e:'🎮',u:'/arcane-hero-tower-climb/',c:'puzzle'},
+      {n:'Iron Hexa Clear Puzzle',e:'🎮',u:'/iron-hexa-clear-puzzle/',c:'puzzle'},
+      {n:'Pixel Hoop Dunk Master',e:'🎮',u:'/pixel-hoop-dunk-master/',c:'puzzle'},
+      {n:'Turbo Human Cannon Blast',e:'🎮',u:'/turbo-human-cannon-blast/',c:'puzzle'},
+      {n:'Arcane Idiom Hero 202',e:'🎮',u:'/arcane-idiom-hero-202/',c:'puzzle'},
+      {n:'Iron Imperial Palace Merge',e:'🎮',u:'/iron-imperial-palace-merge/',c:'puzzle'},
+      {n:'Pixel Invincible Tower TD',e:'🎮',u:'/pixel-invincible-tower-td/',c:'puzzle'},
+      {n:'Turbo Judge Idiom Court',e:'🎮',u:'/turbo-judge-idiom-court/',c:'puzzle'},
     ];
 
   var cur = location.pathname;

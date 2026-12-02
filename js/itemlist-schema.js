@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 113,
-  "description": "113 premium browser games you can play instantly",
+  "numberOfItems": 128,
+  "description": "128 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -656,32 +656,122 @@ const ITEMLIST_SCHEMA = {
     {
       "@type": "ListItem",
       "position": 109,
-      "name": "Turbo Garden Makeover Match",
-      "url": "https://gamezipper.com/turbo-garden-makeover-match/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 110,
       "name": "Void Giant Rush 3D",
       "url": "https://gamezipper.com/void-giant-rush-3d/"
     },
     {
       "@type": "ListItem",
-      "position": 111,
+      "position": 110,
       "name": "Arcane Gold Miner Classic",
       "url": "https://gamezipper.com/arcane-gold-miner-classic/"
     },
     {
       "@type": "ListItem",
-      "position": 112,
+      "position": 111,
       "name": "Neon Gomoku AI Pro",
       "url": "https://gamezipper.com/neon-gomoku-ai-pro/"
     },
     {
       "@type": "ListItem",
-      "position": 113,
+      "position": 112,
       "name": "Iron Shelf Match Master",
       "url": "https://gamezipper.com/iron-shelf-match-master/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 113,
+      "name": "Pixel Goofy Crazy TD",
+      "url": "https://gamezipper.com/pixel-goofy-crazy-td/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 114,
+      "name": "Turbo Grab a Baozi",
+      "url": "https://gamezipper.com/turbo-grab-a-baozi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 115,
+      "name": "Void Gunner Rooster",
+      "url": "https://gamezipper.com/void-gunner-rooster/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 116,
+      "name": "Arcane Hammer & Screw Jam",
+      "url": "https://gamezipper.com/arcane-hammer-screw-jam/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 117,
+      "name": "Neon Hanzi Brain Spot",
+      "url": "https://gamezipper.com/neon-hanzi-brain-spot/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 118,
+      "name": "Iron Ink & Riddle",
+      "url": "https://gamezipper.com/iron-ink-riddle/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 119,
+      "name": "Pixel Happy Glass Draw",
+      "url": "https://gamezipper.com/pixel-happy-glass-draw/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 120,
+      "name": "Turbo Haunted Dorm Clash",
+      "url": "https://gamezipper.com/turbo-haunted-dorm-clash/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 121,
+      "name": "Arcane Hero Tower Climb",
+      "url": "https://gamezipper.com/arcane-hero-tower-climb/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 122,
+      "name": "Iron Hexa Clear Puzzle",
+      "url": "https://gamezipper.com/iron-hexa-clear-puzzle/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 123,
+      "name": "Pixel Hoop Dunk Master",
+      "url": "https://gamezipper.com/pixel-hoop-dunk-master/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 124,
+      "name": "Turbo Human Cannon Blast",
+      "url": "https://gamezipper.com/turbo-human-cannon-blast/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 125,
+      "name": "Arcane Idiom Hero 202",
+      "url": "https://gamezipper.com/arcane-idiom-hero-202/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 126,
+      "name": "Iron Imperial Palace Merge",
+      "url": "https://gamezipper.com/iron-imperial-palace-merge/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 127,
+      "name": "Pixel Invincible Tower TD",
+      "url": "https://gamezipper.com/pixel-invincible-tower-td/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 128,
+      "name": "Turbo Judge Idiom Court",
+      "url": "https://gamezipper.com/turbo-judge-idiom-court/"
     }
   ]
 };
