@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 62,
-  "description": "62 premium browser games you can play instantly",
+  "numberOfItems": 81,
+  "description": "81 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -376,6 +376,120 @@ const ITEMLIST_SCHEMA = {
       "position": 62,
       "name": "Arcane Can't Catch Me!",
       "url": "https://gamezipper.com/arcane-can-t-catch-me/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 63,
+      "name": "Pixel Car Color Jam",
+      "url": "https://gamezipper.com/pixel-car-color-jam/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 64,
+      "name": "Turbo Car Klotski 3D",
+      "url": "https://gamezipper.com/turbo-car-klotski-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 65,
+      "name": "Arcane Catch the Big Fish",
+      "url": "https://gamezipper.com/arcane-catch-the-big-fish/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 66,
+      "name": "Neon Catch the Goose 3D",
+      "url": "https://gamezipper.com/neon-catch-the-goose-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 67,
+      "name": "Iron Catch Kitty 3D",
+      "url": "https://gamezipper.com/iron-catch-kitty-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 68,
+      "name": "Pixel Catch Piggy",
+      "url": "https://gamezipper.com/pixel-catch-piggy/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 69,
+      "name": "Turbo CEO Comeback Sim",
+      "url": "https://gamezipper.com/turbo-ceo-comeback-sim/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 70,
+      "name": "Void Chamber Block Clear",
+      "url": "https://gamezipper.com/void-chamber-block-clear/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 71,
+      "name": "Arcane Chibi Three Kingdoms",
+      "url": "https://gamezipper.com/arcane-chibi-three-kingdoms/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 72,
+      "name": "Neon 300 Relax Puzzles",
+      "url": "https://gamezipper.com/neon-300-relax-puzzles/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 73,
+      "name": "Iron Chinese Chess Solo",
+      "url": "https://gamezipper.com/iron-chinese-chess-solo/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 74,
+      "name": "Pixel Chubby Bird Gym",
+      "url": "https://gamezipper.com/pixel-chubby-bird-gym/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 75,
+      "name": "Turbo Chubby Hero Quest",
+      "url": "https://gamezipper.com/turbo-chubby-hero-quest/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 76,
+      "name": "Void Classic Jigsaw",
+      "url": "https://gamezipper.com/void-classic-jigsaw/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 77,
+      "name": "Arcane Classic Sokoban",
+      "url": "https://gamezipper.com/arcane-classic-sokoban/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 78,
+      "name": "Neon Classic Sudoku Pro",
+      "url": "https://gamezipper.com/neon-classic-sudoku-pro/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 79,
+      "name": "Iron Cliff Escape Run",
+      "url": "https://gamezipper.com/iron-cliff-escape-run/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 80,
+      "name": "Pixel Cloud 2048 Match",
+      "url": "https://gamezipper.com/pixel-cloud-2048-match/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 81,
+      "name": "Turbo Color Jump Switch",
+      "url": "https://gamezipper.com/turbo-color-jump-switch/"
     }
   ]
 };
