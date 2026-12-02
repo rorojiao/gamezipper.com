@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 145,
-  "description": "145 premium browser games you can play instantly",
+  "numberOfItems": 152,
+  "description": "152 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -782,98 +782,140 @@ const ITEMLIST_SCHEMA = {
     {
       "@type": "ListItem",
       "position": 130,
-      "name": "Arcane Kazehane",
-      "url": "https://gamezipper.com/arcane-kazehane/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 131,
-      "name": "Neon King Brick Breaker",
-      "url": "https://gamezipper.com/neon-king-brick-breaker/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 132,
       "name": "Iron Kitty Block Jam",
       "url": "https://gamezipper.com/iron-kitty-block-jam/"
     },
     {
       "@type": "ListItem",
-      "position": 133,
+      "position": 131,
       "name": "Pixel Kitty Match 3D",
       "url": "https://gamezipper.com/pixel-kitty-match-3d/"
     },
     {
       "@type": "ListItem",
-      "position": 134,
+      "position": 132,
       "name": "Turbo Kitty Snack Shop",
       "url": "https://gamezipper.com/turbo-kitty-snack-shop/"
     },
     {
       "@type": "ListItem",
-      "position": 135,
+      "position": 133,
       "name": "Void Knife Throw Frenzy",
       "url": "https://gamezipper.com/void-knife-throw-frenzy/"
     },
     {
       "@type": "ListItem",
-      "position": 136,
+      "position": 134,
       "name": "Neon Knit Yarn Unravel",
       "url": "https://gamezipper.com/neon-knit-yarn-unravel/"
     },
     {
       "@type": "ListItem",
-      "position": 137,
+      "position": 135,
       "name": "Pixel Life Restart Sim",
       "url": "https://gamezipper.com/pixel-life-restart-sim/"
     },
     {
       "@type": "ListItem",
-      "position": 138,
+      "position": 136,
       "name": "Turbo Lipstick Pin Hit",
       "url": "https://gamezipper.com/turbo-lipstick-pin-hit/"
     },
     {
       "@type": "ListItem",
-      "position": 139,
+      "position": 137,
       "name": "Arcane Aeroplane Chess Ludo",
       "url": "https://gamezipper.com/arcane-aeroplane-chess-ludo/"
     },
     {
       "@type": "ListItem",
-      "position": 140,
+      "position": 138,
       "name": "Neon Magic Tower Classic",
       "url": "https://gamezipper.com/neon-magic-tower-classic/"
     },
     {
       "@type": "ListItem",
-      "position": 141,
+      "position": 139,
       "name": "Iron Mahjong Chill Sort",
       "url": "https://gamezipper.com/iron-mahjong-chill-sort/"
     },
     {
       "@type": "ListItem",
-      "position": 142,
+      "position": 140,
       "name": "Pixel Mahjong Kong Pop",
       "url": "https://gamezipper.com/pixel-mahjong-kong-pop/"
     },
     {
       "@type": "ListItem",
-      "position": 143,
+      "position": 141,
       "name": "Turbo Mahjong Meld Pop",
       "url": "https://gamezipper.com/turbo-mahjong-meld-pop/"
     },
     {
       "@type": "ListItem",
-      "position": 144,
+      "position": 142,
       "name": "Void Mahjong Slide & Pair",
       "url": "https://gamezipper.com/void-mahjong-slide-pair/"
     },
     {
       "@type": "ListItem",
-      "position": 145,
+      "position": 143,
       "name": "Arcane Mahjong Slide Pairs",
       "url": "https://gamezipper.com/arcane-mahjong-slide-pairs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 144,
+      "name": "Neon Marry a Billionaire",
+      "url": "https://gamezipper.com/neon-marry-a-billionaire/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 145,
+      "name": "Iron Master Chef Bistro",
+      "url": "https://gamezipper.com/iron-master-chef-bistro/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 146,
+      "name": "Pixel Master Hunter 3D",
+      "url": "https://gamezipper.com/pixel-master-hunter-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 147,
+      "name": "Arcane Memory Journey Match",
+      "url": "https://gamezipper.com/arcane-memory-journey-match/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 148,
+      "name": "Iron Merge & Fight TD",
+      "url": "https://gamezipper.com/iron-merge-fight-td/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 149,
+      "name": "Pixel Merge Plants vs Zombies",
+      "url": "https://gamezipper.com/pixel-merge-plants-vs-zombies/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 150,
+      "name": "Turbo Merge to Ten",
+      "url": "https://gamezipper.com/turbo-merge-to-ten/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 151,
+      "name": "Void Merge Tower Defense",
+      "url": "https://gamezipper.com/void-merge-tower-defense/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 152,
+      "name": "Pixel Monkey Mart Idle",
+      "url": "https://gamezipper.com/pixel-monkey-mart-idle/"
     }
   ]
 };

@@ -259,8 +259,6 @@ var games = [
       {n:'Pixel Invincible Tower TD',e:'🎮',u:'/pixel-invincible-tower-td/',c:'puzzle'},
       {n:'Turbo Judge Idiom Court',e:'🎮',u:'/turbo-judge-idiom-court/',c:'puzzle'},
       {n:'Void Jump Jump 3D',e:'🎮',u:'/void-jump-jump-3d/',c:'puzzle'},
-      {n:'Arcane Kazehane',e:'🎮',u:'/arcane-kazehane/',c:'puzzle'},
-      {n:'Neon King Brick Breaker',e:'🎮',u:'/neon-king-brick-breaker/',c:'puzzle'},
       {n:'Iron Kitty Block Jam',e:'🎮',u:'/iron-kitty-block-jam/',c:'puzzle'},
       {n:'Pixel Kitty Match 3D',e:'🎮',u:'/pixel-kitty-match-3d/',c:'puzzle'},
       {n:'Turbo Kitty Snack Shop',e:'🎮',u:'/turbo-kitty-snack-shop/',c:'puzzle'},
@@ -275,6 +273,15 @@ var games = [
       {n:'Turbo Mahjong Meld Pop',e:'🎮',u:'/turbo-mahjong-meld-pop/',c:'puzzle'},
       {n:'Void Mahjong Slide & Pair',e:'🎮',u:'/void-mahjong-slide-pair/',c:'puzzle'},
       {n:'Arcane Mahjong Slide Pairs',e:'🎮',u:'/arcane-mahjong-slide-pairs/',c:'puzzle'},
+      {n:'Neon Marry a Billionaire',e:'🎮',u:'/neon-marry-a-billionaire/',c:'puzzle'},
+      {n:'Iron Master Chef Bistro',e:'🎮',u:'/iron-master-chef-bistro/',c:'puzzle'},
+      {n:'Pixel Master Hunter 3D',e:'🎮',u:'/pixel-master-hunter-3d/',c:'puzzle'},
+      {n:'Arcane Memory Journey Match',e:'🎮',u:'/arcane-memory-journey-match/',c:'puzzle'},
+      {n:'Iron Merge & Fight TD',e:'🎮',u:'/iron-merge-fight-td/',c:'puzzle'},
+      {n:'Pixel Merge Plants vs Zombies',e:'🎮',u:'/pixel-merge-plants-vs-zombies/',c:'puzzle'},
+      {n:'Turbo Merge to Ten',e:'🎮',u:'/turbo-merge-to-ten/',c:'puzzle'},
+      {n:'Void Merge Tower Defense',e:'🎮',u:'/void-merge-tower-defense/',c:'puzzle'},
+      {n:'Pixel Monkey Mart Idle',e:'🎮',u:'/pixel-monkey-mart-idle/',c:'puzzle'},
     ];
 
   var cur = location.pathname;
