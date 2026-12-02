@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 187,
-  "description": "187 premium browser games you can play instantly",
+  "numberOfItems": 202,
+  "description": "202 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1126,6 +1126,96 @@ const ITEMLIST_SCHEMA = {
       "position": 187,
       "name": "Arcane Space Pinball Neon",
       "url": "https://gamezipper.com/arcane-space-pinball-neon/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 188,
+      "name": "Neon Squirrel Brawl",
+      "url": "https://gamezipper.com/neon-squirrel-brawl/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 189,
+      "name": "Iron Star Escape 3D",
+      "url": "https://gamezipper.com/iron-star-escape-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 190,
+      "name": "Pixel Star Frontier War",
+      "url": "https://gamezipper.com/pixel-star-frontier-war/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 191,
+      "name": "Turbo Stay in the Bowl",
+      "url": "https://gamezipper.com/turbo-stay-in-the-bowl/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 192,
+      "name": "Void Stick Soccer Duel",
+      "url": "https://gamezipper.com/void-stick-soccer-duel/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 193,
+      "name": "Arcane Stickman Three Kingdoms",
+      "url": "https://gamezipper.com/arcane-stickman-three-kingdoms/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 194,
+      "name": "Neon Stickman Sniper Pro",
+      "url": "https://gamezipper.com/neon-stickman-sniper-pro/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 195,
+      "name": "Pixel Supermarket Tycoon",
+      "url": "https://gamezipper.com/pixel-supermarket-tycoon/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 196,
+      "name": "Void Tank Drift Ace",
+      "url": "https://gamezipper.com/void-tank-drift-ace/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 197,
+      "name": "Arcane Target Range Pro",
+      "url": "https://gamezipper.com/arcane-target-range-pro/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 198,
+      "name": "Iron Classic Tetris Pro",
+      "url": "https://gamezipper.com/iron-classic-tetris-pro/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 199,
+      "name": "Turbo Thumb Pinball Pop",
+      "url": "https://gamezipper.com/turbo-thumb-pinball-pop/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 200,
+      "name": "Arcane Tiny Hero Quest",
+      "url": "https://gamezipper.com/arcane-tiny-hero-quest/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 201,
+      "name": "Neon Tiny War Commander",
+      "url": "https://gamezipper.com/neon-tiny-war-commander/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 202,
+      "name": "Iron Tofu Princess Jump",
+      "url": "https://gamezipper.com/iron-tofu-princess-jump/"
     }
   ]
 };

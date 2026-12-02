@@ -317,6 +317,21 @@ var games = [
       {n:'Pixel Snow Dash Runner',e:'🎮',u:'/pixel-snow-dash-runner/',c:'puzzle'},
       {n:'Void Soccer Blitz 2D',e:'🎮',u:'/void-soccer-blitz-2d/',c:'puzzle'},
       {n:'Arcane Space Pinball Neon',e:'🎮',u:'/arcane-space-pinball-neon/',c:'puzzle'},
+      {n:'Neon Squirrel Brawl',e:'🎮',u:'/neon-squirrel-brawl/',c:'puzzle'},
+      {n:'Iron Star Escape 3D',e:'🎮',u:'/iron-star-escape-3d/',c:'puzzle'},
+      {n:'Pixel Star Frontier War',e:'🎮',u:'/pixel-star-frontier-war/',c:'puzzle'},
+      {n:'Turbo Stay in the Bowl',e:'🎮',u:'/turbo-stay-in-the-bowl/',c:'puzzle'},
+      {n:'Void Stick Soccer Duel',e:'🎮',u:'/void-stick-soccer-duel/',c:'puzzle'},
+      {n:'Arcane Stickman Three Kingdoms',e:'🎮',u:'/arcane-stickman-three-kingdoms/',c:'puzzle'},
+      {n:'Neon Stickman Sniper Pro',e:'🎮',u:'/neon-stickman-sniper-pro/',c:'puzzle'},
+      {n:'Pixel Supermarket Tycoon',e:'🎮',u:'/pixel-supermarket-tycoon/',c:'puzzle'},
+      {n:'Void Tank Drift Ace',e:'🎮',u:'/void-tank-drift-ace/',c:'puzzle'},
+      {n:'Arcane Target Range Pro',e:'🎮',u:'/arcane-target-range-pro/',c:'puzzle'},
+      {n:'Iron Classic Tetris Pro',e:'🎮',u:'/iron-classic-tetris-pro/',c:'puzzle'},
+      {n:'Turbo Thumb Pinball Pop',e:'🎮',u:'/turbo-thumb-pinball-pop/',c:'puzzle'},
+      {n:'Arcane Tiny Hero Quest',e:'🎮',u:'/arcane-tiny-hero-quest/',c:'puzzle'},
+      {n:'Neon Tiny War Commander',e:'🎮',u:'/neon-tiny-war-commander/',c:'puzzle'},
+      {n:'Iron Tofu Princess Jump',e:'🎮',u:'/iron-tofu-princess-jump/',c:'puzzle'},
     ];
 
   var cur = location.pathname;
