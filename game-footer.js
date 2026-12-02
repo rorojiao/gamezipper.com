@@ -287,6 +287,20 @@ var games = [
       {n:'Iron Monkey Dash 3D',e:'🎮',u:'/iron-monkey-dash-3d/',c:'puzzle'},
       {n:'Arcane Number Link 2248',e:'🎮',u:'/arcane-number-link-2248/',c:'puzzle'},
       {n:'Neon Ocean Fish Match',e:'🎮',u:'/neon-ocean-fish-match/',c:'puzzle'},
+      {n:'Turbo Panda Bubble Pop',e:'🎮',u:'/turbo-panda-bubble-pop/',c:'puzzle'},
+      {n:'Void Paper Cut Master',e:'🎮',u:'/void-paper-cut-master/',c:'puzzle'},
+      {n:'Neon Parking Jam Hero',e:'🎮',u:'/neon-parking-jam-hero/',c:'puzzle'},
+      {n:'Pixel Piggy Farm Escape',e:'🎮',u:'/pixel-piggy-farm-escape/',c:'puzzle'},
+      {n:'Turbo Pill & Syringe Sort',e:'🎮',u:'/turbo-pill-syringe-sort/',c:'puzzle'},
+      {n:'Arcane Coin Stack Sort',e:'🎮',u:'/arcane-coin-stack-sort/',c:'puzzle'},
+      {n:'Neon Pipe Twist Flow',e:'🎮',u:'/neon-pipe-twist-flow/',c:'puzzle'},
+      {n:'Iron Pixel Air Strike',e:'🎮',u:'/iron-pixel-air-strike/',c:'puzzle'},
+      {n:'Pixel Pixel Block Clear',e:'🎮',u:'/pixel-pixel-block-clear/',c:'puzzle'},
+      {n:'Turbo Pixel Fish Ocean',e:'🎮',u:'/turbo-pixel-fish-ocean/',c:'puzzle'},
+      {n:'Void Plane Fight Arcade',e:'🎮',u:'/void-plane-fight-arcade/',c:'puzzle'},
+      {n:'Arcane Planet Knife Battle',e:'🎮',u:'/arcane-planet-knife-battle/',c:'puzzle'},
+      {n:'Iron Poetry Flower Chain',e:'🎮',u:'/iron-poetry-flower-chain/',c:'puzzle'},
+      {n:'Turbo Pudding Boy Hop',e:'🎮',u:'/turbo-pudding-boy-hop/',c:'puzzle'},
     ];
 
   var cur = location.pathname;

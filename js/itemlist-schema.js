@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 157,
-  "description": "157 premium browser games you can play instantly",
+  "numberOfItems": 171,
+  "description": "171 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -946,6 +946,90 @@ const ITEMLIST_SCHEMA = {
       "position": 157,
       "name": "Neon Ocean Fish Match",
       "url": "https://gamezipper.com/neon-ocean-fish-match/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 158,
+      "name": "Turbo Panda Bubble Pop",
+      "url": "https://gamezipper.com/turbo-panda-bubble-pop/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 159,
+      "name": "Void Paper Cut Master",
+      "url": "https://gamezipper.com/void-paper-cut-master/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 160,
+      "name": "Neon Parking Jam Hero",
+      "url": "https://gamezipper.com/neon-parking-jam-hero/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 161,
+      "name": "Pixel Piggy Farm Escape",
+      "url": "https://gamezipper.com/pixel-piggy-farm-escape/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 162,
+      "name": "Turbo Pill & Syringe Sort",
+      "url": "https://gamezipper.com/turbo-pill-syringe-sort/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 163,
+      "name": "Arcane Coin Stack Sort",
+      "url": "https://gamezipper.com/arcane-coin-stack-sort/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 164,
+      "name": "Neon Pipe Twist Flow",
+      "url": "https://gamezipper.com/neon-pipe-twist-flow/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 165,
+      "name": "Iron Pixel Air Strike",
+      "url": "https://gamezipper.com/iron-pixel-air-strike/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 166,
+      "name": "Pixel Pixel Block Clear",
+      "url": "https://gamezipper.com/pixel-pixel-block-clear/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 167,
+      "name": "Turbo Pixel Fish Ocean",
+      "url": "https://gamezipper.com/turbo-pixel-fish-ocean/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 168,
+      "name": "Void Plane Fight Arcade",
+      "url": "https://gamezipper.com/void-plane-fight-arcade/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 169,
+      "name": "Arcane Planet Knife Battle",
+      "url": "https://gamezipper.com/arcane-planet-knife-battle/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 170,
+      "name": "Iron Poetry Flower Chain",
+      "url": "https://gamezipper.com/iron-poetry-flower-chain/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 171,
+      "name": "Turbo Pudding Boy Hop",
+      "url": "https://gamezipper.com/turbo-pudding-boy-hop/"
     }
   ]
 };
