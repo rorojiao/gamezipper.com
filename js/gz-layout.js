@@ -15,11 +15,13 @@
   // Derived category from name/tags/desc (catalog cat is uniformly "puzzle" after the reskin import).
   var CAT_RULES = [
     ['card', /\b(card|solitaire|poker|blackjack|mahjong|hanafuda|rummy|uno|klondike)\b/i],
-    ['arcade', /\b(arcade|shooter|sniper|blast|breakout|pinball|jump|run|runner|dash|hop|flappy|snake|tetris|stack|merge-3d|bounce|slash|whack|bowling|billiards|pool)\b/i],
+    ['idle', /\b(idle|tycoon|clicker|incremental|bakery|bistro|farm|cafe|shop|restaurant|hospital|clinic|hotel|merger)\b/i],
     ['racing', /\b(racing|drift|racer|drive|car|speed|traffic|parking|motor|sprint|race)\b/i],
-    ['strategy', /\b(strategy|tower|defense|td\b|kingdom|war|battle|siege|tactics|commander|tycoon|idle|farm|empire|chess|go\b|ludo)\b/i],
-    ['casual', /\b(match|sort|puzzle|link|pop|clear|jam|rescue|escape|fill|pour|tile|block|hex|ring|screw|pin\b|color|bubble|candy|fruit|merge|word|quiz|trivia|draw|dress|cook|bakery|cafe|pet|cat|doge)\b/i]
+    ['strategy', /\b(strategy|tower|defense|td\b|kingdom|war|battle|siege|tactics|commander|empire|chess|go\b|ludo|garden vs zombies)\b/i],
+    ['arcade', /\b(arcade|shooter|sniper|blast|breakout|pinball|jump|run|runner|dash|hop|flappy|snake|tetris|stack|bounce|slash|whack|bowling|billiards|pool|golf|soccer|basketball)\b/i],
+    ['puzzle', /\b(puzzle|match|sort|link|pop|clear|jam|rescue|escape|fill|pour|tile|block|hex|ring|screw|pin\b|color|bubble|candy|fruit|merge|2048|sudoku|word|quiz|trivia|draw|dress|jigsaw|nonogram|logic)\b/i],
   ];
+  var CAT_KEYS = ['puzzle', 'arcade', 'card', 'idle', 'racing', 'strategy'];
   function derivedCat(g) {
     var hay = (g.name + ' ' + (g.tags || []).join(' ') + ' ' + (g.desc || '')).toLowerCase();
     for (var i = 0; i < CAT_RULES.length; i++) { var r = CAT_RULES[i]; if (r[1].test(hay)) return r[0]; }
@@ -58,7 +60,7 @@
     var byRank = function (a, b) { return (rank[a] == null ? 1e9 : rank[a]) - (rank[b] == null ? 1e9 : rank[b]); };
     var trending = uniq(T.top || []).slice(0, 20);
     var newGames = GAMES.filter(function (g) { return isNew[g.url.replace(/\//g, '')]; }).sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); }).map(function (g) { return g.url.replace(/\//g, ''); }).slice(0, 20);
-    var catOrder = ['puzzle', 'arcade', 'casual', 'card', 'idle', 'racing', 'strategy', 'shooter', 'sports', 'word', 'simulation', 'action', 'adventure'];
+    var catOrder = ['puzzle', 'arcade', 'casual', 'card', 'idle', 'racing', 'strategy'];
     var catShelves = catOrder.filter(function (c) { return cats[c] && cats[c].length >= 10; }).map(function (c, i) {
       return shelf('pk-cat-' + c, CAT_LABEL[c] || c, cats[c].length + ' games', cats[c].slice().sort(byRank), { stripe: ROW_STRIPE[i % ROW_STRIPE.length], limit: 24, hotSet: hot, newSet: isNew, more: CAT_PAGE[c] });
     }).join('');
