@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 202,
-  "description": "202 premium browser games you can play instantly",
+  "numberOfItems": 221,
+  "description": "221 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1216,6 +1216,120 @@ const ITEMLIST_SCHEMA = {
       "position": 202,
       "name": "Iron Tofu Princess Jump",
       "url": "https://gamezipper.com/iron-tofu-princess-jump/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 203,
+      "name": "Pixel Forest Spirit Magic",
+      "url": "https://gamezipper.com/pixel-forest-spirit-magic/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 204,
+      "name": "Turbo Tower Defense Heroes",
+      "url": "https://gamezipper.com/turbo-tower-defense-heroes/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 205,
+      "name": "Void Tower Stack 3D",
+      "url": "https://gamezipper.com/void-tower-stack-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 206,
+      "name": "Arcane Tribal Jungle Run",
+      "url": "https://gamezipper.com/arcane-tribal-jungle-run/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 207,
+      "name": "Neon Turbo Hero Sprint",
+      "url": "https://gamezipper.com/neon-turbo-hero-sprint/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 208,
+      "name": "Iron 2-Player Party Arcade",
+      "url": "https://gamezipper.com/iron-2-player-party-arcade/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 209,
+      "name": "Pixel Ultimate Stress Relief",
+      "url": "https://gamezipper.com/pixel-ultimate-stress-relief/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 210,
+      "name": "Turbo Unbolt Escape Jam",
+      "url": "https://gamezipper.com/turbo-unbolt-escape-jam/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 211,
+      "name": "Void Screw Unbolt 51",
+      "url": "https://gamezipper.com/void-screw-unbolt-51/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 212,
+      "name": "Arcane Vice Beach",
+      "url": "https://gamezipper.com/arcane-vice-beach/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 213,
+      "name": "Iron Video Jigsaw",
+      "url": "https://gamezipper.com/iron-video-jigsaw/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 214,
+      "name": "Pixel Village Defense",
+      "url": "https://gamezipper.com/pixel-village-defense/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 215,
+      "name": "Turbo Village Guard TD",
+      "url": "https://gamezipper.com/turbo-village-guard-td/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 216,
+      "name": "Void Vita Mahjong Pairs",
+      "url": "https://gamezipper.com/void-vita-mahjong-pairs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 217,
+      "name": "Arcane Chroma Pour Lab",
+      "url": "https://gamezipper.com/arcane-chroma-pour-lab/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 218,
+      "name": "Neon Mega Melon 3D",
+      "url": "https://gamezipper.com/neon-mega-melon-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 219,
+      "name": "Iron Whack-a-Mole Arcade",
+      "url": "https://gamezipper.com/iron-whack-a-mole-arcade/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 220,
+      "name": "Pixel Wild Brain Meme",
+      "url": "https://gamezipper.com/pixel-wild-brain-meme/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 221,
+      "name": "Turbo Winter Skydive 3D",
+      "url": "https://gamezipper.com/turbo-winter-skydive-3d/"
     }
   ]
 };
