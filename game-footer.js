@@ -301,6 +301,22 @@ var games = [
       {n:'Arcane Planet Knife Battle',e:'🎮',u:'/arcane-planet-knife-battle/',c:'puzzle'},
       {n:'Iron Poetry Flower Chain',e:'🎮',u:'/iron-poetry-flower-chain/',c:'puzzle'},
       {n:'Turbo Pudding Boy Hop',e:'🎮',u:'/turbo-pudding-boy-hop/',c:'puzzle'},
+      {n:'Void Pull the Pin Rescue',e:'🎮',u:'/void-pull-the-pin-rescue/',c:'puzzle'},
+      {n:'Arcane Catwalk Queen Run 3D',e:'🎮',u:'/arcane-catwalk-queen-run-3d/',c:'puzzle'},
+      {n:'Iron Ring Unlock Puzzle',e:'🎮',u:'/iron-ring-unlock-puzzle/',c:'puzzle'},
+      {n:'Pixel River Pals Sail',e:'🎮',u:'/pixel-river-pals-sail/',c:'puzzle'},
+      {n:'Turbo Roll Ball Home',e:'🎮',u:'/turbo-roll-ball-home/',c:'puzzle'},
+      {n:'Void Tangle Knot 3D',e:'🎮',u:'/void-tangle-knot-3d/',c:'puzzle'},
+      {n:'Arcane Sandfall Blocks',e:'🎮',u:'/arcane-sandfall-blocks/',c:'puzzle'},
+      {n:'Neon Sausage Runner',e:'🎮',u:'/neon-sausage-runner/',c:'puzzle'},
+      {n:'Pixel Save the Chick',e:'🎮',u:'/pixel-save-the-chick/',c:'puzzle'},
+      {n:'Turbo Save the Pup',e:'🎮',u:'/turbo-save-the-pup/',c:'puzzle'},
+      {n:'Void Save the Pets',e:'🎮',u:'/void-save-the-pets/',c:'puzzle'},
+      {n:'Arcane Screw Jam',e:'🎮',u:'/arcane-screw-jam/',c:'puzzle'},
+      {n:'Neon Shanghai Vice',e:'🎮',u:'/neon-shanghai-vice/',c:'puzzle'},
+      {n:'Pixel Snow Dash Runner',e:'🎮',u:'/pixel-snow-dash-runner/',c:'puzzle'},
+      {n:'Void Soccer Blitz 2D',e:'🎮',u:'/void-soccer-blitz-2d/',c:'puzzle'},
+      {n:'Arcane Space Pinball Neon',e:'🎮',u:'/arcane-space-pinball-neon/',c:'puzzle'},
     ];
 
   var cur = location.pathname;

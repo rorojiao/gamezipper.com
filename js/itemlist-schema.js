@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 171,
-  "description": "171 premium browser games you can play instantly",
+  "numberOfItems": 187,
+  "description": "187 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1030,6 +1030,102 @@ const ITEMLIST_SCHEMA = {
       "position": 171,
       "name": "Turbo Pudding Boy Hop",
       "url": "https://gamezipper.com/turbo-pudding-boy-hop/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 172,
+      "name": "Void Pull the Pin Rescue",
+      "url": "https://gamezipper.com/void-pull-the-pin-rescue/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 173,
+      "name": "Arcane Catwalk Queen Run 3D",
+      "url": "https://gamezipper.com/arcane-catwalk-queen-run-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 174,
+      "name": "Iron Ring Unlock Puzzle",
+      "url": "https://gamezipper.com/iron-ring-unlock-puzzle/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 175,
+      "name": "Pixel River Pals Sail",
+      "url": "https://gamezipper.com/pixel-river-pals-sail/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 176,
+      "name": "Turbo Roll Ball Home",
+      "url": "https://gamezipper.com/turbo-roll-ball-home/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 177,
+      "name": "Void Tangle Knot 3D",
+      "url": "https://gamezipper.com/void-tangle-knot-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 178,
+      "name": "Arcane Sandfall Blocks",
+      "url": "https://gamezipper.com/arcane-sandfall-blocks/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 179,
+      "name": "Neon Sausage Runner",
+      "url": "https://gamezipper.com/neon-sausage-runner/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 180,
+      "name": "Pixel Save the Chick",
+      "url": "https://gamezipper.com/pixel-save-the-chick/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 181,
+      "name": "Turbo Save the Pup",
+      "url": "https://gamezipper.com/turbo-save-the-pup/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 182,
+      "name": "Void Save the Pets",
+      "url": "https://gamezipper.com/void-save-the-pets/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 183,
+      "name": "Arcane Screw Jam",
+      "url": "https://gamezipper.com/arcane-screw-jam/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 184,
+      "name": "Neon Shanghai Vice",
+      "url": "https://gamezipper.com/neon-shanghai-vice/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 185,
+      "name": "Pixel Snow Dash Runner",
+      "url": "https://gamezipper.com/pixel-snow-dash-runner/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 186,
+      "name": "Void Soccer Blitz 2D",
+      "url": "https://gamezipper.com/void-soccer-blitz-2d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 187,
+      "name": "Arcane Space Pinball Neon",
+      "url": "https://gamezipper.com/arcane-space-pinball-neon/"
     }
   ]
 };
