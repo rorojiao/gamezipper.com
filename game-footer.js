@@ -211,6 +211,21 @@ var games = [
       {n:'Iron Cliff Escape Run',e:'🎮',u:'/iron-cliff-escape-run/',c:'puzzle'},
       {n:'Pixel Cloud 2048 Match',e:'🎮',u:'/pixel-cloud-2048-match/',c:'puzzle'},
       {n:'Turbo Color Jump Switch',e:'🎮',u:'/turbo-color-jump-switch/',c:'puzzle'},
+      {n:'Arcane Corgi Dash Run',e:'🎮',u:'/arcane-corgi-dash-run/',c:'puzzle'},
+      {n:'Iron Crowd Rush 3D',e:'🎮',u:'/iron-crowd-rush-3d/',c:'puzzle'},
+      {n:'Pixel Cube Chain 2048',e:'🎮',u:'/pixel-cube-chain-2048/',c:'puzzle'},
+      {n:'Turbo Cut the Rope Mini',e:'🎮',u:'/turbo-cut-the-rope-mini/',c:'puzzle'},
+      {n:'Void Cyber Wooden Fish',e:'🎮',u:'/void-cyber-wooden-fish/',c:'puzzle'},
+      {n:'Arcane Daily Drift 3D',e:'🎮',u:'/arcane-daily-drift-3d/',c:'puzzle'},
+      {n:'Neon Daily Match Pop',e:'🎮',u:'/neon-daily-match-pop/',c:'puzzle'},
+      {n:'Pixel Dino Island 3D',e:'🎮',u:'/pixel-dino-island-3d/',c:'puzzle'},
+      {n:'Turbo Dino Merge Evolution',e:'🎮',u:'/turbo-dino-merge-evolution/',c:'puzzle'},
+      {n:'Void Doctor Sim 3D',e:'🎮',u:'/void-doctor-sim-3d/',c:'puzzle'},
+      {n:'Arcane Doomsday Escape',e:'🎮',u:'/arcane-doomsday-escape/',c:'puzzle'},
+      {n:'Neon Doomsday Survivor',e:'🎮',u:'/neon-doomsday-survivor/',c:'puzzle'},
+      {n:'Iron Doomsday Zombie Rush',e:'🎮',u:'/iron-doomsday-zombie-rush/',c:'puzzle'},
+      {n:'Pixel Draw Maze Puzzle',e:'🎮',u:'/pixel-draw-maze-puzzle/',c:'puzzle'},
+      {n:'Turbo Dream Kitchen Chef',e:'🎮',u:'/turbo-dream-kitchen-chef/',c:'puzzle'},
     ];
 
   var cur = location.pathname;

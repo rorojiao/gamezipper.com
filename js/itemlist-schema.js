@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 81,
-  "description": "81 premium browser games you can play instantly",
+  "numberOfItems": 96,
+  "description": "96 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -490,6 +490,96 @@ const ITEMLIST_SCHEMA = {
       "position": 81,
       "name": "Turbo Color Jump Switch",
       "url": "https://gamezipper.com/turbo-color-jump-switch/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 82,
+      "name": "Arcane Corgi Dash Run",
+      "url": "https://gamezipper.com/arcane-corgi-dash-run/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 83,
+      "name": "Iron Crowd Rush 3D",
+      "url": "https://gamezipper.com/iron-crowd-rush-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 84,
+      "name": "Pixel Cube Chain 2048",
+      "url": "https://gamezipper.com/pixel-cube-chain-2048/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 85,
+      "name": "Turbo Cut the Rope Mini",
+      "url": "https://gamezipper.com/turbo-cut-the-rope-mini/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 86,
+      "name": "Void Cyber Wooden Fish",
+      "url": "https://gamezipper.com/void-cyber-wooden-fish/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 87,
+      "name": "Arcane Daily Drift 3D",
+      "url": "https://gamezipper.com/arcane-daily-drift-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 88,
+      "name": "Neon Daily Match Pop",
+      "url": "https://gamezipper.com/neon-daily-match-pop/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 89,
+      "name": "Pixel Dino Island 3D",
+      "url": "https://gamezipper.com/pixel-dino-island-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 90,
+      "name": "Turbo Dino Merge Evolution",
+      "url": "https://gamezipper.com/turbo-dino-merge-evolution/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 91,
+      "name": "Void Doctor Sim 3D",
+      "url": "https://gamezipper.com/void-doctor-sim-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 92,
+      "name": "Arcane Doomsday Escape",
+      "url": "https://gamezipper.com/arcane-doomsday-escape/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 93,
+      "name": "Neon Doomsday Survivor",
+      "url": "https://gamezipper.com/neon-doomsday-survivor/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 94,
+      "name": "Iron Doomsday Zombie Rush",
+      "url": "https://gamezipper.com/iron-doomsday-zombie-rush/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 95,
+      "name": "Pixel Draw Maze Puzzle",
+      "url": "https://gamezipper.com/pixel-draw-maze-puzzle/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 96,
+      "name": "Turbo Dream Kitchen Chef",
+      "url": "https://gamezipper.com/turbo-dream-kitchen-chef/"
     }
   ]
 };
