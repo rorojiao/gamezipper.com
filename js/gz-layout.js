@@ -1,0 +1,81 @@
+/* gz-layout.js — Poki-aligned homepage layer (layout goal 2026-12-02). Vanilla JS, no framework.
+   Reads js/trending.json (score order) + window.GAMES (games-data.js). Injects:
+   - sticky top nav (logo / search / category links) at body start
+   - Hero collage (Top7 from trending → 1 big + 6 small; padded to 13 with next Top games)
+   - "Trending" shelf (Top20), per-category shelves (>= 10 cards each), "New" shelf (isNew)
+   Badges: Hot = trending.hot, New = trending.new. All cards link to real game URLs (HTTP 200 via existing site). */
+(function () {
+  var HOME = document.getElementById('gz-pk-home');
+  if (!HOME || typeof GAMES === 'undefined') return;
+  var CAT_LABEL = { puzzle: '🧩 Puzzle', arcade: '🕹️ Arcade', casual: '🎲 Casual', card: '🃏 Card', idle: '⏰ Idle', racing: '🏁 Racing', strategy: '♟️ Strategy', shooter: '🎯 Shooter', sports: '⚽ Sports', word: '🔤 Word', simulation: '🏙️ Simulation', action: '⚡ Action', adventure: '🗺️ Adventure' };
+  var CAT_PAGE = { puzzle: '/puzzle-games.html', arcade: '/arcade-games.html', casual: '/casual-games.html', card: '/card-games.html', idle: '/idle-games.html' };
+  var ROW_STRIPE = ['rgba(255,79,109,.10)', 'rgba(78,205,196,.10)', 'rgba(255,176,32,.10)', 'rgba(167,139,250,.10)', 'rgba(74,222,128,.10)', 'rgba(56,189,248,.10)'];
+  var bySlug = {};
+  GAMES.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
+  // Derived category from name/tags/desc (catalog cat is uniformly "puzzle" after the reskin import).
+  var CAT_RULES = [
+    ['card', /\b(card|solitaire|poker|blackjack|mahjong|hanafuda|rummy|uno|klondike)\b/i],
+    ['arcade', /\b(arcade|shooter|sniper|blast|breakout|pinball|jump|run|runner|dash|hop|flappy|snake|tetris|stack|merge-3d|bounce|slash|whack|bowling|billiards|pool)\b/i],
+    ['racing', /\b(racing|drift|racer|drive|car|speed|traffic|parking|motor|sprint|race)\b/i],
+    ['strategy', /\b(strategy|tower|defense|td\b|kingdom|war|battle|siege|tactics|commander|tycoon|idle|farm|empire|chess|go\b|ludo)\b/i],
+    ['casual', /\b(match|sort|puzzle|link|pop|clear|jam|rescue|escape|fill|pour|tile|block|hex|ring|screw|pin\b|color|bubble|candy|fruit|merge|word|quiz|trivia|draw|dress|cook|bakery|cafe|pet|cat|doge)\b/i]
+  ];
+  function derivedCat(g) {
+    var hay = (g.name + ' ' + (g.tags || []).join(' ') + ' ' + (g.desc || '')).toLowerCase();
+    for (var i = 0; i < CAT_RULES.length; i++) { var r = CAT_RULES[i]; if (r[1].test(hay)) return r[0]; }
+    return 'casual';
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function card(slug, opts) {
+    var g = bySlug[slug]; if (!g) return '';
+    opts = opts || {};
+    var badge = opts.hot ? '<span class="pk-badge hot">HOT</span>' : (opts.isNew ? '<span class="pk-badge new">NEW</span>' : '');
+    // Big hero card uses the 1280x720 og-image (crisp at 2x3 size); small cards use thumbs.
+    var thumb = (opts.big ? '/og-images/' + slug + '.png' : '/thumbs/' + slug + '.jpg');
+    return '<a class="pk-card" href="' + g.url + '" title="' + esc(g.name) + ' — Click to play" aria-label="' + esc(g.name) + '">' + badge +
+      '<div class="pk-art" style="background-image:url(\'' + thumb + '\')"><span aria-hidden="true">' + (g.emoji || '🎮') + '</span><div class="pk-play"><span>▶ PLAY</span></div></div>' +
+      '<div class="pk-title">' + esc(g.name) + '</div></a>';
+  }
+  function uniq(list) { var seen = {}; return list.filter(function (s) { if (seen[s] || !bySlug[s]) return false; seen[s] = 1; return true; }); }
+  function shelf(id, title, sub, slugs, opts) {
+    opts = opts || {};
+    var items = uniq(slugs).slice(0, opts.limit || 30).map(function (s) { return card(s, { hot: opts.hotSet && opts.hotSet[s], isNew: opts.newSet && opts.newSet[s] }); }).join('');
+    if (!items) return '';
+    var more = opts.more ? '<a class="pk-more" href="' + opts.more + '">See all →</a>' : '';
+    return '<section class="gz-pk-row" id="' + id + '"' + (opts.stripe ? ' data-accent style="--pk-stripe:' + opts.stripe + '"' : '') + '><div class="gz-pk-row-head"><h2>' + title + (sub ? ' <em>' + sub + '</em>' : '') + '</h2>' + more + '</div><div class="gz-pk-shelf"><div class="pk-track">' + items + '</div></div></section>';
+  }
+  fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (T) {
+    var hot = {}; (T.hot || []).forEach(function (s) { hot[s] = 1; });
+    var isNew = {}; (T.new || []).forEach(function (s) { isNew[s] = 1; });
+    // Hero: top7 → first is big, rest small; pad to 13 with next ranked games
+    var hero = uniq(T.hero || []);
+    var rest = uniq((T.top || []).concat((T.items || []).map(function (i) { return i.slug; }))).filter(function (s) { return hero.indexOf(s) < 0; });
+    var heroList = hero.concat(rest).slice(0, 13);
+    var heroHtml = heroList.map(function (s, i) { return card(s, { big: i === 0, hot: i === 0 || hot[s], isNew: !hot[s] && isNew[s] }); }).join('');
+    // Categories present in catalog
+    var cats = {}; GAMES.forEach(function (g) { var c = (g.cat !== 'puzzle' && g.cat) ? g.cat : derivedCat(g); (cats[c] = cats[c] || []).push(g.url.replace(/\//g, '')); });
+    var rank = {}; (T.items || []).forEach(function (i, k) { rank[i.slug] = k; });
+    var byRank = function (a, b) { return (rank[a] == null ? 1e9 : rank[a]) - (rank[b] == null ? 1e9 : rank[b]); };
+    var trending = uniq(T.top || []).slice(0, 20);
+    var newGames = GAMES.filter(function (g) { return isNew[g.url.replace(/\//g, '')]; }).sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); }).map(function (g) { return g.url.replace(/\//g, ''); }).slice(0, 20);
+    var catOrder = ['puzzle', 'arcade', 'casual', 'card', 'idle', 'racing', 'strategy', 'shooter', 'sports', 'word', 'simulation', 'action', 'adventure'];
+    var catShelves = catOrder.filter(function (c) { return cats[c] && cats[c].length >= 10; }).map(function (c, i) {
+      return shelf('pk-cat-' + c, CAT_LABEL[c] || c, cats[c].length + ' games', cats[c].slice().sort(byRank), { stripe: ROW_STRIPE[i % ROW_STRIPE.length], limit: 24, hotSet: hot, newSet: isNew, more: CAT_PAGE[c] });
+    }).join('');
+    var catChips = catOrder.filter(function (c) { return cats[c] && cats[c].length >= 10; }).map(function (c) { return '<a href="#pk-cat-' + c + '">' + (CAT_LABEL[c] || c) + '</a>'; }).join('');
+    HOME.innerHTML =
+      '<div class="gz-pk-hero" aria-label="Featured games">' + heroHtml + '</div>' +
+      shelf('pk-trending', '🔥 Trending', 'most played this week', trending, { stripe: ROW_STRIPE[0], limit: 20, hotSet: hot, newSet: isNew }) +
+      '<div class="gz-pk-cats" aria-label="Categories">' + catChips + '</div>' +
+      catShelves +
+      shelf('pk-new', '✨ New', 'freshly added', newGames, { stripe: ROW_STRIPE[1], limit: 20, newSet: isNew }) +
+      '<div class="gz-pk-all"><a class="pk-more" href="/sitemap-page.html" style="display:inline-block;margin:18px 0 6px;font-weight:700">Browse all ' + GAMES.length + ' games →</a></div>';
+    HOME.hidden = false;
+  }).catch(function () { /* trending unavailable: home falls back to the existing grid */ });
+  // Sticky nav: injected at body start; search wires to the existing search input if present
+  var nav = document.createElement('div'); nav.className = 'gz-pk-topnav';
+  nav.innerHTML = '<a class="pk-logo" href="/">Game<span>Zipper</span></a><label class="pk-search"><span aria-hidden="true">🔍</span><input id="pk-search" type="search" placeholder="Search games" aria-label="Search games"></label><nav class="pk-links"><a href="/puzzle-games.html">Puzzle</a><a href="/arcade-games.html">Arcade</a><a href="/casual-games.html">Casual</a><a href="/card-games.html">Card</a><a class="pk-more" href="/sitemap-page.html">All games</a></nav>';
+  document.body.insertBefore(nav, document.body.firstChild);
+  var pkSearch = document.getElementById('pk-search');
+  if (pkSearch) pkSearch.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var q = pkSearch.value.trim(); location.href = '/?q=' + encodeURIComponent(q) + '#games'; } });
+})();
