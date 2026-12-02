@@ -1,0 +1,60 @@
+/* gz-game-layout.js — Poki-aligned GAME page layout (layout goal 2026-12-02). Vanilla JS; never touches game source.
+   Wraps the existing game element (#GameDiv | .game-root | canvas) into .gz-pk-canvas-wrap (grid centered, letterboxed by orientation),
+   adds: fixed left rail (logo/search/5 recs) · title bar (icon/title/category/fullscreen/restart) · below shelf (≥10 recs from trending.json,
+   excluding current slug) · keeps existing ads/SEO blocks. Orientation = portrait if viewport or canvas is taller than wide, else landscape. */
+(function () {
+  var body = document.body; if (!body || body.classList.contains('gz-pk-game')) return;
+  var slug = (location.pathname.match(/^\/([a-z0-9][a-z0-9-]{0,99})\/?(?:index\.html)?$/i) || [])[1]; if (!slug) return; slug = slug.toLowerCase();
+  var game = document.querySelector('#GameDiv') || document.querySelector('.game-root') || document.querySelector('#Cocos2dGameContainer') || document.querySelector('canvas');
+  if (!game) return;
+  body.classList.add('gz-pk-game');
+  // --- build structure around the game element (move, never modify) ---
+  var stage = document.createElement('main'); stage.className = 'gz-pk-stage'; stage.setAttribute('role', 'main');
+  var wrap = document.createElement('div'); wrap.className = 'gz-pk-canvas-wrap'; wrap.setAttribute('data-orient', 'landscape');
+  var titlebar = document.createElement('div'); titlebar.className = 'gz-pk-titlebar';
+  var below = document.createElement('section'); below.className = 'gz-pk-below'; below.setAttribute('aria-label', 'Recommended games');
+  game.parentNode.insertBefore(stage, game);
+  wrap.appendChild(game); stage.appendChild(wrap); stage.appendChild(titlebar); stage.appendChild(below);
+  body.appendChild(stage);
+  // Legacy ad/SEO blocks (injected earlier at body end) must come AFTER the stage (poki: canvas → title → recs → text/ads).
+  ['gz-ad-below-game-wrap', 'gz-ad-bottom'].forEach(function (id) { var el = document.getElementById(id); if (el) body.appendChild(el); });
+  // --- orientation: from the game's own canvas box once it has size; default by aspect of the wrap ---
+  // Orientation: catalog metadata (games-data orient, from OpenGame game.json) is authoritative; else intrinsic canvas ratio.
+  var LIST0 = (typeof GAMES !== 'undefined' && GAMES) || window.GAMES || [];
+  var meta0 = LIST0.filter(function (g) { return g.url.replace(/\//g, '') === slug; })[0];
+  function setOrient() {
+    var o = meta0 && meta0.orient;
+    if (o !== 'portrait' && o !== 'landscape') {
+      var c = game.tagName === 'CANVAS' ? game : game.querySelector('canvas');
+      var ow = c && c.width && c.height ? c.width / c.height : (innerHeight > innerWidth ? 9 / 16 : 16 / 9);
+      o = ow < 1 ? 'portrait' : 'landscape';
+    }
+    wrap.setAttribute('data-orient', o);
+  }
+  setOrient();
+  // --- title bar ---
+  var LIST = (typeof GAMES !== 'undefined' && GAMES) || window.GAMES || [];
+  var meta = LIST.filter(function (g) { return g.url.replace(/\//g, '') === slug; })[0] || { name: slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }), cat: 'puzzle', emoji: '🎮' };
+  var catLabel = { puzzle: 'Puzzle', arcade: 'Arcade', casual: 'Casual', card: 'Card', idle: 'Idle', racing: 'Racing', strategy: 'Strategy', shooter: 'Shooter', sports: 'Sports', word: 'Word', simulation: 'Simulation' }[meta.cat] || 'Game';
+  var catHref = { puzzle: '/puzzle-games.html', arcade: '/arcade-games.html', casual: '/casual-games.html', card: '/card-games.html', idle: '/idle-games.html' }[meta.cat] || '/sitemap-page.html';
+  titlebar.innerHTML = '<div class="pk-icon" style="background-image:url(/thumbs/' + slug + '.jpg)">' + (meta.emoji || '🎮') + '</div><div><div class="pk-name">' + esc(meta.name) + '</div></div><div class="pk-cat"><a href="' + catHref + '">' + catLabel + '</a> · <a href="/">GameZipper</a></div><div class="pk-actions"><button type="button" id="pk-fullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button><button type="button" id="pk-restart" title="Restart" aria-label="Restart">↻</button></div>';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  titlebar.querySelector('#pk-fullscreen').addEventListener('click', function () { var el = wrap; if (document.fullscreenElement) { document.exitFullscreen(); } else if (el.requestFullscreen) { el.requestFullscreen(); } });
+  titlebar.querySelector('#pk-restart').addEventListener('click', function () { location.reload(); });
+  // --- side rail + below shelf from trending.json ---
+  var bySlug = {}; LIST.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
+  function cardHtml(s, i) { var g = bySlug[s]; if (!g) return ''; return '<a class="pk-card" href="' + g.url + '" title="' + esc(g.name) + ' — Click to play"><div class="pk-art" style="background-image:url(/thumbs/' + s + '.jpg)"><span aria-hidden="true">' + (g.emoji || '🎮') + '</span><div class="pk-play"><span>▶ PLAY</span></div></div><div class="pk-title">' + esc(g.name) + '</div></a>'; }
+  fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (T) {
+    var ranked = (T.items || []).map(function (i) { return i.slug; }).filter(function (s) { return s !== slug && bySlug[s]; });
+    var sameCat = ranked.filter(function (s) { return bySlug[s].cat === meta.cat; });
+    var recs = sameCat.concat(ranked.filter(function (s) { return sameCat.indexOf(s) < 0; })).slice(0, 12);
+    // left rail: 5 recs (poki style 1:1 icons)
+    var rail = document.createElement('aside'); rail.className = 'gz-pk-side';
+    rail.innerHTML = '<a class="pk-logo" href="/" aria-label="GameZipper home"><b>GZ</b></a><a class="pk-search" href="/?q=#games" aria-label="Search games">🔍</a><div class="pk-rail">' + recs.slice(0, 5).map(function (s) { var g = bySlug[s]; return '<a href="' + g.url + '" title="' + esc(g.name) + '"><img loading="lazy" src="/thumbs/' + s + '.jpg" alt="' + esc(g.name) + '"></a>'; }).join('') + '</div>';
+    body.insertBefore(rail, body.firstChild);
+    // below shelf: ≥10 cards + ad slot on the right
+    below.innerHTML = '<div><div class="pk-shelf-h"><h2>🔥 Games like this</h2><a href="' + catHref + '">See all →</a></div><div class="pk-track">' + recs.map(cardHtml).join('') + '</div></div><div class="pk-ad-slot" aria-label="Advertisement"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8346383990981353" data-ad-slot="1099212472" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});<\/script></div>';
+    below.dataset.recCount = String(recs.length);
+    below.dataset.recs = recs.join(',');
+  }).catch(function () { below.innerHTML = ''; });
+})();
