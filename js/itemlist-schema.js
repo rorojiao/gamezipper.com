@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 152,
-  "description": "152 premium browser games you can play instantly",
+  "numberOfItems": 157,
+  "description": "157 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -916,6 +916,36 @@ const ITEMLIST_SCHEMA = {
       "position": 152,
       "name": "Pixel Monkey Mart Idle",
       "url": "https://gamezipper.com/pixel-monkey-mart-idle/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 153,
+      "name": "Void Meme Spotter King",
+      "url": "https://gamezipper.com/void-meme-spotter-king/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 154,
+      "name": "Neon Merge Dream Home",
+      "url": "https://gamezipper.com/neon-merge-dream-home/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 155,
+      "name": "Iron Monkey Dash 3D",
+      "url": "https://gamezipper.com/iron-monkey-dash-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 156,
+      "name": "Arcane Number Link 2248",
+      "url": "https://gamezipper.com/arcane-number-link-2248/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 157,
+      "name": "Neon Ocean Fish Match",
+      "url": "https://gamezipper.com/neon-ocean-fish-match/"
     }
   ]
 };

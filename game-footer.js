@@ -282,6 +282,11 @@ var games = [
       {n:'Turbo Merge to Ten',e:'🎮',u:'/turbo-merge-to-ten/',c:'puzzle'},
       {n:'Void Merge Tower Defense',e:'🎮',u:'/void-merge-tower-defense/',c:'puzzle'},
       {n:'Pixel Monkey Mart Idle',e:'🎮',u:'/pixel-monkey-mart-idle/',c:'puzzle'},
+      {n:'Void Meme Spotter King',e:'🎮',u:'/void-meme-spotter-king/',c:'puzzle'},
+      {n:'Neon Merge Dream Home',e:'🎮',u:'/neon-merge-dream-home/',c:'puzzle'},
+      {n:'Iron Monkey Dash 3D',e:'🎮',u:'/iron-monkey-dash-3d/',c:'puzzle'},
+      {n:'Arcane Number Link 2248',e:'🎮',u:'/arcane-number-link-2248/',c:'puzzle'},
+      {n:'Neon Ocean Fish Match',e:'🎮',u:'/neon-ocean-fish-match/',c:'puzzle'},
     ];
 
   var cur = location.pathname;
