@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 96,
-  "description": "96 premium browser games you can play instantly",
+  "numberOfItems": 113,
+  "description": "113 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -580,6 +580,108 @@ const ITEMLIST_SCHEMA = {
       "position": 96,
       "name": "Turbo Dream Kitchen Chef",
       "url": "https://gamezipper.com/turbo-dream-kitchen-chef/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 97,
+      "name": "Neon Duck King Arena",
+      "url": "https://gamezipper.com/neon-duck-king-arena/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 98,
+      "name": "Iron Duke Duck Adventure",
+      "url": "https://gamezipper.com/iron-duke-duck-adventure/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 99,
+      "name": "Pixel Dungeon Escape Horde",
+      "url": "https://gamezipper.com/pixel-dungeon-escape-horde/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 100,
+      "name": "Turbo Eagle Eye Spotter",
+      "url": "https://gamezipper.com/turbo-eagle-eye-spotter/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 101,
+      "name": "Arcane Royal Chamber Escape",
+      "url": "https://gamezipper.com/arcane-royal-chamber-escape/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 102,
+      "name": "Iron Find the Cow",
+      "url": "https://gamezipper.com/iron-find-the-cow/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 103,
+      "name": "Pixel Fire & Water Duo",
+      "url": "https://gamezipper.com/pixel-fire-water-duo/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 104,
+      "name": "Turbo Five-Star Clinic Tycoon",
+      "url": "https://gamezipper.com/turbo-five-star-clinic-tycoon/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 105,
+      "name": "Void Fix the Typo",
+      "url": "https://gamezipper.com/void-fix-the-typo/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 106,
+      "name": "Arcane Flappy Pixel Bird",
+      "url": "https://gamezipper.com/arcane-flappy-pixel-bird/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 107,
+      "name": "Neon Fruit Bubble Pop",
+      "url": "https://gamezipper.com/neon-fruit-bubble-pop/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 108,
+      "name": "Iron Fruit Link Match",
+      "url": "https://gamezipper.com/iron-fruit-link-match/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 109,
+      "name": "Turbo Garden Makeover Match",
+      "url": "https://gamezipper.com/turbo-garden-makeover-match/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 110,
+      "name": "Void Giant Rush 3D",
+      "url": "https://gamezipper.com/void-giant-rush-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 111,
+      "name": "Arcane Gold Miner Classic",
+      "url": "https://gamezipper.com/arcane-gold-miner-classic/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 112,
+      "name": "Neon Gomoku AI Pro",
+      "url": "https://gamezipper.com/neon-gomoku-ai-pro/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 113,
+      "name": "Iron Shelf Match Master",
+      "url": "https://gamezipper.com/iron-shelf-match-master/"
     }
   ]
 };

@@ -226,6 +226,23 @@ var games = [
       {n:'Iron Doomsday Zombie Rush',e:'🎮',u:'/iron-doomsday-zombie-rush/',c:'puzzle'},
       {n:'Pixel Draw Maze Puzzle',e:'🎮',u:'/pixel-draw-maze-puzzle/',c:'puzzle'},
       {n:'Turbo Dream Kitchen Chef',e:'🎮',u:'/turbo-dream-kitchen-chef/',c:'puzzle'},
+      {n:'Neon Duck King Arena',e:'🎮',u:'/neon-duck-king-arena/',c:'puzzle'},
+      {n:'Iron Duke Duck Adventure',e:'🎮',u:'/iron-duke-duck-adventure/',c:'puzzle'},
+      {n:'Pixel Dungeon Escape Horde',e:'🎮',u:'/pixel-dungeon-escape-horde/',c:'puzzle'},
+      {n:'Turbo Eagle Eye Spotter',e:'🎮',u:'/turbo-eagle-eye-spotter/',c:'puzzle'},
+      {n:'Arcane Royal Chamber Escape',e:'🎮',u:'/arcane-royal-chamber-escape/',c:'puzzle'},
+      {n:'Iron Find the Cow',e:'🎮',u:'/iron-find-the-cow/',c:'puzzle'},
+      {n:'Pixel Fire & Water Duo',e:'🎮',u:'/pixel-fire-water-duo/',c:'puzzle'},
+      {n:'Turbo Five-Star Clinic Tycoon',e:'🎮',u:'/turbo-five-star-clinic-tycoon/',c:'puzzle'},
+      {n:'Void Fix the Typo',e:'🎮',u:'/void-fix-the-typo/',c:'puzzle'},
+      {n:'Arcane Flappy Pixel Bird',e:'🎮',u:'/arcane-flappy-pixel-bird/',c:'puzzle'},
+      {n:'Neon Fruit Bubble Pop',e:'🎮',u:'/neon-fruit-bubble-pop/',c:'puzzle'},
+      {n:'Iron Fruit Link Match',e:'🎮',u:'/iron-fruit-link-match/',c:'puzzle'},
+      {n:'Turbo Garden Makeover Match',e:'🎮',u:'/turbo-garden-makeover-match/',c:'puzzle'},
+      {n:'Void Giant Rush 3D',e:'🎮',u:'/void-giant-rush-3d/',c:'puzzle'},
+      {n:'Arcane Gold Miner Classic',e:'🎮',u:'/arcane-gold-miner-classic/',c:'puzzle'},
+      {n:'Neon Gomoku AI Pro',e:'🎮',u:'/neon-gomoku-ai-pro/',c:'puzzle'},
+      {n:'Iron Shelf Match Master',e:'🎮',u:'/iron-shelf-match-master/',c:'puzzle'},
     ];
 
   var cur = location.pathname;
