@@ -285,8 +285,7 @@ async function deliverWishEmail(env, wish) {
     return status;
   };
 
-  const hasCustomSender = typeof env.WISH_EMAIL_SENDER === 'function';
-  if ((!hasCustomSender && !env.RESEND_API_KEY) || !env.WISH_EMAIL_TO || !env.WISH_EMAIL_FROM) {
+  if (!env.RESEND_API_KEY || !env.WISH_EMAIL_TO || !env.WISH_EMAIL_FROM) {
     return updateStatus('not_configured');
   }
 
@@ -313,16 +312,6 @@ async function deliverWishEmail(env, wish) {
     + '</body></html>';
 
   try {
-    if (hasCustomSender) {
-      const result = await env.WISH_EMAIL_SENDER({
-        from: env.WISH_EMAIL_FROM,
-        to: env.WISH_EMAIL_TO.split(',').map(value => value.trim()).filter(Boolean),
-        subject,
-        text,
-        html,
-      });
-      return updateStatus('sent', result && typeof result.id === 'string' ? result.id : '');
-    }
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -542,7 +531,7 @@ async function listAdminWishes(request, env, url) {
       added: Number(stats.added || 0),
       emailFailed: Number(stats.email_failed || 0),
     },
-    emailConfigured: Boolean((env.RESEND_API_KEY || typeof env.WISH_EMAIL_SENDER === 'function') && env.WISH_EMAIL_TO && env.WISH_EMAIL_FROM),
+    emailConfigured: Boolean(env.RESEND_API_KEY && env.WISH_EMAIL_TO && env.WISH_EMAIL_FROM),
   });
 }
 
@@ -579,6 +568,92 @@ async function resendWishEmail(request, env, body) {
 
 export { validateSubmission, normalizeGameUrl, deliverWishEmail };
 
+
+// ---------------- Play tracking + trending ----------------
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,99}$/;
+const MAX_SESSION_ID = 64;
+
+function utcDay(ts) {
+  return new Date(ts).toISOString().slice(0, 10);
+}
+
+async function recordPlay(request, env, body) {
+  const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+  const sessionId = typeof body.session_id === 'string' ? body.session_id.trim() : '';
+  if (!SLUG_RE.test(slug)) throw new HttpError(400, 'invalid_slug', 'Invalid game slug.');
+  if (!sessionId || sessionId.length > MAX_SESSION_ID) throw new HttpError(400, 'invalid_session', 'Invalid session_id.');
+  const now = Date.now();
+  // Optional client ts (ms) clamped to +-1 day to keep day buckets sane.
+  let ts = now;
+  if (typeof body.ts === 'number' && Number.isFinite(body.ts)) ts = Math.min(now + 86400000, Math.max(now - 86400000, body.ts));
+  const day = utcDay(ts);
+  const isFirst = body.first === true; // "first interaction" vs "enter" — only "enter" counts as a play to avoid double counting
+  const db = env.DB;
+  const results = [];
+  if (!isFirst) {
+    results.push(db.prepare(`INSERT INTO game_plays (slug, day, plays, uniq_sessions, updated_at) VALUES (?1, ?2, 1, 0, ?3)
+      ON CONFLICT(slug, day) DO UPDATE SET plays = plays + 1, updated_at = excluded.updated_at`).bind(slug, day, now));
+  }
+  // Unique session: insert-or-ignore; if inserted (changes=1) bump uniq_sessions.
+  results.push(db.prepare(`INSERT OR IGNORE INTO game_play_sessions (slug, day, session_id, created_at) VALUES (?1, ?2, ?3, ?4)`).bind(slug, day, sessionId, now));
+  const res = await db.batch(results);
+  let inserted = 0;
+  try { inserted = res[res.length - 1]?.meta?.changes ?? 0; } catch { inserted = 0; }
+  if (inserted > 0) {
+    await db.prepare(`UPDATE game_plays SET uniq_sessions = uniq_sessions + 1, updated_at = ?1 WHERE slug = ?2 AND day = ?3`).bind(now, slug, day).run();
+  }
+  return json(request, env, { ok: true, slug, day });
+}
+
+// score = 0.5*log1p(plays_7d) + 0.3*log1p(uniq_7d) + 0.2*trend(plays_24h / (plays_7d/7)); trend clamped to [0, 3].
+export function computeTrending(rows, opts = {}) {
+  const { now = Date.now(), prior = {} } = opts;
+  const bySlug = {};
+  for (const r of rows) {
+    const ageDays = (now - Date.parse(r.day + 'T00:00:00Z')) / 86400000;
+    if (ageDays < 0 || ageDays >= 7) continue;
+    const s = bySlug[r.slug] || (bySlug[r.slug] = { plays7: 0, uniq7: 0, plays24: 0, lastDay: '' });
+    s.plays7 += r.plays; s.uniq7 += r.uniq_sessions;
+    if (ageDays < 1) s.plays24 += r.plays;
+    if (r.day > s.lastDay) s.lastDay = r.day;
+  }
+  const out = [];
+  for (const [slug, s] of Object.entries(bySlug)) {
+    const avg = s.plays7 / 7;
+    const trendRaw = avg > 0 ? s.plays24 / avg : (s.plays24 > 0 ? 3 : 0);
+    const trend = Math.max(0, Math.min(3, trendRaw));
+    const score = 0.5 * Math.log1p(s.plays7) + 0.3 * Math.log1p(s.uniq7) + 0.2 * trend;
+    out.push({ slug, plays_7d: s.plays7, uniq_7d: s.uniq7, plays_24h: s.plays24, trend: +trend.toFixed(3), score: +score.toFixed(4), prior: 0 });
+  }
+  // Cold start: prior (GSC clicks) decays linearly over 7 days from launch; merged for slugs without data.
+  for (const [slug, clicks] of Object.entries(prior)) {
+    const existing = out.find(o => o.slug === slug);
+    const priorScore = clicks > 0 ? Math.log1p(clicks) : 0;
+    if (existing) { existing.prior = +priorScore.toFixed(4); existing.score = +(existing.score + existing.prior).toFixed(4); }
+    else out.push({ slug, plays_7d: 0, uniq_7d: 0, plays_24h: 0, trend: 0, score: +priorScore.toFixed(4), prior: +priorScore.toFixed(4) });
+  }
+  out.sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));
+  return out;
+}
+
+async function trendingRows(env, days) {
+  const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  return (await env.DB.prepare(`SELECT slug, day, plays, uniq_sessions FROM game_plays WHERE day >= ?1 ORDER BY day DESC`).bind(since).all()).results || [];
+}
+
+async function trending(request, env, url) {
+  const limit = Math.max(1, Math.min(227, Number(url.searchParams.get('limit')) || 50));
+  const rows = await trendingRows(env, 7);
+  const list = computeTrending(rows, { now: Date.now() }).slice(0, limit);
+  return json(request, env, { generated_at: new Date().toISOString(), days: 7, count: list.length, items: list });
+}
+
+async function playStats(request, env, url) {
+  const days = Math.max(1, Math.min(90, Number(url.searchParams.get('days')) || 30));
+  const rows = await trendingRows(env, days);
+  return json(request, env, { days, rows });
+}
+
 export default {
   async fetch(request, env, ctx) {
     try {
@@ -594,6 +669,19 @@ export default {
             'Access-Control-Max-Age': '86400',
           },
         });
+      }
+
+      // ---- Play tracking + trending (layout goal 2026-12-02). Separate table game_plays; wishes table untouched. ----
+      if (url.pathname === '/api/play' && request.method === 'POST') {
+        requireAllowedOrigin(request, env);
+        const body = await readBody(request);
+        return await recordPlay(request, env, body);
+      }
+      if (url.pathname === '/api/trending' && request.method === 'GET') {
+        return await trending(request, env, url);
+      }
+      if (url.pathname === '/api/play-stats' && request.method === 'GET') {
+        return await playStats(request, env, url);
       }
 
       if (url.pathname === '/api/health' && request.method === 'GET') {
