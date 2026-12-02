@@ -351,6 +351,12 @@ var games = [
       {n:'Iron Whack-a-Mole Arcade',e:'🎮',u:'/iron-whack-a-mole-arcade/',c:'puzzle'},
       {n:'Pixel Wild Brain Meme',e:'🎮',u:'/pixel-wild-brain-meme/',c:'puzzle'},
       {n:'Turbo Winter Skydive 3D',e:'🎮',u:'/turbo-winter-skydive-3d/',c:'puzzle'},
+      {n:'Void Wooden Puzzle Pack',e:'🎮',u:'/void-wooden-puzzle-pack/',c:'puzzle'},
+      {n:'Arcane Word & Pic Solitaire',e:'🎮',u:'/arcane-word-pic-solitaire/',c:'puzzle'},
+      {n:'Neon Ink Word Defense',e:'🎮',u:'/neon-ink-word-defense/',c:'puzzle'},
+      {n:'Iron Xiangqi Endgame Puzzles',e:'🎮',u:'/iron-xiangqi-endgame-puzzles/',c:'puzzle'},
+      {n:'Pixel Yarn Sort Studio',e:'🎮',u:'/pixel-yarn-sort-studio/',c:'puzzle'},
+      {n:'Void Zuma Marble Blast',e:'🎮',u:'/void-zuma-marble-blast/',c:'puzzle'},
     ];
 
   var cur = location.pathname;

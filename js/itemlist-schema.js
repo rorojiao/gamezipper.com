@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 221,
-  "description": "221 premium browser games you can play instantly",
+  "numberOfItems": 227,
+  "description": "227 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1330,6 +1330,42 @@ const ITEMLIST_SCHEMA = {
       "position": 221,
       "name": "Turbo Winter Skydive 3D",
       "url": "https://gamezipper.com/turbo-winter-skydive-3d/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 222,
+      "name": "Void Wooden Puzzle Pack",
+      "url": "https://gamezipper.com/void-wooden-puzzle-pack/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 223,
+      "name": "Arcane Word & Pic Solitaire",
+      "url": "https://gamezipper.com/arcane-word-pic-solitaire/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 224,
+      "name": "Neon Ink Word Defense",
+      "url": "https://gamezipper.com/neon-ink-word-defense/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 225,
+      "name": "Iron Xiangqi Endgame Puzzles",
+      "url": "https://gamezipper.com/iron-xiangqi-endgame-puzzles/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 226,
+      "name": "Pixel Yarn Sort Studio",
+      "url": "https://gamezipper.com/pixel-yarn-sort-studio/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 227,
+      "name": "Void Zuma Marble Blast",
+      "url": "https://gamezipper.com/void-zuma-marble-blast/"
     }
   ]
 };
