@@ -22,7 +22,7 @@
   // Feature flag: only send once the Worker advertises the play route (GET /api/play -> 405 vs 404 before deploy).
   // Avoids a guaranteed 404 on every game page until the Worker is deployed.
   var enabled = false;
-  try { fetch(API_BASE + '/api/trending', { method: 'GET', mode: 'cors', cache: 'no-store' }).then(function (r) { enabled = r.ok; if (enabled) send(false); }).catch(function () {}); } catch (e) {}
+  try { fetch(API_BASE + '/api/trending', { method: 'GET', mode: 'no-cors', cache: 'no-store' }).then(function (r) { enabled = r.type === 'basic' || r.status === 200; if (enabled) send(false); }).catch(function () {}); } catch (e) {}
   function send(first) {
     if (!enabled) return;
     var body = JSON.stringify({ slug: slug, session_id: sid, ts: Date.now(), first: !!first });
