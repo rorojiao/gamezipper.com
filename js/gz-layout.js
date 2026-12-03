@@ -32,16 +32,18 @@
     var g = bySlug[slug]; if (!g) return '';
     opts = opts || {};
     var badge = opts.hot ? '<span class="pk-badge hot">HOT</span>' : (opts.isNew ? '<span class="pk-badge new">NEW</span>' : '');
-    // Big hero card uses the 1280x720 og-image (crisp at 2x3 size); small cards use thumbs.
-    var thumb = (opts.big ? '/og-images/' + slug + '.png' : '/thumbs/' + slug + '.jpg');
+    // 1:1 square thumb. <img loading=lazy> (background-image cannot lazy-load): hero = eager/high priority, first 10 in a shelf = eager, rest lazy.
+    var thumb = '/thumbs/' + slug + (opts.big ? '-sq800.jpg' : '-sq.jpg');
+    var eager = !!opts.big; var imgIdx = opts.imgIndex == null ? 99 : opts.imgIndex;
+    var imgAttrs = eager ? 'fetchpriority="high"' : (imgIdx < 10 ? '' : 'loading="lazy"');
     return '<a class="pk-card" href="' + g.url + '" title="' + esc(g.name) + ' — Click to play" aria-label="' + esc(g.name) + '">' + badge +
-      '<div class="pk-art" style="background-image:url(\'' + thumb + '\')"><span aria-hidden="true">' + (g.emoji || '🎮') + '</span><div class="pk-play"><span>▶ PLAY</span></div></div>' +
+      '<div class="pk-art"><span aria-hidden="true">' + (g.emoji || '🎮') + '</span><img ' + imgAttrs + ' decoding="async" src="' + thumb + '" alt="" width="480" height="480" onerror="this.remove()"><div class="pk-play"><span>▶ PLAY</span></div></div>' +
       '<div class="pk-title">' + esc(g.name) + '</div></a>';
   }
   function uniq(list) { var seen = {}; return list.filter(function (s) { if (seen[s] || !bySlug[s]) return false; seen[s] = 1; return true; }); }
   function shelf(id, title, sub, slugs, opts) {
     opts = opts || {};
-    var items = uniq(slugs).slice(0, opts.limit || 30).map(function (s) { return card(s, { hot: opts.hotSet && opts.hotSet[s], isNew: opts.newSet && opts.newSet[s] }); }).join('');
+    var items = uniq(slugs).slice(0, opts.limit || 30).map(function (s, i) { return card(s, { hot: opts.hotSet && opts.hotSet[s], isNew: opts.newSet && opts.newSet[s], imgIndex: i }); }).join('');
     if (!items) return '';
     var more = opts.more ? '<a class="pk-more" href="' + opts.more + '">See all →</a>' : '';
     return '<section class="gz-pk-row" id="' + id + '"' + (opts.stripe ? ' data-accent style="--pk-stripe:' + opts.stripe + '"' : '') + '><div class="gz-pk-row-head"><h2>' + title + (sub ? ' <em>' + sub + '</em>' : '') + '</h2>' + more + '</div><div class="gz-pk-shelf"><div class="pk-track">' + items + '</div></div></section>';
@@ -79,5 +81,17 @@
   nav.innerHTML = '<a class="pk-logo" href="/">Game<span>Zipper</span></a><label class="pk-search"><span aria-hidden="true">🔍</span><input id="pk-search" type="search" placeholder="Search games" aria-label="Search games"></label><nav class="pk-links"><a href="/puzzle-games.html">Puzzle</a><a href="/arcade-games.html">Arcade</a><a href="/casual-games.html">Casual</a><a href="/card-games.html">Card</a><a class="pk-more" href="/sitemap-page.html">All games</a></nav>';
   document.body.insertBefore(nav, document.body.firstChild);
   var pkSearch = document.getElementById('pk-search');
-  if (pkSearch) pkSearch.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var q = pkSearch.value.trim(); location.href = '/?q=' + encodeURIComponent(q) + '#games'; } });
+  var hint = document.createElement('div'); hint.className = 'pk-filter-hint'; hint.hidden = true; nav.appendChild(hint);
+  function applyFilter(q) {
+    q = (q || '').trim().toLowerCase(); var shown = 0;
+    document.querySelectorAll('#gz-pk-home .pk-card').forEach(function (a) { var name = (a.getAttribute('title') || '').toLowerCase(); var hit = !q || name.indexOf(q) >= 0; a.style.display = hit ? '' : 'none'; if (hit && q) shown++; });
+    document.querySelectorAll('#gz-pk-home .gz-pk-row, #gz-pk-home .gz-pk-hero').forEach(function (sec) { var any = !!sec.querySelector('.pk-card:not([style*="display: none"])'); sec.hidden = !!q && !any; });
+    if (q) { hint.hidden = false; hint.textContent = '🔍 ' + shown + ' games match “' + q + '” — press Esc to clear'; } else { hint.hidden = true; }
+  }
+  if (pkSearch) {
+    var q0 = new URLSearchParams(location.search).get('q'); if (q0) { pkSearch.value = q0; }
+    pkSearch.addEventListener('input', function () { applyFilter(pkSearch.value); });
+    pkSearch.addEventListener('keydown', function (e) { if (e.key === 'Escape') { pkSearch.value = ''; applyFilter(''); } if (e.key === 'Enter') { e.preventDefault(); } });
+    setTimeout(function () { if (pkSearch.value) applyFilter(pkSearch.value); }, 1500);
+  }
 })();
