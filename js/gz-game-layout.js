@@ -19,7 +19,7 @@
   if (!game) return;
   body.classList.add('gz-pk-game');
   // runtime English layer for Cocos Labels (covers text inside packed resources the file-level pass can't reach)
-  if (document.querySelector('#Cocos2dGameContainer, #GameDiv') || /cocos/i.test(document.documentElement.outerHTML.slice(0, 20000))) { var i18n = document.createElement('script'); i18n.src = '/js/cocos-i18n.js?v=20261204V2'; i18n.defer = true; document.head.appendChild(i18n); }
+  if (document.querySelector('#Cocos2dGameContainer, #GameDiv') || /cocos/i.test(document.documentElement.outerHTML.slice(0, 20000))) { var i18n = document.createElement('script'); i18n.src = '/js/cocos-i18n.js?v=20261204W1'; i18n.defer = true; document.head.appendChild(i18n); }
   // --- build structure around the game element (move, never modify) ---
   var stage = document.createElement('main'); stage.className = 'gz-pk-stage'; stage.setAttribute('role', 'main');
   var wrap = document.createElement('div'); wrap.className = 'gz-pk-canvas-wrap'; wrap.setAttribute('data-orient', 'landscape');
