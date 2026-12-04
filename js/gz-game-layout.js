@@ -18,6 +18,8 @@
   }
   if (!game) return;
   body.classList.add('gz-pk-game');
+  // runtime English layer for Cocos Labels (covers text inside packed resources the file-level pass can't reach)
+  if (document.querySelector('#Cocos2dGameContainer, #GameDiv') || /cocos/i.test(document.documentElement.outerHTML.slice(0, 20000))) { var i18n = document.createElement('script'); i18n.src = '/js/cocos-i18n.js?v=20261204L'; i18n.defer = true; document.head.appendChild(i18n); }
   // --- build structure around the game element (move, never modify) ---
   var stage = document.createElement('main'); stage.className = 'gz-pk-stage'; stage.setAttribute('role', 'main');
   var wrap = document.createElement('div'); wrap.className = 'gz-pk-canvas-wrap'; wrap.setAttribute('data-orient', 'landscape');
@@ -42,6 +44,32 @@
     wrap.setAttribute('data-orient', o);
   }
   setOrient();
+  // Cocos 2.x (#Cocos2dGameContainer): the engine sizes its canvas from the container at boot (resizeWithBrowserSize). After our layout
+  // constrains the container to the game's aspect, nudge the engine so the canvas follows (otherwise a 750x1334 portrait game keeps a
+  // landscape-sized canvas and gets cropped). Runs once the runtime is up, and again on resize.
+  function fitCocos2() {
+    var c2 = document.getElementById('Cocos2dGameContainer'); if (!c2 || !window.cc || !cc.view || !cc.view.getDesignResolutionSize) return false;
+    var d = cc.view.getDesignResolutionSize(); if (!d || !d.width) return false;
+    // The engine's design size can be a transient landscape default during boot; the catalog orientation (setOrient) is authoritative.
+    var port = wrap.getAttribute('data-orient') === 'portrait'; var ar = port ? 9 / 16 : 16 / 9;
+    var arDesign = d.width / d.height; if (Math.abs(arDesign - ar) > 0.05 && Math.abs(arDesign - ar) > Math.abs((1 / arDesign) - ar)) { /* keep catalog */ } else ar = arDesign;
+    var fr = wrap.querySelector(':scope > .gz-c2-frame'); if (!fr) { fr = document.createElement('div'); fr.className = 'gz-c2-frame'; fr.style.cssText = 'position:relative;display:block;justify-self:center;align-self:center;overflow:hidden'; wrap.insertBefore(fr, c2); }
+    if (c2.parentNode !== fr) fr.appendChild(c2);
+    // repoint the engine's frame at our aspect box (it captured the wrap at boot) so _initFrameSize reads the game-sized box, not the wrap.
+    try { if (cc.game && cc.game.frame !== fr) cc.game.frame = fr; } catch (e) {}
+    // the engine may have written its frame size inline onto the wrap (it treats the container's parent as cc.game.frame at boot) — undo that.
+    try { if (wrap.style.width || wrap.style.height) { wrap.style.width = ''; wrap.style.height = ''; } } catch (e) {}
+    var wb = wrap.getBoundingClientRect(); if (wb.width < 50 || wb.height < 50) return false;
+    var fw = Math.min(wb.width, wb.height * ar), fh = fw / ar;
+    if (Math.abs(fr.offsetWidth - fw) > 1 || Math.abs(fr.offsetHeight - fh) > 1) { fr.style.width = Math.round(fw) + 'px'; fr.style.height = Math.round(fh) + 'px'; }
+    try { if (cc.view._resizing) return true; cc.view.setFrameSize(Math.round(fw), Math.round(fh)); cc.view.setDesignResolutionSize(d.width, d.height, cc.ResolutionPolicy.SHOW_ALL); } catch (e) {}
+    // SHOW_ALL pads the container to the frame; pin the container to the frame box so nothing spills past it.
+    try { c2.style.width = Math.round(fw) + 'px'; c2.style.height = Math.round(fh) + 'px'; c2.style.margin = '0'; c2.style.padding = '0'; c2.style.transform = 'none'; } catch (e) {}
+    return true;
+  }
+  // keep re-fitting while the engine boots (splash → design resolution → policy), then on resize. Idempotent.
+  (function waitC2() { var tries = 0; var tick = function () { try { fitCocos2(); } catch (e) {} if (++tries < 40) setTimeout(tick, 300); }; tick(); })();
+  window.addEventListener('resize', function () { setTimeout(fitCocos2, 120); });
   // --- title bar ---
   var LIST = (typeof GAMES !== 'undefined' && GAMES) || window.GAMES || [];
   var meta = LIST.filter(function (g) { return g.url.replace(/\//g, '') === slug; })[0] || { name: slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }), cat: 'puzzle', emoji: '🎮' };

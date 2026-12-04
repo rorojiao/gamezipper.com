@@ -27,6 +27,8 @@ body.gz-pk-game #gz-splash{display:none!important}
 .gz-pk-stage{display:flex;flex-direction:column;min-height:100dvh;margin-left:0}
 @media (min-width:1031px){.gz-pk-stage{margin-left:var(--pk-rail-w)}}
 .gz-pk-canvas-wrap{display:grid;place-items:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);height:calc(100dvh - var(--pk-title-h));width:100%;overflow:hidden;background:#070a14;position:relative;contain:layout}
+/* Cocos 2.x writes its frame size inline onto the wrap (cc.game.frame) — keep the wrap authoritative. */
+.gz-pk-stage > .gz-pk-canvas-wrap{width:100%!important;height:calc(100dvh - var(--pk-title-h))!important;min-width:0!important;min-height:0!important}
 /* Grid items must not grow the implicit track: lock them to the track and center. */
 .gz-pk-canvas-wrap > *{min-height:0!important;min-width:0!important;align-self:center!important;justify-self:center!important}
 /* The game element inside the wrap: keep its own aspect/size but never exceed the wrap. */
@@ -74,3 +76,15 @@ body.gz-pk-game #gz-ad-below-game-wrap,body.gz-pk-game #gz-ad-bottom{clear:both}
 @media (prefers-reduced-motion:reduce){.gz-pk-side .pk-rail a,.pk-card{transition:none}}
 /* Poki: the left rail exists only on wide screens. Below 1031px the stage is full-width and the rail is hidden. */
 @media (max-width:1030px){.gz-pk-side{display:none!important}}
+/* Full-screen canvas games keep their own UI (title overlay, start button, touch pads) as body-level fixed/absolute layers bound to the viewport.
+   On wide screens the left rail occupies --pk-rail-w, so shift those layers right by the rail width (poki: the game column starts after the rail). */
+@media (min-width:1031px){
+  body.gz-pk-game > .overlay,body.gz-pk-game > [class*="overlay"],body.gz-pk-game > [id*="overlay"],body.gz-pk-game > [class*="hud"],body.gz-pk-game > [class*="touch"],body.gz-pk-game > [class*="controls"],body.gz-pk-game > [class*="topbar"],body.gz-pk-game > [class*="toolbar"]{left:var(--pk-rail-w)!important;width:calc(100vw - var(--pk-rail-w));max-width:calc(100vw - var(--pk-rail-w))}
+  body.gz-pk-game > .overlay,body.gz-pk-game > [class*="overlay"],body.gz-pk-game > [id*="overlay"]{right:auto}
+}
+
+/* Cocos 2.x (#Cocos2dGameContainer): the engine treats the container's PARENT as its "frame" (cc.game.frame) and sizes/letterboxes the
+   container itself via its resolution policy. We only keep the container inside the wrap; gz-game-layout.js tells the engine the real wrap
+   size (setFrameSize) + SHOW_ALL so a 750x1334 portrait game becomes a centered 9:16 box instead of a cropped landscape canvas. */
+.gz-pk-canvas-wrap .gz-c2-frame > #Cocos2dGameContainer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;transform:none!important;overflow:hidden!important;display:block!important}
+.gz-pk-canvas-wrap .gz-c2-frame > #Cocos2dGameContainer > canvas{display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;position:absolute!important;inset:0!important}
