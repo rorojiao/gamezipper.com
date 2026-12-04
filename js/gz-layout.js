@@ -67,7 +67,12 @@
       return shelf('pk-cat-' + c, CAT_LABEL[c] || c, cats[c].length + ' games', cats[c].slice().sort(byRank), { stripe: ROW_STRIPE[i % ROW_STRIPE.length], limit: 24, hotSet: hot, newSet: isNew, more: CAT_PAGE[c] });
     }).join('');
     var catChips = catOrder.filter(function (c) { return cats[c] && cats[c].length >= 10; }).map(function (c) { return '<a href="#pk-cat-' + c + '">' + (CAT_LABEL[c] || c) + '</a>'; }).join('');
+    // Continue playing: last 6 games this browser opened (written by gz-game-layout.js). Hidden when empty — no dead shelf.
+    var recent = []; try { recent = (JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || []).map(function (r) { return typeof r === 'string' ? r : (r && (r.slug || (r.url || '').replace(/\//g, ''))); }).filter(function (s) { return bySlug[s]; }).slice(0, 6); } catch (e) {}
+    var recentHtml = recent.length ? shelf('pk-recent', '▶ Continue playing', 'pick up where you left off', recent, { stripe: 'linear-gradient(90deg,#1b2540,#121a2c)', limit: 6 }) : '';
     HOME.innerHTML =
+      '<h1 class="gz-pk-h1">' + GAMES.length + ' free online games — play instantly, no download</h1>' +
+      recentHtml +
       '<div class="gz-pk-hero" aria-label="Featured games">' + heroHtml + '</div>' +
       shelf('pk-trending', '🔥 Trending', 'most played this week', trending, { stripe: ROW_STRIPE[0], limit: 20, hotSet: hot, newSet: isNew }) +
       '<div class="gz-pk-cats" aria-label="Categories">' + catChips + '</div>' +

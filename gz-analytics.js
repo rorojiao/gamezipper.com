@@ -238,12 +238,22 @@
   }
   // gz-analytics — network enabled (2026-06-06: /api/collect.js now forwards to BI server at 95.40.105.27:8090)
   var EP_AVAILABLE = true;
+  // 2026-12-04: dead-tunnel guard. The collect endpoint lives on a rotating trycloudflare tunnel; when it is down
+  // sendBeacon silently drops every event (g_start / g_end / engaged_time / ad clicks). Buffer failed sends in
+  // localStorage (bounded) and flush them on the next page load once the endpoint answers again.
+  var BUF_KEY = 'gz_evt_buf', BUF_MAX = 50, bufTimer = null;
+  function bufPush(d) { try { var b = JSON.parse(localStorage.getItem(BUF_KEY) || '[]'); b.push(d); if (b.length > BUF_MAX) b = b.slice(b.length - BUF_MAX); localStorage.setItem(BUF_KEY, JSON.stringify(b)); } catch (e) {} }
+  function bufDrain() {
+    try { var b = JSON.parse(localStorage.getItem(BUF_KEY) || '[]'); if (!b.length) return; localStorage.removeItem(BUF_KEY);
+      fetch(EP + '?v=' + Date.now() + '&drain=1', { method: 'POST', body: JSON.stringify({ batch: b }), keepalive: true, headers: { 'Content-Type': 'application/json' } }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { try { var cur = JSON.parse(localStorage.getItem(BUF_KEY) || '[]'); var merged = b.concat(cur); localStorage.setItem(BUF_KEY, JSON.stringify(merged.slice(merged.length - BUF_MAX))); } catch (e) {} });
+    } catch (e) {}
+  }
+  setTimeout(bufDrain, 4000);
   function fS(d) {
-    // Send to Vercel serverless endpoint; archive locally as backup
     if (!EP_AVAILABLE) return;  // localStorage-only fallback
     var url = EP + '?v=' + Date.now();
-    if (navigator.sendBeacon) { navigator.sendBeacon(url, d); }
-    else { fetch(url, { method: 'POST', body: d, keepalive: true, headers: { 'Content-Type': 'application/json' } }).catch(function(){}); }
+    // keepalive fetch (not sendBeacon) so a dead endpoint is observable; queue on failure and retry later
+    fetch(url, { method: 'POST', body: d, keepalive: true, headers: { 'Content-Type': 'application/json' } }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { bufPush(d); if (!bufTimer) bufTimer = setTimeout(function () { bufTimer = null; bufDrain(); }, 15000); });
   }
 
   // R1117 (2026-11-09): speculation-rules prerender ghosts. Homepage hover
