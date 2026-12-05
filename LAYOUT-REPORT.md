@@ -409,3 +409,12 @@ final = score + prior (+ cold floor 0..0.01 for titles without any data, stable 
 **E2E 工具修正（本轮）**：每款独立 browser（Cocos 泄漏 WebGL 上下文，~15 款后 `_initExtensions` null → 49 个假 E_clean）；页面内 WebGL 探针；NOISE += `does not support webgl` / `_initExtensions` / `ERR_NETWORK_CHANGED`；A/B/C/D 为权威可玩性判定。
 
 **已知限制（如实）**：① 封面抽检 30：13 主体居中无文字 · 14 含游戏内 UI/弹窗 · 3 结算面板——通用弹窗清理上限 ~57%，剩余为 198 款 Cocos 各自弹窗系统（可选逐款 POST_CLICKS，~2 min/款）；② 5 款暗光/极简美术风格封面低对比（dawn-watch / cyber-wooden-fish / pixel-village-defense / neon-duck / void-paper-cut）为游戏本身美术；③ 分析端点根治需 Worker（用户 `wrangler login`），当前为本地缓冲重发；④ E2E 并发时 GPU 共享产生 WebGL 假阳性，单 worker + fresh browser 为准。
+
+
+### 9.4 封面拉伸变形修复 + 全站质感升级（2026-12-05，用户截图：2048/Tetris 封面横向拉伸）
+**根因（实证）**：缩略图生成器用 **`cv.screenshot()`（canvas 元素截图）**。Cocos 3.x / 精品游戏的 canvas 逻辑分辨率是 **1280×800 横屏**，CSS 把它 `contain` 进竖屏页面框 → 元素截图含**letterbox**（游戏只占中间窄条），saliency 再把窄条拉伸到 800×800 → **格子横向拉伸 4×**。
+**修复**：改用 **canvas 像素缓冲 `toDataURL()`**（原始分辨率、无 CSS 缩放）+ 内容边界裁切（众数色距离找游戏区域）+ 横屏帧 92% 短边裁切。227 张重制，**2048/Tetris/Magic Sort 格子恢复正方**（线上截图确认）。
+**首页质感**（poki 对标）：hero 大卡从 2×3（下方留空面板）改为 **2×2 填满 + 标题叠在底部渐变上**（`object-fit:cover; object-position:center 35%`），15 卡 = 整 3 行；`.pk-art` 永不拉伸（cover + `!important`）。
+**动效层**（纯 CSS transform/opacity，`prefers-reduced-motion` 安全）：货架 staggered 升起入场、hero 卡逐张弹入、hover 提升 4px + 青色 ring/glow + 光泽扫过 + 图片 1.07 zoom + 饱和度、PLAY 药丸弹簧、标题下划线绘制、导航毛玻璃、分类 chip 悬浮、游戏页 canvas glow/rail 滑入/Next 高亮、accent 滚动条。
+**验收**：线上 CSS C3 · 封面审计 CDN 实拉 **GATE PASS**（dups 0 / blank 0）· 首页 QA mobile PASS（desktop 2 个 CDN HEAD 限速瞬态，curl 全 200）· 分类 QA **10/10** · 线上 E2E **A/B/C/D 64/64**（E_clean 51/64，余为 Cocos WebGL/CDN 竞态噪音，直接测 0 错误）· 0 pageerror。
+**教训**：① 元素截图 ≠ 像素内容（CSS contain/cover 会骗你）→ 取 buffer；② `git add */index.html` **不匹配根目录 index.html**（缓存键漏提交）；③ 同文件内 `!important` 互相覆盖要按顺序检查 computed style。
