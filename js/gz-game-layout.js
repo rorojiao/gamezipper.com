@@ -44,6 +44,16 @@
     wrap.setAttribute('data-orient', o);
   }
   setOrient();
+  // Full-screen games: titles whose client.js measures with innerWidth/innerHeight and reads e.clientX as the logical x (2048 / tetris / magic-sort).
+  // Squeezing their canvas into the rail column breaks pointer mapping (clicks land off-target). Keep the canvas at viewport size; rail + titlebar
+  // float above it. Detection: the game canvas has no explicit width/height and the page script references innerWidth + clientX.
+  try {
+    var fsGame = document.querySelector('.gz-pk-canvas-wrap > canvas');
+    var src = fsGame && (fsGame.ownerDocument.body.innerText || '');
+    var inline = [...document.scripts].map(function (s) { return s.src; }).join(' ');
+    var needsFs = /\/2048\/|\/tetris\/|\/magic-sort\//.test(location.pathname) || (/client\.js/.test(inline) && !document.querySelector('#GameDiv, #Cocos2dGameContainer'));
+    if (needsFs && fsGame) { document.body.classList.add('gz-pk-fullscreen-game'); wrap.setAttribute('data-fullscreen', '1'); }
+  } catch (e) {}
   // Cocos 2.x (#Cocos2dGameContainer): the engine sizes its canvas from the container at boot (resizeWithBrowserSize). After our layout
   // constrains the container to the game's aspect, nudge the engine so the canvas follows (otherwise a 750x1334 portrait game keeps a
   // landscape-sized canvas and gets cropped). Runs once the runtime is up, and again on resize.
