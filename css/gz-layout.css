@@ -14,7 +14,7 @@
 .gz-pk-home{max-width:1280px;margin:0 auto;padding:0 16px 40px;color:var(--pk-ink);font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
 /* Hero collage: 1 big card (2x3) + 12 small 1:1 cards; 6 cols desktop / 4 tablet / 3 phone */
 .gz-pk-hero{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(0,1fr);gap:var(--pk-gap);margin:16px 0 8px;grid-auto-flow:dense}
-.gz-pk-hero .pk-card:nth-child(1){grid-column:span 2;grid-row:span 3}
+.gz-pk-hero .pk-card:nth-child(1){grid-column:span 2;grid-row:span 2}
 @media (max-width:1023px){.gz-pk-hero{grid-template-columns:repeat(4,1fr)}.gz-pk-hero .pk-card:nth-child(1){grid-column:span 2;grid-row:span 2}}
 @media (max-width:660px){.gz-pk-hero{grid-template-columns:repeat(3,1fr)}.gz-pk-hero .pk-card:nth-child(1){grid-column:span 2;grid-row:span 2}}
 /* Rows: heading + horizontal scroll shelf (poki style) */
@@ -34,7 +34,8 @@
 .pk-card{position:relative;width:var(--pk-card-w,128px);color:var(--pk-ink);text-decoration:none;border-radius:var(--pk-radius);background:var(--pk-card);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease;border:1px solid rgba(255,255,255,.06)}
 .gz-pk-hero .pk-card{width:auto;height:100%}
 .pk-card:hover,.pk-card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.45);outline:0}
-.pk-art{position:relative;width:100%;aspect-ratio:1/1;background:#1b2037 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.6em;overflow:hidden}
+.pk-art{position:relative;flex:0 0 auto;align-self:stretch;width:100%;aspect-ratio:1/1;background:#1b2037 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.6em;overflow:hidden}
+.pk-art img{object-fit:cover!important;object-position:center!important;width:100%!important;height:100%!important} /* never stretch: a 1:1 thumb in a 1:1 box */
 .pk-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gz-pk-hero .pk-card:nth-child(1) .pk-art{font-size:4em}
 .pk-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .15s ease;pointer-events:none}
@@ -95,3 +96,71 @@ body > .header{padding-top:28px}
 .gz-pk-h1 + .gz-pk-hero{margin-top:10px!important}
 @media (max-width:660px){.gz-pk-h1{font-size:11px;margin:2px 0 -4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .gz-pk-h1 + #pk-recent{margin-top:8px!important}
+
+/* ── Cover integrity (2026-12-05): the hero grid stretches cards to the full row span; the ART must stay a true square and never stretch. ── */
+.gz-pk-hero .pk-card,.pk-row .pk-card{display:flex;flex-direction:column}
+.gz-pk-hero .pk-card .pk-art,.pk-row .pk-card .pk-art{flex:0 0 auto;width:100%;aspect-ratio:1/1;height:auto!important;min-height:0}
+.gz-pk-hero .pk-card .pk-title{flex:0 0 auto}
+/* big hero card: art square fills the width; below it the title sits on a soft gradient panel so the tall card looks designed, not stretched */
+.gz-pk-hero .pk-card:nth-child(1) .pk-art{width:100%;aspect-ratio:1/1}
+.gz-pk-hero .pk-card:nth-child(1){background:linear-gradient(180deg,var(--pk-card) 0%,var(--pk-card) 62%,rgba(0,0,0,.25) 100%)}
+.gz-pk-hero .pk-card:nth-child(1) .pk-title{font-size:18px;padding:14px 16px 16px}
+
+/* Hero big card (2x2): the art fills the whole card (object-fit:cover crops a little), title overlays on a bottom gradient — no empty panel. */
+.gz-pk-hero .pk-card:nth-child(1){grid-row:span 2;justify-content:flex-end}
+.gz-pk-hero .pk-card:nth-child(1) .pk-art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;flex:none}
+.gz-pk-hero .pk-card:nth-child(1) .pk-art img{width:100%;height:100%;object-fit:cover}
+.gz-pk-hero .pk-card:nth-child(1) .pk-title{position:relative;z-index:1;width:100%;padding:28px 16px 16px;font-size:18px;background:linear-gradient(180deg,transparent,rgba(8,10,20,.85) 55%);color:#fff;white-space:normal}
+.gz-pk-hero .pk-card:nth-child(1) .pk-badge{z-index:2}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PREMIUM MOTION (2026-12-05) — poki-grade micro-interactions. Transform/opacity only (GPU),
+   scoped to our own classes (never touches body/theme), honors prefers-reduced-motion.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root{--pk-ease:cubic-bezier(.22,1,.36,1);--pk-ease-bounce:cubic-bezier(.34,1.56,.64,1);--pk-glow:rgba(78,205,196,.35)}
+
+/* cards: lift + accent ring + glow; image zoom + saturate; shine sweep (desktop pointers only) */
+.pk-card{transition:transform .35s var(--pk-ease),box-shadow .35s var(--pk-ease),border-color .35s var(--pk-ease)}
+.pk-card .pk-art{overflow:hidden}
+.pk-card .pk-art img{transition:transform .6s var(--pk-ease),filter .6s var(--pk-ease)}
+.pk-card .pk-art::after{content:"";position:absolute;inset:-40% -60%;pointer-events:none;opacity:0;z-index:1;
+  background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.14) 50%,transparent 58%);
+  transform:translateX(-60%);transition:opacity .3s,transform .9s var(--pk-ease)}
+.pk-card .pk-title{transition:color .3s}
+@media (hover:hover) and (pointer:fine){
+  .pk-card:hover{transform:translateY(-4px) scale(1.018);box-shadow:0 18px 40px -12px rgba(0,0,0,.65),0 0 0 1px rgba(78,205,196,.45),0 0 28px -6px var(--pk-glow);border-color:rgba(78,205,196,.55);z-index:2}
+  .pk-card:hover .pk-art img{transform:scale(1.07);filter:saturate(1.12) contrast(1.04) brightness(1.04)}
+  .pk-card:hover .pk-art::after{opacity:1;transform:translateX(60%)}
+  .pk-card:hover .pk-title{color:#fff}
+  .pk-card:active{transform:translateY(-1px) scale(1.005);transition-duration:.12s}
+}
+.pk-card:focus-visible{outline:2px solid var(--pk-accent);outline-offset:3px}
+.pk-play span{transition:transform .45s var(--pk-ease-bounce),box-shadow .3s}
+.pk-card:hover .pk-play span{transform:translateY(-4px);box-shadow:0 8px 20px -6px var(--pk-glow)}
+.pk-badge{animation:pk-badge-in .6s var(--pk-ease-bounce) both}
+@keyframes pk-badge-in{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* entrance: shelves rise, hero cards stagger-pop, images fade-in (all 'both' fill, short) */
+.gz-pk-hero,.gz-pk-row,.gz-pk-cats{animation:pk-rise .7s var(--pk-ease) both}
+.gz-pk-cats{animation-delay:.15s}.gz-pk-row:nth-of-type(2){animation-delay:.2s}.gz-pk-row:nth-of-type(3){animation-delay:.26s}
+@keyframes pk-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.gz-pk-hero .pk-card{animation:pk-card-in .7s var(--pk-ease) both}
+.gz-pk-hero .pk-card:nth-child(2){animation-delay:.08s}.gz-pk-hero .pk-card:nth-child(3){animation-delay:.14s}.gz-pk-hero .pk-card:nth-child(4){animation-delay:.2s}
+.gz-pk-hero .pk-card:nth-child(5){animation-delay:.26s}.gz-pk-hero .pk-card:nth-child(6){animation-delay:.32s}.gz-pk-hero .pk-card:nth-child(n+7){animation-delay:.4s}
+@keyframes pk-card-in{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+
+/* row heads: accent underline draws on hover; "see all" arrows nudge */
+.pk-row-head{position:relative}
+.pk-row-head::after{content:"";position:absolute;left:0;bottom:-4px;width:42px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--pk-accent),transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--pk-ease)}
+.pk-row-head:hover::after{transform:scaleX(1)}
+.pk-more{transition:color .3s,transform .3s var(--pk-ease)}.pk-more:hover{transform:translateX(3px)}
+
+/* nav: frosted glass; category chips pill-hover */
+.gz-pk-topnav{backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.04),0 8px 30px -18px rgba(0,0,0,.8)}
+.gz-pk-cats a{transition:color .25s,background .25s,transform .25s var(--pk-ease);border:1px solid rgba(255,255,255,.07)}
+.gz-pk-cats a:hover{background:rgba(78,205,196,.14);color:#fff;transform:translateY(-1px)}
+
+/* slim accent scrollbar */
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#242a44;border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background:#35406b}
+
+@media (prefers-reduced-motion:reduce){.pk-card,.pk-card .pk-art img,.pk-card .pk-art::after,.gz-pk-row,.gz-pk-hero,.gz-pk-cats,.gz-pk-hero .pk-card,.pk-badge{animation:none!important;transition:none!important}.pk-card:hover{transform:none}}

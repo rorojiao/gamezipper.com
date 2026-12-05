@@ -54,7 +54,7 @@
     // Hero: top7 → first is big, rest small; pad to 13 with next ranked games
     var hero = uniq(T.hero || []);
     var rest = uniq((T.top || []).concat((T.items || []).map(function (i) { return i.slug; }))).filter(function (s) { return hero.indexOf(s) < 0; });
-    var heroList = hero.concat(rest).slice(0, 13);
+    var heroList = hero.concat(rest).slice(0, 15);
     var heroHtml = heroList.map(function (s, i) { return card(s, { big: i === 0, hot: i === 0 || hot[s], isNew: !hot[s] && isNew[s] }); }).join('');
     // Categories present in catalog
     var cats = {}; GAMES.forEach(function (g) { var c = (g.cat !== 'puzzle' && g.cat) ? g.cat : derivedCat(g); (cats[c] = cats[c] || []).push(g.url.replace(/\//g, '')); });
