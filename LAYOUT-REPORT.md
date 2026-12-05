@@ -371,3 +371,26 @@ final = score + prior (+ cold floor 0..0.01 for titles without any data, stable 
 **线上验收汇总**：通关 227/227（CLEARED 29 + SANDBOX 198，NO-PROGRESS 0）· 英文化 lang 227/227 + runtime 抽检 21/21 · 缩略图 227/227（抽检 18 PASS + 8 可接受 + 4 已知限制）· E2E 本地 454/454 + 线上 64/64。
 
 **已知限制（如实）**：① 4 款缩略图首屏即教学/结算文字（void-pull / pixel-life / beacon / turbo-bubble-bath），需人工指定截图时机；② 汉字游戏单字牌与 turbo-ceo 数字单位表为游戏内容不译；③ atlas 教学 Sprite 内嵌文字（如 iron-catch-kitty "冻结时间30秒"）runtime Label 层不覆盖，需程序化重绘；④ SANDBOX 198 款 = 90s 真实输入无 crash 无 win 信号（随机输入无法通关的街机/解谜），非关卡设计缺陷。
+
+
+## 9. 2026-12-04 封面修复 + 全站健康/交互/商业化优化（用户反馈：封面重复/空白/错误）
+
+### 9.1 封面问题根因与修复
+| 问题 | 根因（实证） | 修复 |
+|---|---|---|
+| **39 对完全重复**（abyss-whale=glacier=neon-abyss… 8 款同图；2048=magic-sort=pixel-pixel 同图） | make_thumbs 的**真实鼠标点击**在 dismiss 阶段命中了**覆盖在 canvas 上的推荐卡 `<a>`**（elementFromPoint → `IMG closest a=/neon-mega-melon-3d/`）→ 页面**导航到别的游戏** → 截错画面 | 所有 canvas 点击改为**合成 PointerEvent 直达 canvas 元素**（不经 hit-testing）+ 导航守卫（URL≠slug 则回退重开）+ 每款独立 browser |
+| **22 张空白**（neon-merge-dream-home/tetris/iron-merge-fight-td… std<28） | ① silent-running 截到 76px 预览 canvas（`first()` 选错）② DOM 棋盘在透明 canvas 下 ③ 深色游戏（dawn-watch 火把迷宫）④ 弹窗未关（每日签到/Settings/好友排行） | 最大 attr 尺寸 canvas 选择器 · HIDE_CSS 移到采样**前** · wrap 回退（DOM 棋盘）· 暗帧 3 轮重试 + gamma 曝光 · DOM+Cocos 弹窗清理（CLOSE 正则 ×3 轮）· POST_CLICKS（每款坐标序列）· MANUAL 区域（silent-running/dawn-watch 按 `__gzProbe` 定位）· 裁切后 std<10 回退中心裁切 |
+| **文字压图**（天赋抽卡/Shop/已解锁/game is over） | 首屏 UI 层 | 同上弹窗清理；HIDE_CSS 隐藏 DOM HUD |
+
+**审计** `layout/thumb_audit.py`（ahash 海明<40 + L2<6 判重；std<12 或众数距离>97% 判空）：**227 张 · dups 0 · blank 0 · blankHero 0 · GATE PASS**（5 款暗/极简美术风格例外：dawn-watch / cyber-wooden-fish / pixel-village-defense / neon-duck / void-paper-cut）。
+人工抽检 30：**13 主体居中无文字 · 14 含游戏内 UI/弹窗 · 3 结算/面板**。通用弹窗清理上限 ~57%；剩余为 Cocos 各自弹窗系统（可选：逐款 POST_CLICKS，~2 min/款）。
+
+### 9.2 全站评估（实证）与落地
+| # | 发现 | 落地 | 验证 |
+|---|---|---|---|
+| F2 | 首页**无 h1**；title/desc/信任条写 "102+"（实际 227） | gz-layout.js 注入 `<h1>` "227 free online games…"（动态 GAMES.length，单行不破坏 nav 间距）；index/about/publisher "102+"→"227"（blog 历史文章保留） | qa_home 双端 PASS（gapUnderNav 24/37→修后 24） |
+| F3 | sitemap-games lastmod 停在 12-01（227 页本轮全改） | lastmod → 2026-12-04（227） | curl 验证 |
+| F4 | **sitemap-page.html 是假页**：14 个不存在的游戏名（Snake Game/Flappy Wings/摸鱼发语）全部指向 4 个真游戏，被首页 "Browse all 227 games →" 链接 | 重建 **All Games 页**：227 款 × 7 分类（Node 复用 gz-category.js 的 CAT_RULES/CASUAL_RE 保证与分类页一致）+ A-Z + 实时搜索 + CollectionPage JSON-LD | 227 唯一链接 · 搜索 "candy" 命中 · 移动端无溢出 |
+| F5 | **分析端点是 trycloudflare 临时隧道，已死（status 000）** → g_start/g_end/engaged_time/ad_event **全部静默丢失** | gz-analytics.js：sendBeacon → keepalive fetch + 失败入 localStorage 缓冲（≤50）+ 4s 后 drain + 15s 重试 | 本地验证 buf=2 条入缓冲 |
+| F6 | 游戏页**无 Next game**；首页**无 Continue playing**（`gz_recent_games` 从未被写——game-footer.js 不在游戏页加载） | 游戏页标题栏 **"▶ Next"**（同分类随机，排除当前）；gz-game-layout.js 记录 `gz_recent_games`；首页 **"Continue playing"** 板块（≤6，无记录隐藏） | Next → /ember-guard/（同 puzzle）；首页显示 2 卡 |
+| F7 | Worker `/api/*` 404 | 已知阻塞（需用户 `wrangler login`）；trending 用 GSC 先验 | — |
