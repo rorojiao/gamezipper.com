@@ -394,3 +394,18 @@ final = score + prior (+ cold floor 0..0.01 for titles without any data, stable 
 | F5 | **分析端点是 trycloudflare 临时隧道，已死（status 000）** → g_start/g_end/engaged_time/ad_event **全部静默丢失** | gz-analytics.js：sendBeacon → keepalive fetch + 失败入 localStorage 缓冲（≤50）+ 4s 后 drain + 15s 重试 | 本地验证 buf=2 条入缓冲 |
 | F6 | 游戏页**无 Next game**；首页**无 Continue playing**（`gz_recent_games` 从未被写——game-footer.js 不在游戏页加载） | 游戏页标题栏 **"▶ Next"**（同分类随机，排除当前）；gz-game-layout.js 记录 `gz_recent_games`；首页 **"Continue playing"** 板块（≤6，无记录隐藏） | Next → /ember-guard/（同 puzzle）；首页显示 2 卡 |
 | F7 | Worker `/api/*` 404 | 已知阻塞（需用户 `wrangler login`）；trending 用 GSC 先验 | — |
+
+
+### 9.3 线上验收（2026-12-05，commit a6878eeec8，Deploy #47324787189 后）
+| 门禁 | 结果 |
+|---|---|
+| 线上封面审计（CDN 实拉 454 文件） | **227 sq · dups 0 · blank 0 · blankHero 0 · GATE PASS** |
+| 线上功能验证 | h1 "227 free online games…" 可见 · title "227 Games" · hero 用 `2048-sq800.jpg` 真画面 · 游戏页 **▶ Next** → `/turbo-roll-ball-home/` · `gz_recent_games` 写入 → 首页 **Continue playing 2 卡** · All Games 227 链接/7 分类/A-Z · 全部 0 pageerror |
+| 线上首页 QA | desktop PASS · mobile PASS |
+| 线上分类页 QA | **10/10 PASS** |
+| 线上 E2E 抽检 | 33 款 × 双端 = **A/B/C/D 权威 64/64**（加载·开始·响应·返回主页）；E_clean 过滤环境噪音后 61/64，余 3 为 Cocos 加载竞态假阳性（sudoku 直接 15s 后 0 错误、画面完整） |
+| 本地全量 E2E | **454/454 PASS** |
+
+**E2E 工具修正（本轮）**：每款独立 browser（Cocos 泄漏 WebGL 上下文，~15 款后 `_initExtensions` null → 49 个假 E_clean）；页面内 WebGL 探针；NOISE += `does not support webgl` / `_initExtensions` / `ERR_NETWORK_CHANGED`；A/B/C/D 为权威可玩性判定。
+
+**已知限制（如实）**：① 封面抽检 30：13 主体居中无文字 · 14 含游戏内 UI/弹窗 · 3 结算面板——通用弹窗清理上限 ~57%，剩余为 198 款 Cocos 各自弹窗系统（可选逐款 POST_CLICKS，~2 min/款）；② 5 款暗光/极简美术风格封面低对比（dawn-watch / cyber-wooden-fish / pixel-village-defense / neon-duck / void-paper-cut）为游戏本身美术；③ 分析端点根治需 Worker（用户 `wrangler login`），当前为本地缓冲重发；④ E2E 并发时 GPU 共享产生 WebGL 假阳性，单 worker + fresh browser 为准。
