@@ -78,8 +78,41 @@
     return true;
   }
   // keep re-fitting while the engine boots (splash → design resolution → policy), then on resize. Idempotent.
-  (function waitC2() { var tries = 0; var tick = function () { try { fitCocos2(); } catch (e) {} if (++tries < 40) setTimeout(tick, 300); }; tick(); })();
-  window.addEventListener('resize', function () { setTimeout(fitCocos2, 120); });
+  (function waitC2() { var tries = 0; var tick = function () { try { fitCocos2(); fitCocos3(); } catch (e) {} if (++tries < 40) setTimeout(tick, 300); }; tick(); })();
+  window.addEventListener('resize', function () { setTimeout(fitCocos2, 120); setTimeout(fitCocos3, 120); });
+  // Engine compatibility shim (no game source touched): Cocos 3.8 removed MeshRenderer.lightmapSettings (→ bakeSettings). Games built against
+  // 3.7 still write `meshRenderer[i].lightmapSettings.bakeable = true` → "Cannot set properties of undefined (setting 'bakeable')" pageerror
+  // storms on every model init (turbo-dino-merge-evolution et al.). Alias the removed property to its replacement.
+  function shimCocos38() {
+    try { var MR = cc.MeshRenderer || (cc.js && cc.js.getClassByName && cc.js.getClassByName('cc.MeshRenderer')); if (!MR || !MR.prototype) return false; var pr = MR.prototype; if (pr.lightmapSettings !== undefined) return true;
+      Object.defineProperty(pr, 'lightmapSettings', { configurable: true, enumerable: false, get: function () { if (!this.bakeSettings) { try { var BS = cc.ModelBakeSettings || (cc.js && cc.js.getClassByName && cc.js.getClassByName('cc.ModelBakeSettings')); this.bakeSettings = BS ? new BS() : { bakeable: false }; } catch (e) { this.bakeSettings = { bakeable: false }; } } return this.bakeSettings; }, set: function (v) { this.bakeSettings = v; } });
+      return true; } catch (e) { return false; }
+  }
+  (function waitShim() { var tries = 0; var tick = function () { try { if (!shimCocos38() && ++tries < 40) setTimeout(tick, 300); } catch (e) { if (++tries < 40) setTimeout(tick, 300); } }; tick(); })();
+  // Cocos 3.x (#GameDiv > #Cocos3dGameContainer > #GameCanvas, cc_exact_fit_screen): the engine sizes its frame from #GameDiv at boot and
+  // maps pointer events through that frame. Our CSS letterboxes the <canvas> to the catalog aspect (9:16), so on a landscape desktop the frame
+  // stayed 1280x800 while the element was 450x800 → every tap landed at the wrong game coordinate (start button unpressable).
+  // Fit #GameDiv to the same aspect box and tell the engine, so frame == element (same approach as fitCocos2).
+  function fitCocos3() {
+    var gd = wrap.querySelector(':scope > #GameDiv'); if (!gd || !window.cc || !cc.screen || typeof cc.screen.init !== 'function' || !cc.settings || !cc.settings._settings) return false;
+    // Engine model: cc_exact_fit_screen="true" → the screen adapter's window type is BrowserWindow (frame = window.innerWidth/innerHeight, every frame)
+    // and pointer events are mapped through that frame. Our layout letterboxes the canvas to the catalog aspect, so on desktop the frame (1280x800)
+    // ≠ the element (450x800) → every tap landed at the wrong game coordinate (start button unpressable), and the portrait design was cut to 750x469.
+    // Switch the adapter to SubFrame (frame = #GameDiv box) — the engine's own documented mode for embedded play — and let it re-read the frame.
+    var scr = cc.settings._settings.screen; if (!scr) return false;
+    var first = scr.exactFitScreen !== false;
+    if (!first && gd.getAttribute('data-gz-subframe') === '1') { // already switched: only re-sync when the wrap box changed (resize / rail collapse)
+      var key = Math.round(wrap.getBoundingClientRect().width) + 'x' + Math.round(wrap.getBoundingClientRect().height);
+      if (gd.getAttribute('data-gz-subframe') === key) return true;
+      try { cc.screen.init(); } catch (e) { return false; }
+      gd.setAttribute('data-gz-subframe', key); return true;
+    }
+    try { scr.exactFitScreen = false; cc.screen.init(); } catch (e) { return false; }
+    gd.setAttribute('data-gz-subframe', Math.round(wrap.getBoundingClientRect().width) + 'x' + Math.round(wrap.getBoundingClientRect().height));
+    // the engine writes its own frame size onto #GameDiv / the canvas (the pre-switch 1280x800) — drop it so our aspect CSS wins
+    try { gd.style.width = ''; gd.style.height = ''; gd.style.margin = ''; var cv = gd.querySelector('canvas'); if (cv && cv.getAttribute('style')) { cv.style.width = ''; cv.style.height = ''; } } catch (e) {}
+    return true;
+  }
   // --- title bar ---
   var LIST = (typeof GAMES !== 'undefined' && GAMES) || window.GAMES || [];
   var meta = LIST.filter(function (g) { return g.url.replace(/\//g, '') === slug; })[0] || { name: slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }), cat: 'puzzle', emoji: '🎮' };
