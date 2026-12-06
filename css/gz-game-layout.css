@@ -41,12 +41,12 @@ body.gz-pk-game #gz-splash{display:none!important}
 /* Portrait canvas (plain <canvas>): largest 9:16 inside the wrap */
 .gz-pk-canvas-wrap[data-orient="portrait"] > canvas{aspect-ratio:9/16;height:100%!important;width:auto!important;max-width:100%!important}
 @media (max-aspect-ratio:9/16){.gz-pk-canvas-wrap[data-orient="portrait"] > canvas{width:100%!important;height:auto!important}}
-@media (max-width:1030px){.gz-pk-canvas-wrap[data-orient="portrait"] > canvas,.gz-pk-canvas-wrap[data-orient="portrait"] > #GameDiv{height:min(100%,calc(100vw * 16 / 9))!important}}
+@media (max-width:1030px){.gz-pk-canvas-wrap[data-orient="portrait"] > canvas{height:min(100%,calc(100vw * 16 / 9))!important}}
 /* Cocos GameDiv writes inline width/height = viewport (cc_exact_fit_screen); override so it letterboxes inside the wrap and let its inner canvas fill the div. */
-.gz-pk-canvas-wrap > #GameDiv{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;height:100%!important;max-height:100%!important}
+.gz-pk-canvas-wrap > #GameDiv{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
 /* Cocos GameDiv: box = wrap height, width = aspect (overrides inline width/height). Inner canvas fills the box with object-fit:contain. */
-.gz-pk-canvas-wrap[data-orient="landscape"] > #GameDiv{aspect-ratio:16/9;height:100%!important;width:auto!important;max-width:100%!important}
-.gz-pk-canvas-wrap[data-orient="portrait"] > #GameDiv{aspect-ratio:9/16;height:100%!important;width:auto!important;max-width:100%!important}
+
+
 .gz-pk-canvas-wrap > #GameDiv > #Cocos3dGameContainer,.gz-pk-canvas-wrap > #GameDiv > div{width:100%!important;height:100%!important}
 .gz-pk-canvas-wrap > #GameDiv > canvas,.gz-pk-canvas-wrap > #GameDiv > div > canvas{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain}
 /* Title bar under the canvas */
@@ -136,4 +136,12 @@ body:not(.gz-pk-fullscreen-game) .gz-pk-canvas-wrap[data-orient="portrait"] > ca
    Constrain the shelf to the viewport with a single minmax(0,1fr) track. */
 .gz-pk-stage,.gz-pk-canvas-wrap,.gz-pk-titlebar,.gz-pk-below{min-width:0!important;max-width:100vw!important}
 @media (max-width:1030px){.gz-pk-below{grid-template-columns:minmax(0,1fr)!important;width:100%!important}}
-.gz-pk-stage{width:100%!important}
+.gz-pk-stage{width:auto!important;max-width:none!important} /* width:100% + margin-left:rail → stage 1280+168, canvas ran 168px off-screen on desktop (boba-tea/billiards frac 0.869) */
+/* Cocos 3.x landscape games: a 16:9 box that fits BOTH wrap dimensions. The old rule (height:100%!important + aspect-ratio + max-width) kept the
+   explicit height when the width was clamped by max-width → a 1280x744 (1.72) box for a 16:9 game, and the engine frame (reading #GameDiv) followed it
+   → squash / crop (arcane-boba-tea-adventure, void-billiards-trick-shot). Container units make the box exact in both axes. */
+.gz-pk-canvas-wrap{container-type:size}
+.gz-pk-canvas-wrap > #GameDiv{min-height:0!important;min-width:0!important}
+.gz-pk-canvas-wrap[data-orient="landscape"] > #GameDiv{width:min(100cqw,calc(100cqh * 16 / 9))!important;height:min(100cqh,calc(100cqw * 9 / 16))!important;aspect-ratio:auto!important;max-width:none!important;max-height:none!important}
+@media (max-aspect-ratio:9/16){.gz-pk-canvas-wrap[data-orient="portrait"] > #GameDiv{width:min(100cqw,calc(100cqh * 9 / 16))!important;height:min(100cqh,calc(100cqw * 16 / 9))!important;aspect-ratio:auto!important;max-width:none!important;max-height:none!important}}
+.gz-pk-canvas-wrap[data-orient="portrait"] > #GameDiv{width:min(100cqw,calc(100cqh * 9 / 16))!important;height:min(100cqh,calc(100cqw * 16 / 9))!important;aspect-ratio:auto!important;max-width:none!important;max-height:none!important}
