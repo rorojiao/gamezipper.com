@@ -12,7 +12,18 @@
     // prefer a canvas inside .game-root/.app/#game container; else largest by attribute size (intrinsic, independent of CSS)
     var root = document.querySelector('.game-root, #gameRoot, #app, #game, main');
     if (root && root.querySelector('canvas')) game = root.querySelector('canvas');
-    else if (canvases.length) game = canvases.slice().sort(function (a, b) { return (b.width * b.height) - (a.width * a.height); })[0];
+    else if (canvases.length) {
+      // helper canvases (poster / result item / next-piece preview / icon) are NOT the game: silent-running's #posterCanvas is 900x1200 and outranked #gameCanvas.
+      var isHelper = function (c) { var n = ((c.id || '') + ' ' + (c.className || '') + ' ' + (c.parentElement ? (c.parentElement.id + ' ' + c.parentElement.className) : '')).toLowerCase(); return /poster|result|preview|next-?(box|piece|canvas|block)|^next$|thumb|icon|splash|minimap|avatar|face|item-?canvas|items?-?(hero|box)|overlay|particle|fx-/.test(n); };
+      var live = canvases.filter(function (c) { return !isHelper(c); });
+      var pick = function (list) { return list.slice().sort(function (a, b) { var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); var sa = (ra.width * ra.height) || (a.width * a.height), sb = (rb.width * rb.height) || (b.width * b.height); return sb - sa; })[0]; };
+      game = (live.length ? pick(live) : pick(canvases)) || canvases[0];
+      // DOM apps built around a canvas (silent-running: .app-shell > .console-chassis > #arenaFrame > #gameCanvas, HUD/tabs/buttons as siblings):
+      // wrapping the bare canvas stretches it and strands the game's own chrome above the wrap. If the canvas sits inside a body-level app shell
+      // that carries real controls, move THAT (the game keeps its own layout); the shell is then treated like a .game-root.
+      try { var shell = null, e = game.parentElement; while (e && e !== document.body) { shell = e; e = e.parentElement; }
+        if (shell && shell !== game) { var r = shell.getBoundingClientRect(); var controls = shell.querySelectorAll('button, [role=button], .tab, [role=tab]'); if (controls.length >= 3 && r.width >= Math.min(innerWidth * 0.5, 400)) game = shell; } } catch (err) {}
+    }
     // If the root wraps the canvas and is not the canvas itself, move the WHOLE root so the game keeps its CSS context.
     if (root && game && root !== game && root.contains(game) && root.tagName !== 'MAIN') game = root;
   }
