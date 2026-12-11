@@ -2,8 +2,8 @@ const ITEMLIST_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": "GameZipper Premium HTML5 Games",
-  "numberOfItems": 227,
-  "description": "227 premium browser games you can play instantly",
+  "numberOfItems": 233,
+  "description": "233 premium browser games you can play instantly",
   "itemListElement": [
     {
       "@type": "ListItem",
@@ -1366,7 +1366,42 @@ const ITEMLIST_SCHEMA = {
       "position": 227,
       "name": "Void Zuma Marble Blast",
       "url": "https://gamezipper.com/void-zuma-marble-blast/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 228,
+      "name": "Saltline",
+      "url": "https://gamezipper.com/saltline/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 229,
+      "name": "What the Water Keeps",
+      "url": "https://gamezipper.com/what-the-water-keeps/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 230,
+      "name": "Turbo Tails",
+      "url": "https://gamezipper.com/turbo-tails/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 231,
+      "name": "Starship Dogfight Arena",
+      "url": "https://gamezipper.com/starship-dogfight/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 232,
+      "name": "Pelican on a Bike",
+      "url": "https://gamezipper.com/pelican-on-a-bike/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 233,
+      "name": "Turbo Pals Grand Prix",
+      "url": "https://gamezipper.com/turbo-pals-grand-prix/"
     }
   ]
 };
-if (typeof module !== "undefined") module.exports = ITEMLIST_SCHEMA;

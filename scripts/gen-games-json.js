@@ -26,7 +26,7 @@
  * also wrong and is corrected to match.
  */
 const fs = require('fs');
-const ROOT = '/home/junze/gamezipper.com';
+const ROOT = '/home/msdn/gamezipper.com';
 process.chdir(ROOT);
 
 const src = fs.readFileSync('js/games-data.js', 'utf8')
