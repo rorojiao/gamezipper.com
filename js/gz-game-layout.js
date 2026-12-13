@@ -29,6 +29,18 @@
   }
   if (!game) return;
   body.classList.add('gz-pk-game');
+  // Third-party Cocos packages ship their original publisher's exit links ("exitFromGame → shootballista.ir", "more games → game.udutou.com").
+  // A player pressing exit/more-games must land on OUR home page, never be drained to another portal (and exitFromGame also wipes localStorage).
+  // Runtime guard, no game source touched: any navigation to an off-site URL from inside a game page is rerouted to the home page.
+  (function keepPlayersOnSite() {
+    var HOME = '/';
+    var offSite = function (url) { try { var u = new URL(String(url), location.href); return u.origin !== location.origin && !/(^|\.)gamezipper\.com$/i.test(u.hostname); } catch (e) { return false; } };
+    var open = window.open; window.open = function (url) { if (offSite(url)) { try { if (window.__gzJourney) window.__gzJourney.blockedExit = String(url).slice(0, 80); } catch (e) {} return open.call(window, HOME, '_self'); } return open.apply(window, arguments); };
+    var guard = function (win) { try { if (!win || win.__gzExitGuard) return; win.__gzExitGuard = 1; win.addEventListener('beforeunload', function (e) { try { var to = window.__gzNavTo; if (to && offSite(to)) { window.__gzNavTo = null; e.stopImmediatePropagation(); } } catch (err) {} }, true); } catch (e) {} };
+    try { guard(window); if (window.parent && window.parent !== window) guard(window.parent); } catch (e) {}
+    // `window.parent.location.href = "https://other"` (same-origin iframe parent = our page): intercept the assignment
+    try { if (window.parent && window.parent !== window) { var loc = window.parent.location; var desc = Object.getOwnPropertyDescriptor(Location.prototype, 'href'); if (desc && desc.set) { Object.defineProperty(Location.prototype, 'href', { configurable: true, enumerable: true, get: desc.get, set: function (v) { if (offSite(v)) { window.__gzNavTo = String(v).slice(0, 120); return desc.set.call(this, HOME); } return desc.set.call(this, v); } }); } } } catch (e) {}
+  })();
   // runtime English layer for Cocos Labels (covers text inside packed resources the file-level pass can't reach)
   if (document.querySelector('#Cocos2dGameContainer, #GameDiv') || /cocos/i.test(document.documentElement.outerHTML.slice(0, 20000))) { var i18n = document.createElement('script'); i18n.src = '/js/cocos-i18n.js?v=20261204W1'; i18n.defer = true; document.head.appendChild(i18n); }
   // --- build structure around the game element (move, never modify) ---
