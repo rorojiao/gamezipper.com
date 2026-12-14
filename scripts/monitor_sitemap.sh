@@ -14,7 +14,11 @@
 set -e
 
 SITEMAP_URL="${GZ_SITEMAP_URL:-https://gamezipper.com/sitemap.xml}"
-MIN_URLS="${GZ_SITEMAP_MIN_URLS:-600}"
+# R-retro 2026-12-07: 600 -> 500. Reskin P3 (2026-12-01..04, dfa0daaca0/a6878eeec8)
+# deliberately delisted games 466->227; deployed sitemap 227+26+318=571 matches repo.
+# Old 600 floor fired hourly false FAILs since 12-03 (112/day). 500 matches the
+# daily-seo-health P0 threshold. Bump only if catalog grows.
+MIN_URLS="${GZ_SITEMAP_MIN_URLS:-500}"
 LOG_DIR="${HOME}/.openclaw/logs"
 LOG_FILE="${LOG_DIR}/sitemap-monitor.log"
 STATE_FILE="${LOG_DIR}/sitemap-monitor.state"

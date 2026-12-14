@@ -106,6 +106,10 @@ echo "---"
 echo "Category (GAMES | HTML | match):"
 check_cat() {
   local name="$1"; local g=$2; local h=$3
+  if [ -z "$h" ]; then
+    echo "  $name: $g | (absent) | ⚠️ skipped"
+    return
+  fi
   if [ "$g" = "$h" ]; then
     echo "  $name: $g | $h | ✅"
   else
@@ -128,9 +132,19 @@ check_cat "Skill       " "$GAMES_SKILL" "$SKILL_C"
 # Top-level checks
 [ "$GAMES_COUNT" = "$SCHEMA_NOI" ] || { echo "❌ GAMES vs Schema numberOfItems DRIFT ($GAMES_COUNT vs $SCHEMA_NOI)"; DRIFT=1; }
 [ "$GAMES_COUNT" = "$SCHEMA_ILE" ] || { echo "❌ GAMES vs Schema itemListElement.length DRIFT ($GAMES_COUNT vs $SCHEMA_ILE)"; DRIFT=1; }
-[ "$GAMES_COUNT" = "$HEADER_DC" ] || { echo "❌ GAMES vs Header data-count DRIFT ($GAMES_COUNT vs $HEADER_DC)"; DRIFT=1; }
+# Header data-count element was removed in the 2026-12 homepage redesign; enforce only when present.
+if [ -z "$HEADER_DC" ]; then
+  echo "⚠️  Header data-count element absent (post-redesign) — check skipped"
+elif [ "$GAMES_COUNT" = "$HEADER_DC" ]; then :; else
+  echo "❌ GAMES vs Header data-count DRIFT ($GAMES_COUNT vs $HEADER_DC)"; DRIFT=1
+fi
 [ "$GAMES_COUNT" = "$FOOTER_DC" ] || { echo "❌ GAMES vs Footer data-count DRIFT ($GAMES_COUNT vs $FOOTER_DC)"; DRIFT=1; }
-[ "$GAMES_COUNT" = "$ALL_C" ] || { echo "❌ GAMES vs HTML All cat-count DRIFT ($GAMES_COUNT vs $ALL_C)"; DRIFT=1; }
+# .cat-count spans were removed in the 2026-12 homepage redesign; enforce only when present.
+if [ -z "$ALL_C" ]; then
+  echo "⚠️  HTML cat-count spans absent (post-redesign) — check skipped"
+elif [ "$GAMES_COUNT" = "$ALL_C" ]; then :; else
+  echo "❌ GAMES vs HTML All cat-count DRIFT ($GAMES_COUNT vs $ALL_C)"; DRIFT=1
+fi
 
 # R335: the public JSON feed advertised by publisher-partner.html and
 # embed-games.html as GET /api/games.json must match the live catalog.
