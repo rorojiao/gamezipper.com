@@ -74,7 +74,7 @@
     var fsGame = document.querySelector('.gz-pk-canvas-wrap > canvas');
     var src = fsGame && (fsGame.ownerDocument.body.innerText || '');
     var inline = [...document.scripts].map(function (s) { return s.src; }).join(' ');
-    var needsFs = /\/2048\/|\/tetris\/|\/magic-sort\//.test(location.pathname) || (/client\.js/.test(inline) && !document.querySelector('#GameDiv, #Cocos2dGameContainer'));
+    var needsFs = /\/2048\/|\/tetris\/|\/magic-sort\/|\/neon-shanghai-vice\/|\/arcane-daily-drift-3d\//.test(location.pathname) || (/client\.js/.test(inline) && !document.querySelector('#GameDiv, #Cocos2dGameContainer'));
     if (needsFs && fsGame) { document.body.classList.add('gz-pk-fullscreen-game'); wrap.setAttribute('data-fullscreen', '1'); }
   } catch (e) {}
   // Cocos 2.x (#Cocos2dGameContainer): the engine sizes its canvas from the container at boot (resizeWithBrowserSize). After our layout
