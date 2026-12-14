@@ -71,7 +71,7 @@
     var recent = []; try { recent = (JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || []).map(function (r) { return typeof r === 'string' ? r : (r && (r.slug || (r.url || '').replace(/\//g, ''))); }).filter(function (s) { return bySlug[s]; }).slice(0, 6); } catch (e) {}
     var recentHtml = recent.length ? shelf('pk-recent', '▶ Continue playing', 'pick up where you left off', recent, { stripe: 'linear-gradient(90deg,#1b2540,#121a2c)', limit: 6 }) : '';
     HOME.innerHTML =
-      '<h1 class="gz-pk-h1">' + GAMES.length + ' free online games — play instantly, no download</h1>' +
+      '<h1 class="gz-pk-h1" role="link" tabindex="0" title="Browse the games" style="cursor:pointer" onclick="var t=document.getElementById(\'pk-trending\')||document.getElementById(\'games\');if(t)t.scrollIntoView({behavior:\'smooth\'})" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}">' + GAMES.length + ' free online games — play instantly, no download</h1>' +
       recentHtml +
       '<div class="gz-pk-hero" aria-label="Featured games">' + heroHtml + '</div>' +
       shelf('pk-trending', '🔥 Trending', 'most played this week', trending, { stripe: ROW_STRIPE[0], limit: 20, hotSet: hot, newSet: isNew }) +

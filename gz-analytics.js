@@ -309,6 +309,27 @@
     }
   }, { passive: true });
 
+  // rec_click (P2-9, 2026-12-14): recommendation-slot CTR attribution.
+  // Fires only for clicks on recommendation surfaces (home shelves, game-page
+  // related rail, pk-next button, hero cards) so BI can compute per-slot CTR
+  // as rec_click/page_view without tracking every click on the page.
+  document.addEventListener('click', function(ev) {
+    try {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var next = t.closest('#pk-next');
+      if (next) { ps('rec_click', { u: P, slot: 'pk-next', target: '' }); return; }
+      var a = t.closest('a[href]');
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) !== '/') return;               // internal game links only
+      var slot = a.closest('.gz-pk-shelf,.pk-shelf,.gz-related-games,.gz-pk-hero,.gz-pk-cats');
+      if (!slot) return;
+      var sid = slot.id || (slot.className || '').split(' ')[0] || 'shelf';
+      ps('rec_click', { u: P, slot: sid, target: href.slice(0, 80) });
+    } catch (e) {}
+  }, { passive: true });
+
   var tk = false;
   function updS() {
     if (tk) return;
