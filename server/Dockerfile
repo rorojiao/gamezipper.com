@@ -1,8 +1,8 @@
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
-# CapRover's build host cannot reach deb.debian.org over plain HTTP:80; HTTPS is reachable and uses the same official packages.
+# CapRover's build host cannot reach deb.debian.org over either HTTP or HTTPS; use the reachable Aliyun Debian mirror.
 RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
-    -exec sed -i 's|http://deb.debian.org|https://deb.debian.org|g' {} + \
+    -exec sed -i 's|http://deb.debian.org|https://mirrors.aliyun.com|g' {} + \
   && apt-get update \
   && apt-get install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
@@ -14,7 +14,7 @@ ENV NODE_ENV=production
 ENV PORT=80
 WORKDIR /app
 RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
-    -exec sed -i 's|http://deb.debian.org|https://deb.debian.org|g' {} + \
+    -exec sed -i 's|http://deb.debian.org|https://mirrors.aliyun.com|g' {} + \
   && apt-get update \
   && apt-get install -y --no-install-recommends libcap2-bin \
   && setcap cap_net_bind_service=+ep /usr/local/bin/node \
