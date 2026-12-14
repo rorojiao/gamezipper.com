@@ -13,8 +13,21 @@ const database = new Database(databasePath);
 database.pragma('journal_mode = WAL');
 database.pragma('foreign_keys = ON');
 database.pragma('busy_timeout = 5000');
-const migration = fs.readFileSync(path.join(directory, '../worker/migrations/0001_create_wishes.sql'), 'utf8');
-database.exec(migration);
+// Apply every shared migration in filename order. Hard-coding only 0001 left the production Node/SQLite adapter
+// without game_plays/game_play_sessions after the play-tracking core was added (both /api/play and /api/trending → 500).
+const migrationsDir = path.join(directory, '../worker/migrations');
+for (const migrationFile of fs.readdirSync(migrationsDir).filter(name => name.endsWith('.sql')).sort()) {
+  database.exec(fs.readFileSync(path.join(migrationsDir, migrationFile), 'utf8'));
+}
+
+// better-sqlite3 binds D1-style numbered placeholders (?1, ?2, …) by a key object, not by positional spread.
+// Anonymous ? placeholders keep the original positional behaviour.
+function bindArguments(sql, parameters) {
+  if (!/\?[1-9]\d*/.test(sql)) return parameters;
+  const named = {};
+  parameters.forEach((value, index) => { named[index + 1] = value; });
+  return [named];
+}
 
 class PreparedStatement {
   constructor(sql) {
@@ -26,14 +39,14 @@ class PreparedStatement {
     return this;
   }
   async run() {
-    const result = database.prepare(this.sql).run(...this.parameters);
+    const result = database.prepare(this.sql).run(...bindArguments(this.sql, this.parameters));
     return { meta: { changes: result.changes, lastInsertRowid: result.lastInsertRowid } };
   }
   async first() {
-    return database.prepare(this.sql).get(...this.parameters) || null;
+    return database.prepare(this.sql).get(...bindArguments(this.sql, this.parameters)) || null;
   }
   async all() {
-    return { results: database.prepare(this.sql).all(...this.parameters) };
+    return { results: database.prepare(this.sql).all(...bindArguments(this.sql, this.parameters)) };
   }
 }
 
@@ -61,7 +74,17 @@ class MemoryCache {
 
 const env = {
   ...process.env,
-  DB: { prepare: sql => new PreparedStatement(sql) },
+  DB: {
+    prepare: sql => new PreparedStatement(sql),
+    // D1 batch contract used by recordPlay: execute bound statements in order and return per-statement results.
+    // SQLite's transaction also keeps the play counter and its session-dedup row atomic.
+    batch: async statements => database.transaction(items => items.map(statement => {
+      const prepared = database.prepare(statement.sql);
+      if (/^\s*(SELECT|PRAGMA|WITH)\b/i.test(statement.sql)) return { results: prepared.all(...bindArguments(statement.sql, statement.parameters)) };
+      const result = prepared.run(...bindArguments(statement.sql, statement.parameters));
+      return { meta: { changes: result.changes, lastInsertRowid: result.lastInsertRowid } };
+    }))(statements),
+  },
 };
 globalThis.caches = { default: new MemoryCache() };
 

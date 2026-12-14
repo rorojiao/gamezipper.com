@@ -146,6 +146,8 @@ test('frontend and admin scripts parse, and homepage exposes the product entries
   assert.ok(!/gzAdmin2026|ADMIN_PW\s*=/.test(admin));
   const existingAdmin = await readFile(new URL('../admin/index.html', import.meta.url), 'utf8');
   assert.ok(existingAdmin.includes('href="/admin/wishes/"'));
-  const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
-  assert.ok(sitemap.includes('<loc>https://gamezipper.com/wishes/</loc>'));
+  const sitemapIndex = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  const sitemapPages = await readFile(new URL('../sitemap-pages.xml', import.meta.url), 'utf8');
+  assert.ok(sitemapIndex.includes('<loc>https://gamezipper.com/sitemap-pages.xml</loc>'));
+  assert.ok(sitemapPages.includes('<loc>https://gamezipper.com/wishes/</loc>'));
 });
