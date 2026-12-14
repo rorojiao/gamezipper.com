@@ -6,6 +6,8 @@ FROM img-captain-wishes:3
 ENV NODE_ENV=production
 ENV PORT=80
 WORKDIR /app
+# The base ends with USER node; temporarily return to root only while replacing/chowning source files.
+USER root
 COPY worker ./worker
 COPY server ./server
 RUN mkdir -p /app/server/data && chown -R node:node /app
