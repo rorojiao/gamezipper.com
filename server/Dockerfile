@@ -1,25 +1,11 @@
-FROM node:22-bookworm-slim AS build
-WORKDIR /app
-# CapRover's build host cannot reach deb.debian.org over either HTTP or HTTPS; use the reachable Aliyun Debian mirror.
-RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
-    -exec sed -i 's|http://deb.debian.org|https://mirrors.aliyun.com|g' {} + \
-  && apt-get update \
-  && apt-get install -y --no-install-recommends python3 make g++ \
-  && rm -rf /var/lib/apt/lists/*
-COPY server/package.json ./server/package.json
-RUN npm install --omit=dev --prefix server
-
-FROM node:22-bookworm-slim
+# CapRover production update: layer only source changes on the last known-good image.
+# The base already contains the exact server dependencies, libcap/setcap and the non-root port-80 setup.
+# This avoids Captain restarts and external apt/npm failures during full native builds on the production host.
+# Bootstrap from scratch with server/Dockerfile.bootstrap when img-captain-wishes:3 is unavailable.
+FROM img-captain-wishes:3
 ENV NODE_ENV=production
 ENV PORT=80
 WORKDIR /app
-RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
-    -exec sed -i 's|http://deb.debian.org|https://mirrors.aliyun.com|g' {} + \
-  && apt-get update \
-  && apt-get install -y --no-install-recommends libcap2-bin \
-  && setcap cap_net_bind_service=+ep /usr/local/bin/node \
-  && rm -rf /var/lib/apt/lists/*
-COPY --from=build /app/server/node_modules ./server/node_modules
 COPY worker ./worker
 COPY server ./server
 RUN mkdir -p /app/server/data && chown -R node:node /app
