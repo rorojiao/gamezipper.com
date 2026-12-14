@@ -29,7 +29,7 @@ if(!window.__gzI18n){window.__gzI18n={map:M,tr:tr,applied:0,untr:{}};}
   // when it is attached; Label/RichText setters above still cover strings assigned after attachment.
   try{var np=cc.Node&&cc.Node.prototype;if(np&&!np.__gzI18nAddChild){var add=np.addChild;np.addChild=function(child){var out=add.apply(this,arguments);try{var st=[child],nn=0;while(st.length&&nn++<4000){var x=st.pop();if(x&&x.activeInHierarchy)fix(x);var ch=x&&x.children||[];for(var i=0;i<ch.length;i++)st.push(ch[i]);}}catch(e){}return out;};np.__gzI18nAddChild=true;}}catch(e){}
   // Prefab labels can bypass the public string setter during construction. Translate before the instance reaches the scene.
-  try{if(typeof cc.instantiate==='function'&&!cc.instantiate.__gzI18n){var inst=cc.instantiate;cc.instantiate=function(){var out=inst.apply(this,arguments);try{var st=[out],nn=0;while(st.length&&nn++<4000){var x=st.pop();if(x&&x.activeInHierarchy)fix(x);var ch=x&&x.children||[];for(var i=0;i<ch.length;i++)st.push(ch[i]);}}catch(e){}return out;};cc.instantiate.__gzI18n=true;}}catch(e){}
+  try{if(typeof cc.instantiate==='function'&&!cc.instantiate.__gzI18n){var inst=cc.instantiate;cc.instantiate=function(){var out=inst.apply(this,arguments);try{var st=[out],nn=0;while(st.length&&nn++<4000){var x=st.pop();if(x&&x.activeInHierarchy)fix(x);var ch=x&&x.children||[];for(var i=0;i<ch.length;i++)st.push(ch[i]);}}catch(e){}return out;};Object.getOwnPropertyNames(inst).forEach(function(k){if(!/^(length|name|prototype|arguments|caller)$/.test(k))Object.defineProperty(cc.instantiate,k,Object.getOwnPropertyDescriptor(inst,k));});cc.instantiate.__gzI18n=true;}}catch(e){}
   return true;}catch(e){return false;}}
  var n=0;(function w(){if(!hook()&&++n<100)setTimeout(w,200);})();
 })();
