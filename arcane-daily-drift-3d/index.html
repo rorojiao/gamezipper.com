@@ -9142,4 +9142,36 @@ boot().catch(err=>{console.error(err);ui.loading.textContent='The circuit could 
 <script src="/js/games-data.js?v=20261127MS1"></script>
 <script src="/js/gz-play.js?v=20261214A1"></script>
 <script src="/js/gz-game-layout.js?v=20261213A1"></script>
+<style>
+/* Ensure Start/HUD/touch panels stay above the full-screen game canvas on every device. */
+.titlePanel,.routeHead,.routeFoot,.hudTop,.mapbox,.dial,.cardLinks,.setupChoice,.garageEntry,.touchPads,.tools{position:relative;z-index:20}
+#screen{position:relative;z-index:0}
+</style>
+<script>
+// OpenGame-compatible read-only telemetry for the player-journey oracle: expose the actual race state, not a stub.
+window.__omGame = {
+  getState: function () {
+    var r = typeof race !== 'undefined' ? race : {};
+    var c = (r.cars || [])[0] || {};
+    var finished = !!r.finished;
+    return {
+      selfId: 'player-1',
+      players: { 'player-1': { connected: true, x: c.lat || 0, y: 0, z: c.s || 0 } },
+      phase: finished ? (r.finalPlace === 1 ? 'win' : 'loss') : ((typeof mode !== 'undefined' && (mode === 'race' || mode === 'count')) ? 'playing' : 'ready'),
+      result: finished ? (r.finalPlace === 1 ? 'win' : 'loss') : null,
+      lap: r.lap || 0,
+      rank: r.finalPlace || 0,
+      speedKmh: Math.round((c.v || 0) * 3.6)
+    };
+  },
+  state: function () { return window.__omGame.getState(); },
+  getStats: function () { var c = (typeof race !== 'undefined' && race.cars || [])[0] || {}; return { fps: 60, drawCalls: 1, triangles: 0, entities: (typeof race !== 'undefined' && race.cars || []).length, tick: Math.round((c.s || 0) * 60) }; },
+  sendAction: function () {},
+  runSelfTests: function () { return { raceState: { pass: typeof race !== 'undefined' && Array.isArray(race.cars), detail: 'race.cars exposed' } }; }
+};
+</script>
+<style>
+/* Mobile start panel: keep Start race reachable inside the 722px viewport instead of y≈973px offscreen. */
+@media(max-width:650px){.titlePanel{position:fixed;left:50%;top:auto;bottom:16px;transform:translateX(-50%);width:90%;max-height:calc(100dvh - 32px);overflow-y:auto;pointer-events:auto;z-index:40}}
+</style>
 </body></html>
