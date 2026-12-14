@@ -19,10 +19,11 @@
   try { localStorage.setItem(SID_KEY, sid); } catch (e) {}
   var API_BASE = (window.GAMEZIPPER_PLAY_API_URL || 'https://wishes.gamezipper.com');
   var EP = API_BASE + '/api/play';
-  // Feature flag: only send once the Worker advertises the play route (GET /api/play -> 405 vs 404 before deploy).
-  // Avoids a guaranteed 404 on every game page until the Worker is deployed.
+  // Feature flag: only send once the Worker advertises the trending route (200 vs 404 before deploy).
+  // This is a CROSS-ORIGIN request: no-cors always produced an opaque status-0 response, so `enabled` could never become true
+  // even after the Worker was deployed. The Worker already allows https://gamezipper.com through CORS; use cors and r.ok.
   var enabled = false;
-  try { fetch(API_BASE + '/api/trending', { method: 'GET', mode: 'no-cors', cache: 'no-store' }).then(function (r) { enabled = r.type === 'basic' || r.status === 200; if (enabled) send(false); }).catch(function () {}); } catch (e) {}
+  try { fetch(API_BASE + '/api/trending', { method: 'GET', mode: 'cors', cache: 'no-store' }).then(function (r) { enabled = !!r.ok; if (enabled) send(false); }).catch(function () {}); } catch (e) {}
   function send(first) {
     if (!enabled) return;
     var body = JSON.stringify({ slug: slug, session_id: sid, ts: Date.now(), first: !!first });
