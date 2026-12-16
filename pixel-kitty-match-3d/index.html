@@ -60,8 +60,37 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I play?","acceptedAnswer":{"@type":"Answer","text":"Pixel Kitty Match 3D — a retro themed edition of Kitty Match 3D. Playable instantly in your browser, desktop and mobile, no download."}},{"@type":"Question","name":"Does it work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. Built for 9:16 phones with touch controls."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free to play in your browser with no download."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gamezipper.com/"},{"@type":"ListItem","position":2,"name":"Pixel Kitty Match 3D","item":"https://gamezipper.com/pixel-kitty-match-3d/"}]}</script>
 <link rel="stylesheet" href="/css/gz-layout.css?v=20261202L1">
-<link rel="stylesheet" href="/css/gz-game-layout.css?v=20261206B5">
+<link rel="stylesheet" href="/css/gz-game-layout.css?v=20261215FS1">
 <script src="/js/cocos-i18n.js?v=20261214B3"></script>
+
+
+<script>
+/* GameZipper repair: the exported Btn_Start handler points at HomeView.startGame with a componentId that does not
+   deserialise, so neither the input switch (D.start) nor the real entry point (Main.startGame) ever ran and the
+   pile stayed empty. Route a real tap to both, as the editor binding intended. */
+(function () {
+  function findMain(sc) { var m = null; var q = function (x) { for (var c of (x._components || [])) { if (cc.js.getClassName(c) === 'Main') m = c; } (x.children || []).forEach(q); }; q(sc); return m; }
+  function findHome(sc) { var m = null; var q = function (x) { for (var c of (x._components || [])) { if (cc.js.getClassName(c) === 'HomeView') m = c; } (x.children || []).forEach(q); }; q(sc); return m; }
+  function fix() {
+    try {
+      if (!(window.cc && cc.Button && cc.director)) return false;
+      var sc = cc.director.getScene(); if (!sc) return false;
+      var main = findMain(sc), btn = null;
+      var w = function (x) { if (x.name === 'Btn_Start' && x.activeInHierarchy) btn = x; (x.children || []).forEach(w); };
+      w(sc);
+      if (!main || !btn || typeof main.startGame !== 'function') return false;
+      if (btn.__gzStartFixed) return true;
+      btn.__gzStartFixed = true;
+      btn.on(cc.Node.EventType.TOUCH_END, function () {
+        try { var hv = findHome(sc); if (hv && typeof hv.startGame === 'function') hv.startGame(); } catch (e) {}
+        try { main.startGame(); } catch (e) { console.error('start repair', e); }
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  var n = 0; (function t() { if (!fix() && ++n < 200) setTimeout(t, 100); })();
+})();
+</script>
 </head>
 <body>
   <div id="GameDiv" cc_exact_fit_screen="true">
@@ -200,5 +229,6 @@ body{background:radial-gradient(120% 90% at 50% 0%,#1a0a1a 0%,#05020a 70%)!impor
 <script src="/js/games-data.js?v=20261127MS1"></script>
 <script src="/js/gz-play.js?v=20261214A1"></script>
 <script src="/js/gz-game-layout.js?v=20261213A1"></script>
+<script src="/gz-analytics.js?v=20261209R1" defer></script>
 </body>
 </html>

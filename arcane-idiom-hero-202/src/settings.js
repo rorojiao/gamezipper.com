@@ -1,1 +1,1 @@
-window._CCSettings={platform:"web-mobile",groupList:["default"],collisionMatrix:[[true]],hasResourcesBundle:true,hasStartSceneBundle:false,remoteBundles:[],subpackages:[],launchScene:"db:/"+"/assets/Load/LoadScene.fire",orientation:"",jsList:["assets/Script/SDKtools/gameServer.js"]};
+window._CCSettings={platform:"web-mobile",groupList:["default"],collisionMatrix:[[true]],hasResourcesBundle:false,hasStartSceneBundle:false,remoteBundles:[],subpackages:[],launchScene:"db:/"+"/assets/project-base/res/scene/StartScene.fire",orientation:"portrait",jsList:[]};
