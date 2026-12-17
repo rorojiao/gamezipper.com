@@ -1,5 +1,5 @@
 /* gz-layout.js — Poki-aligned homepage layer (layout goal 2026-12-02). Vanilla JS, no framework.
-   Reads js/trending.json (score order) + window.GAMES (games-data.js). Injects:
+   Reads js/trending.json (score order) + window.VISIBLE (games-data.js). Injects:
    - sticky top nav (logo / search / category links) at body start
    - Hero collage (Top7 from trending → 1 big + 6 small; padded to 13 with next Top games)
    - "Trending" shelf (Top20), per-category shelves (>= 10 cards each), "New" shelf (isNew)
@@ -7,13 +7,14 @@
 (function () {
   var HOME = document.getElementById('gz-pk-home');
   if (!HOME || typeof GAMES === 'undefined') return;
-  // 2026-12-17: 60 template clones are status:'hidden' (noindexed, kept reachable) — exclude from every home shelf
-  var GAMES = window.GAMES.filter(function (g) { return g.status !== 'hidden'; });
+  // 2026-12-17: 60 template clones are status:'hidden' (noindexed, kept reachable) — exclude from every home shelf.
+  // VISIBLE is a const from games-data.js: never reassign/redeclare it; use VISIBLE instead.
+  var VISIBLE = GAMES.filter(function (g) { return g.status !== 'hidden'; });
   var CAT_LABEL = { puzzle: '🧩 Puzzle', arcade: '🕹️ Arcade', casual: '🎲 Casual', card: '🃏 Card', idle: '⏰ Idle', racing: '🏁 Racing', strategy: '♟️ Strategy', shooter: '🎯 Shooter', sports: '⚽ Sports', word: '🔤 Word', simulation: '🏙️ Simulation', action: '⚡ Action', adventure: '🗺️ Adventure' };
   var CAT_PAGE = { puzzle: '/puzzle-games.html', arcade: '/arcade-games.html', casual: '/casual-games.html', card: '/card-games.html', idle: '/idle-games.html' };
   var ROW_STRIPE = ['rgba(255,79,109,.10)', 'rgba(78,205,196,.10)', 'rgba(255,176,32,.10)', 'rgba(167,139,250,.10)', 'rgba(74,222,128,.10)', 'rgba(56,189,248,.10)'];
   var bySlug = {};
-  GAMES.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
+  VISIBLE.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
   // Derived category from name/tags/desc (catalog cat is uniformly "puzzle" after the reskin import).
   var CAT_RULES = [
     ['card', /\b(card|solitaire|poker|blackjack|mahjong|hanafuda|rummy|uno|klondike)\b/i],
@@ -59,11 +60,11 @@
     var heroList = hero.concat(rest).slice(0, 15);
     var heroHtml = heroList.map(function (s, i) { return card(s, { big: i === 0, hot: i === 0 || hot[s], isNew: !hot[s] && isNew[s] }); }).join('');
     // Categories present in catalog
-    var cats = {}; GAMES.forEach(function (g) { var c = (g.cat !== 'puzzle' && g.cat) ? g.cat : derivedCat(g); (cats[c] = cats[c] || []).push(g.url.replace(/\//g, '')); });
+    var cats = {}; VISIBLE.forEach(function (g) { var c = (g.cat !== 'puzzle' && g.cat) ? g.cat : derivedCat(g); (cats[c] = cats[c] || []).push(g.url.replace(/\//g, '')); });
     var rank = {}; (T.items || []).forEach(function (i, k) { rank[i.slug] = k; });
     var byRank = function (a, b) { return (rank[a] == null ? 1e9 : rank[a]) - (rank[b] == null ? 1e9 : rank[b]); };
     var trending = uniq(T.top || []).slice(0, 20);
-    var newGames = GAMES.filter(function (g) { return isNew[g.url.replace(/\//g, '')]; }).sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); }).map(function (g) { return g.url.replace(/\//g, ''); }).slice(0, 20);
+    var newGames = VISIBLE.filter(function (g) { return isNew[g.url.replace(/\//g, '')]; }).sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); }).map(function (g) { return g.url.replace(/\//g, ''); }).slice(0, 20);
     var catOrder = ['puzzle', 'arcade', 'casual', 'card', 'idle', 'racing', 'strategy'];
     var catShelves = catOrder.filter(function (c) { return cats[c] && cats[c].length >= 10; }).map(function (c, i) {
       return shelf('pk-cat-' + c, CAT_LABEL[c] || c, cats[c].length + ' games', cats[c].slice().sort(byRank), { stripe: ROW_STRIPE[i % ROW_STRIPE.length], limit: 24, hotSet: hot, newSet: isNew, more: CAT_PAGE[c] });
@@ -73,14 +74,14 @@
     var recent = []; try { recent = (JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || []).map(function (r) { return typeof r === 'string' ? r : (r && (r.slug || (r.url || '').replace(/\//g, ''))); }).filter(function (s) { return bySlug[s]; }).slice(0, 6); } catch (e) {}
     var recentHtml = recent.length ? shelf('pk-recent', '▶ Continue playing', 'pick up where you left off', recent, { stripe: 'linear-gradient(90deg,#1b2540,#121a2c)', limit: 6 }) : '';
     HOME.innerHTML =
-      '<h1 class="gz-pk-h1" role="link" tabindex="0" title="Browse the games" style="cursor:pointer" onclick="var t=document.getElementById(\'pk-trending\')||document.getElementById(\'games\');if(t)t.scrollIntoView({behavior:\'smooth\'})" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}">' + GAMES.length + ' free online games — play instantly, no download</h1>' +
+      '<h1 class="gz-pk-h1" role="link" tabindex="0" title="Browse the games" style="cursor:pointer" onclick="var t=document.getElementById(\'pk-trending\')||document.getElementById(\'games\');if(t)t.scrollIntoView({behavior:\'smooth\'})" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}">' + VISIBLE.length + ' free online games — play instantly, no download</h1>' +
       recentHtml +
       '<div class="gz-pk-hero" aria-label="Featured games">' + heroHtml + '</div>' +
       shelf('pk-trending', '🔥 Trending', 'most played this week', trending, { stripe: ROW_STRIPE[0], limit: 20, hotSet: hot, newSet: isNew }) +
       '<div class="gz-pk-cats" aria-label="Categories">' + catChips + '</div>' +
       catShelves +
       shelf('pk-new', '✨ New', 'freshly added', newGames, { stripe: ROW_STRIPE[1], limit: 20, newSet: isNew }) +
-      '<div class="gz-pk-all"><a class="pk-more" href="/sitemap-page.html" style="display:inline-block;margin:18px 0 6px;font-weight:700">Browse all ' + GAMES.length + ' games →</a></div>';
+      '<div class="gz-pk-all"><a class="pk-more" href="/sitemap-page.html" style="display:inline-block;margin:18px 0 6px;font-weight:700">Browse all ' + VISIBLE.length + ' games →</a></div>';
     HOME.hidden = false;
   }).catch(function () { /* trending unavailable: home falls back to the existing grid */ });
   // Sticky nav: injected at body start; search wires to the existing search input if present
