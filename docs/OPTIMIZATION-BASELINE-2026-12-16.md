@@ -33,7 +33,7 @@
 
 Web Vitals（近 14 天，修复前数据）：CLS good 29.7% → 预期修复后 >85%；LCP good 80.9%；INP good 94.9%。
 
-## 三、已发现、需站长决策的内容战略问题（本阶段未处理）
+## 三、模板换皮问题 — 已决策并执行（方案 B，2026-12-17）
 
 **91/233 游戏是"模板换皮"，其中 62 款游戏内显示名与页面名不符**：
 - 31 款共用 2048 Nebula 的 client.js+logic.js+style.css（字节级相同），仅 title 不同
@@ -41,14 +41,16 @@ Web Vitals（近 14 天，修复前数据）：CLS good 29.7% → 预期修复�
 - 31 款共用 Magic Sort 的同一套文件
 - 其余 29 款为同引擎不同主题（OpenGame 重建批次，3D 卡丁车等），属合理变体
 
-**本阶段已做的止损**：61 款的 meta/og/twitter/JSON-LD/games-data 描述改为诚实的"a {theme} edition of the classic 2048 puzzle"——消除"描述与内容不符"的欺骗信号。
-**未做（需决策）**：游戏内画面仍是 2048 Nebula 品牌。Google 若人工审查仍可判"重复内容/门页"。
-**选项**：
-A. 保留（已诚实描述，接受 62 个低质量页面的风险）
-B. 62 款 noindex + 从 sitemap 移除（保留 URL 200，不参与排名，站点质量分上升）
-C. 分批替换为真实独立游戏（工程量最大）
+**精确认定（12-17 复核）**：实际为 **60 款**（非 62）：30 款字节级等于 `/2048/`，30 款字节级等于 `/tetris/`（12-16 报告误标为 magic-sort，描述已一并纠正）。magic-sort 无克隆。
+流量风险核实：60 款 60 天合计 97 PV / 38 UV，GSC 0 点击 0 展示 → noindex 零损失。
 
-建议 B：一次 noindex 62 页不触发"批量下架"风险（页面仍 200，无 404），同时让 Google 聚焦 171 款真实内容。
+**方案 B 已执行**（commit d00747904e + 94558cbf8c + 930dbf1501）：
+- 60 页 `noindex,follow` + canonical → 锚点游戏；页面保持 HTTP 200
+- sitemap-games 233→173；games-data `status:"hidden"`（173 live + 60 hidden）
+- 首页 shelves / Next-game / trending.json / footer / 13 hub 页 / series-links / sitemap-page / embed-games 全部不再推荐克隆（全站扫描 0 残留引用）
+- 全站文案 233→173（41 文件）
+
+**执行中的一次回归（已修复，记录供复盘）**：gz-layout.js 内 `var GAMES = GAMES.filter(...)` 重声明被提升到 `typeof GAMES` 守卫之前 → 守卫读到 undefined → 首页 shelves 全空，线上约 20 分钟（run 50089615795 → 50091405134 之间）。改为 `VISIBLE` 变量。教训：对 const 全量做"过滤视图"时永远用新变量名，不碰原标识符。
 
 ## 四、7 天后复盘清单（2026-12-23）
 
