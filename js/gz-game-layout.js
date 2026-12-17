@@ -55,7 +55,7 @@
   ['gz-ad-below-game-wrap', 'gz-ad-bottom'].forEach(function (id) { var el = document.getElementById(id); if (el) body.appendChild(el); });
   // --- orientation: from the game's own canvas box once it has size; default by aspect of the wrap ---
   // Orientation: catalog metadata (games-data orient, from OpenGame game.json) is authoritative; else intrinsic canvas ratio.
-  var LIST0 = (typeof GAMES !== 'undefined' && GAMES) || window.GAMES || [];
+  var LIST0 = ((typeof GAMES !== 'undefined' && GAMES) || window.GAMES || []).filter(function (g) { return g.status !== 'hidden'; });
   var meta0 = LIST0.filter(function (g) { return g.url.replace(/\//g, '') === slug; })[0];
   function setOrient() {
     var o = meta0 && meta0.orient;
@@ -137,7 +137,7 @@
     return true;
   }
   // --- title bar ---
-  var LIST = (typeof GAMES !== 'undefined' && GAMES) || window.GAMES || [];
+  var LIST = ((typeof GAMES !== 'undefined' && GAMES) || window.GAMES || []).filter(function (g) { return g.status !== 'hidden'; });
   var meta = LIST.filter(function (g) { return g.url.replace(/\//g, '') === slug; })[0] || { name: slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }), cat: 'puzzle', emoji: '🎮' };
   var catLabel = { puzzle: 'Puzzle', arcade: 'Arcade', casual: 'Casual', card: 'Card', idle: 'Idle', racing: 'Racing', strategy: 'Strategy', shooter: 'Shooter', sports: 'Sports', word: 'Word', simulation: 'Simulation' }[meta.cat] || 'Game';
   var catHref = { puzzle: '/puzzle-games.html', arcade: '/arcade-games.html', casual: '/casual-games.html', card: '/card-games.html', idle: '/idle-games.html' }[meta.cat] || '/sitemap-page.html';

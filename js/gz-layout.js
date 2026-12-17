@@ -7,6 +7,8 @@
 (function () {
   var HOME = document.getElementById('gz-pk-home');
   if (!HOME || typeof GAMES === 'undefined') return;
+  // 2026-12-17: 60 template clones are status:'hidden' (noindexed, kept reachable) — exclude from every home shelf
+  var GAMES = window.GAMES.filter(function (g) { return g.status !== 'hidden'; });
   var CAT_LABEL = { puzzle: '🧩 Puzzle', arcade: '🕹️ Arcade', casual: '🎲 Casual', card: '🃏 Card', idle: '⏰ Idle', racing: '🏁 Racing', strategy: '♟️ Strategy', shooter: '🎯 Shooter', sports: '⚽ Sports', word: '🔤 Word', simulation: '🏙️ Simulation', action: '⚡ Action', adventure: '🗺️ Adventure' };
   var CAT_PAGE = { puzzle: '/puzzle-games.html', arcade: '/arcade-games.html', casual: '/casual-games.html', card: '/card-games.html', idle: '/idle-games.html' };
   var ROW_STRIPE = ['rgba(255,79,109,.10)', 'rgba(78,205,196,.10)', 'rgba(255,176,32,.10)', 'rgba(167,139,250,.10)', 'rgba(74,222,128,.10)', 'rgba(56,189,248,.10)'];
