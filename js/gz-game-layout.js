@@ -150,18 +150,24 @@
   titlebar.querySelector('#pk-next').addEventListener('click', function () {
     var sameCat = LIST.filter(function (g) { var s = g.url.replace(/\//g, ''); return s !== slug && bySlug[s] && bySlug[s].cat === meta.cat; });
     var pool = sameCat.length ? sameCat : LIST.filter(function (g) { return g.url.replace(/\//g, '') !== slug; });
-    var pick = pool[Math.floor(Math.random() * pool.length)]; if (pick) location.href = pick.url;
+    var pick = pool[Math.floor(Math.random() * pool.length)]; if (pick) { if (EMBED) window.open(pick.url, '_blank', 'noopener'); else location.href = pick.url; }
   });
+  // --- embed mode (2026-12-18): third-party sites iframes us (lesgame, playvori, naulotech…).
+  // In an iframe every internal link navigates INSIDE the host's frame — the player never reaches our
+  // site and the host page loses its frame. Open our links in a new tab instead so embed viewers
+  // become direct visitors (embed traffic was 100% single-game, zero second hop).
+  var EMBED = (function () { try { return window.self !== window.top || /[?&]utm_medium=embed/i.test(location.search); } catch (e) { return true; } })();
+  if (EMBED) document.documentElement.setAttribute('data-gz-embed', '1');
   // --- side rail + below shelf from trending.json ---
   var bySlug = {}; LIST.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
-  function cardHtml(s, i) { var g = bySlug[s]; if (!g) return ''; return '<a class="pk-card" href="' + g.url + '" title="' + esc(g.name) + ' — Click to play"><div class="pk-art"><span aria-hidden="true">' + (g.emoji || '🎮') + '</span><img loading="lazy" decoding="async" src="/thumbs/' + s + '-sq.jpg" alt="" width="480" height="480" onerror="this.remove()"><div class="pk-play"><span>▶ PLAY</span></div></div><div class="pk-title">' + esc(g.name) + '</div></a>'; }
+  function cardHtml(s, i) { var g = bySlug[s]; if (!g) return ''; return '<a class="pk-card" href="' + g.url + '"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + ' title="' + esc(g.name) + ' — Click to play"><div class="pk-art"><span aria-hidden="true">' + (g.emoji || '🎮') + '</span><img loading="lazy" decoding="async" src="/thumbs/' + s + '-sq.jpg" alt="" width="480" height="480" onerror="this.remove()"><div class="pk-play"><span>▶ PLAY</span></div></div><div class="pk-title">' + esc(g.name) + '</div></a>'; }
   fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (T) {
     var ranked = (T.items || []).map(function (i) { return i.slug; }).filter(function (s) { return s !== slug && bySlug[s]; });
     var sameCat = ranked.filter(function (s) { return bySlug[s].cat === meta.cat; });
     var recs = sameCat.concat(ranked.filter(function (s) { return sameCat.indexOf(s) < 0; })).slice(0, 12);
     // left rail: 5 recs (poki style 1:1 icons)
     var rail = document.createElement('aside'); rail.className = 'gz-pk-side';
-    rail.innerHTML = '<a class="pk-logo" href="/" aria-label="GameZipper home"><b>GZ</b></a><a class="pk-search" href="/?q=#games" aria-label="Search games">🔍</a><div class="pk-rail">' + recs.slice(0, 5).map(function (s) { var g = bySlug[s]; return '<a href="' + g.url + '" title="' + esc(g.name) + '"><img loading="lazy" src="/thumbs/' + s + '-sq.jpg" alt="' + esc(g.name) + '"></a>'; }).join('') + '</div>';
+    rail.innerHTML = '<a class="pk-logo" href="/" aria-label="GameZipper home"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + '><b>GZ</b></a><a class="pk-search" href="/?q=#games" aria-label="Search games"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + '>🔍</a><div class="pk-rail">' + recs.slice(0, 5).map(function (s) { var g = bySlug[s]; return '<a href="' + g.url + '"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + ' title="' + esc(g.name) + '" data-name="' + esc(g.name) + '"><img loading="lazy" src="/thumbs/' + s + '-sq.jpg" alt="' + esc(g.name) + '"></a>'; }).join('') + '</div>';
     body.insertBefore(rail, body.firstChild);
     // below shelf: ≥10 cards + ad slot on the right
     below.innerHTML = '<div><div class="pk-shelf-h"><h2>🔥 Games like this</h2><a href="' + catHref + '">See all →</a></div><div class="pk-track">' + recs.map(cardHtml).join('') + '</div></div><div class="pk-ad-slot" aria-label="Advertisement"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8346383990981353" data-ad-slot="1099212472" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});<\/script></div>';
