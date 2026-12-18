@@ -1,4 +1,14 @@
-/** 
+/*
+ * ⚠️ FILE NAME IS MISLEADING (2026-12-18): this is the site-wide AD ORCHESTRATOR.
+ *   Monetag zones: all 5 in deadZones + SDK load hard-disabled below (0 fill for 100+ days).
+ *   Adsterra tier: default OFF (window.GZ_ADSTERRA_ENABLED not set).
+ *   AdSense tier: ACTIVE — dynamic banners (homepage_banner / mid_grid / commercial_break /
+ *     exit_intent / container ads), duplicate-slot guard, and the static_banner_fill /
+ *     banner_fill / commercial_break_fill BI telemetry all live HERE.
+ *   Removed from 345 pages by mistake on 2026-12-14 ("it's just Monetag") → all AdSense
+ *   fill telemetry went silent from 12-15. Do not remove again; rename to ad-orchestrator.js
+ *   only together with every call site.
+* 
  * GameZipper Ad Manager v5.35-deadzone-fillInGameBanner — see v5.35 changelog below
  *
  * Architecture: Single unified ad script (IIFE)
@@ -449,7 +459,7 @@
     },
     AD_PROVIDER: 'https://a.magsrv.com/ad-provider.js',
     // Preconnect for faster ad loading
-    PRECONNECT: ['https://a.magsrv.com', 'https://static.magsrv.com'],
+    PRECONNECT: [],  // 2026-12-18: Monetag CDN preconnect removed with the SDK (was the last magsrv request per page)
     // v6.5 Adsterra config — fail-safe: zoneId=0 / enabled=false / no pub key → no script load
     // Branched off v5.3 (NOT v6): keeps gz5_ STORAGE_PREFIX + ZONE_BACKOFF (proven 1.3% fill wins).
     // v5.21-p0fix (2026-07-08): all 6 zone IDs (30130927/9/30/31/32/33) CDN-dead — 301→google.com,
@@ -1183,6 +1193,9 @@
         observer.observe(targetEl, { childList: true, subtree: true, attributes: true });
       }
 
+      // 2026-12-18: Monetag SDK hard-disabled (publishers token dead 100+ days, 0 fills/30d).
+      // Re-enable only after a fresh token + a week of >5% fill on a probe zone.
+      if (window.GZ_ENABLE_MONETAG !== true) { trackAdEvent('monetag_sdk_disabled', { network: 'monetag', zoneId: zoneId }); return; }
       var s = document.createElement('script');
       s.src = CONFIG.AD_PROVIDER + '?zone=' + String(zoneId);
       s.async = true;
@@ -2376,6 +2389,8 @@
 
   // ==================== AD-BLOCK DETECTION ====================
   function detectAdBlock() {
+    // 2026-12-18: this probe hit Monetag's CDN on every page (1 request/PV, 0 revenue). Disabled with the SDK.
+    if (window.GZ_ENABLE_MONETAG !== true) return false;
     // Use a proper script-based detection
     var testScript = document.createElement('script');
     testScript.src = 'https://a.magsrv.com/ad-provider.js?zone=' + String(CONFIG.ZONES.inpagePush) + '&_probe=' + Date.now();
