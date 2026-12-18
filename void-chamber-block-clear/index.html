@@ -53,7 +53,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gamezipper.com/"},{"@type":"ListItem","position":2,"name":"Pixel Kitty Match 3D","item":"https://gamezipper.com/void-chamber-block-clear/"}]}</script>
 <link rel="stylesheet" href="/css/gz-layout.css?v=20261202L1">
 <link rel="stylesheet" href="/css/gz-game-layout.css?v=20261218F1">
-<script src="/js/cocos-i18n.js?v=20261216S1"></script>
+<script src="/js/cocos-i18n.js?v=20261218P1"></script>
 
 
 <style id="gz-series-css">.gz-series{max-width:1100px;margin:18px auto 6px;padding:0 16px;font-family:system-ui,sans-serif}.gz-series h2{font-size:1.05em;margin:0 0 8px;color:#fff}.gz-series nav{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}.gz-series a{display:inline-block;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:.85em;text-decoration:none;color:#e8ecff;white-space:nowrap}.gz-series a:hover{border-color:#4ecdc4;color:#4ecdc4}.gz-series .more{border-color:rgba(78,205,196,.5);color:#4ecdc4;font-weight:700}</style>
@@ -87,91 +87,6 @@
 
 
 
-<script>
-/* GameZipper repair: the exported Btn_Start handler points at HomeView.startGame with a componentId that does not
-   deserialise, so neither the input switch (D.start) nor the real entry point (Main.startGame) ever ran and the
-   pile stayed empty. Route a real tap to both, as the editor binding intended. */
-(function () {
-  function findHome(sc) { var m = null; var q = function (x) { for (var c of (x._components || [])) { if (cc.js.getClassName(c) === 'HomeView') m = c; } (x.children || []).forEach(q); }; q(sc); return m; }
-  function fix() {
-    try {
-      if (!(window.cc && cc.Button && cc.director)) return false;
-      var sc = cc.director.getScene(); if (!sc) return false;
-      var btn = null;
-      var w = function (x) { if (x.name === 'Btn_Start' && x.activeInHierarchy) btn = x; (x.children || []).forEach(w); };
-      w(sc);
-      var hvPre = findHome(sc); if (!hvPre || !btn || typeof hvPre.startGame !== 'function') return false;
-      if (btn.__gzStartFixed) return true;
-      btn.__gzStartFixed = true;
-      // HUD level label race (arcane-hero-tower-climb under load): the HUD's rendorLevel() does this.levelNum.getComponent(...) while
-      // levelNum is still unbound (its onLoad has not run yet) and throws every frame ("this.levelNum is null" ×26). Bind lazily and retry.
-      // Re-press guard (page-level). Measured on the untouched export (Chromium, glue stripped): one Play press runs HomeView.startGame,
-      // which spends exactly ONE energy unit, loads the level and slides the button off screen. Main.startGame is a parallel legacy entry
-      // that ALSO spends a unit and stacks a second level (CubeNode 18 → 36) — never call both. Wrap the real entry so a double tap /
-      // DOM click + engine TOUCH_END for one press / a page re-dispatch cannot run it twice; a real "play again" on the result screen
-      // (button off screen) is never blocked.
-      var hv0 = findHome(sc);
-      if (hv0 && typeof hv0.startGame === 'function' && !hv0.__gzStartGuarded) {
-        hv0.__gzStartGuarded = true;
-        var origStart = hv0.startGame;
-        hv0.startGame = function () {
-          var onMenu = false; try { onMenu = !!(btn && btn.worldPosition && btn.worldPosition.y > 0); } catch (e) {}
-          if (hv0.__gzStarting || (onMenu && hv0.__gzLastStart && Date.now() - hv0.__gzLastStart < 4000)) return; // button still on screen within 4s of the previous start = re-press
-          hv0.__gzStarting = true; hv0.__gzLastStart = Date.now();
-          try { var r = origStart.apply(this, arguments); setTimeout(function () { hv0.__gzStarting = false; }, 3000); return r; } catch (e) { hv0.__gzStarting = false; throw e; }
-        };
-      }
-      // The exported binding (clickEvents[0] → HomeView.startGame) cannot deserialise its component id, so make it a no-op and let THIS
-      // handler be the single entry point — otherwise the engine's own dispatch and this handler both start the level (double energy).
-      try { var B0 = btn.getComponent(cc.Button); if (B0 && B0.clickEvents) B0.clickEvents.length = 0; } catch (e) {} // keep the cc.Button component itself enabled: it is what registers the node with the engine's touch hit-testing (disabling it kills TOUCH_END on WebKit). Only the broken binding is removed; the node-level listener below is the one entry.
-      function levelUp() { try { var c = 0; var q = function (x) { if (x.name === 'CubeNode') c = x.children.length; (x.children || []).forEach(q); }; q(sc); return c > 0; } catch (e) { return false; } }
-      function findMain() { var m = null; var q = function (x) { for (var c of (x._components || [])) { if (cc.js.getClassName(c) === 'Main') m = c; } (x.children || []).forEach(q); }; q(sc); return m; }
-      var starting = false;
-      function startNow() {
-        if (starting || levelUp()) return; starting = true;
-        var e0 = null; try { e0 = localStorage.getItem('Energy'); } catch (x) {}
-        try { var hv = findHome(sc); if (hv && typeof hv.startGame === 'function') hv.startGame(); } catch (e) { console.error('start repair', e); }
-        // Fallback for the loads where HomeView.startGame silently does nothing (WebKit: ~20% — the DOM events arrive, the level never
-        // loads, no energy spent): once, after 1.5s, if the level is still not up AND nothing was spent, start through Main.startGame().
-        setTimeout(function () {
-          if (levelUp()) return;
-          var e1 = null; try { e1 = localStorage.getItem('Energy'); } catch (x) {}
-          if (e1 !== e0) return; // the real entry did spend → it is loading; do not double-start
-          try { var m = findMain(); if (m && typeof m.startGame === 'function' && !m.__gzFallbackGuard) { m.__gzFallbackGuard = true;
-            // Main.startGame() consumes the EnergyMgr singleton (I.ins.changeEnergy); wait for its component, bounded, then start once
-            var tries = 0; (function go() { var ready = false; try { var q = function (x) { for (var c of (x._components || [])) if (cc.js.getClassName(c) === 'EnergyMgr') ready = true; (x.children || []).forEach(q); }; q(sc); } catch (e) {}
-              if (!ready && tries < 40) { tries++; setTimeout(go, 100); return; } // EnergyMgr component live == its singleton seeded
-              try { m.startGame(); } catch (e) { /* energy singleton not seeded yet: the real entry will have loaded the level */ } })(); } } catch (e) {}
-        }, 1500);
-        setTimeout(function () { starting = false; }, 2500);
-      }
-      btn.on(cc.Node.EventType.TOUCH_END, function () { startNow(); });
-      // WebKit (Safari's engine) intermittently drops the engine's TOUCH_END for this button on ~40% of loads (the DOM pointerup/click
-      // arrive at the canvas every time; the node never gets the event; HomeView.startGame() still works). A real player would tap again and
-      // again and be stuck → also listen at the DOM level and hit-test the button's box ourselves. Same handler, no new behaviour.
-      function domStart(ev) {
-        try {
-          if (!btn.activeInHierarchy) return;
-          var cv = document.querySelector('.gz-pk-canvas-wrap canvas') || document.querySelector('canvas'); if (!cv) return;
-          var b = cv.getBoundingClientRect(), v = cc.view.getVisibleSize(); var wp = btn.worldPosition; if (!wp) return;
-          var ut = btn.getComponent && cc.UITransform ? btn.getComponent(cc.UITransform) : null; var w = (ut ? ut.width : 397) * (btn.scaleX || 1), h = (ut ? ut.height : 136) * (btn.scaleY || 1);
-          var cx = b.left + wp.x / v.width * b.width, cy = b.top + b.height - wp.y / v.height * b.height; var hw = w / v.width * b.width / 2, hh = h / v.height * b.height / 2;
-          var x = ev.clientX, y = ev.clientY;
-          if (x >= cx - hw && x <= cx + hw && y >= cy - hh && y <= cy + hh) { ev.stopPropagation(); startNow(); }
-        } catch (e) {}
-      }
-      if (!btn.__gzDomStart) { btn.__gzDomStart = true; var cvEl = document.querySelector('.gz-pk-canvas-wrap canvas') || document.querySelector('canvas'); if (cvEl) { cvEl.addEventListener('pointerup', domStart, true); cvEl.addEventListener('click', domStart, true); } }
-      return true;
-    } catch (e) { return false; }
-  }
-  var n = 0; (function t() { if (!fix() && ++n < 200) setTimeout(t, 100); })();
-  // HUD level-label race (arcane-hero-tower-climb under load): the HUD's rendorLevel() does this.levelNum.getComponent(...) while levelNum
-  // is still unbound (its onLoad has not run) and throws every frame ("this.levelNum is null" ×26). Wrap lazily — the HUD is instantiated
-  // with the level, after the start tap — and retry the render once the label is bound.
-  var hardenHud = function (x) { try { for (var c of (x._components || [])) { if (typeof c.rendorLevel === 'function' && !c.__gzHudOk) { c.__gzHudOk = true; var r0 = c.rendorLevel; c.rendorLevel = function () { if (!this.levelNum) { var self = this; setTimeout(function () { try { if (!self.levelNum) { self.levelNum = (self.node.getChildByName && self.node.getChildByName('levelNum')) || null; } if (self.levelNum) r0.call(self); } catch (e) {} }, 100); return; } return r0.apply(this, arguments); }; } } } catch (e) {} (x.children || []).forEach(hardenHud); };
-  var hn = 0; (function ht() { try { if (window.cc && cc.director && cc.director.getScene()) hardenHud(cc.director.getScene()); } catch (e) {} if (++hn < 300) setTimeout(ht, 100); })();
-})();
-</script>
 
 <script>/* GameZipper sprite-menu i18n repair: menu text is baked into sprite art in this export; draw English at the sprite's own size / reveal the English cc.Label underneath. Generated by layout/zero/repair_sprite_menus.py. */
 window.__gzSpriteMenuRules={"Btn_Start": {"text": "Start", "pill": {"fill": "#f7f7f7", "borderFill": "#2bb673", "radius": 28, "border": 6}, "fg": "#1f9d5b", "ratio": 0.46, "stroke": false}};
@@ -311,6 +226,95 @@ window.__gzSpriteNodeRules={};
   }
   // keep re-checking for ~25s: Cocos 2.x menus can re-render (scene load, atlas swap, return from level select)
   var n = 0; (function t() { patch(); if (++n < 250) setTimeout(t, 100); })();
+})();
+</script>
+
+
+<script>
+/* GameZipper repair: the exported Btn_Start handler points at HomeView.startGame with a componentId that does not
+   deserialise, so neither the input switch (D.start) nor the real entry point (Main.startGame) ever ran and the
+   pile stayed empty. Route a real tap to both, as the editor binding intended. */
+(function () {
+  function findHome(sc) { var m = null; var q = function (x) { for (var c of (x._components || [])) { if (cc.js.getClassName(c) === 'HomeView') m = c; } (x.children || []).forEach(q); }; q(sc); return m; }
+  function fix() {
+    try {
+      if (!(window.cc && cc.Button && cc.director)) return false;
+      var sc = cc.director.getScene(); if (!sc) return false;
+      var btn = null;
+      var w = function (x) { if (x.name === 'Btn_Start' && x.activeInHierarchy) btn = x; (x.children || []).forEach(w); };
+      w(sc);
+      var hvPre = findHome(sc); if (!hvPre || !btn || typeof hvPre.startGame !== 'function') return false;
+      if (btn.__gzStartFixed) return true;
+      btn.__gzStartFixed = true;
+      // HUD level label race (arcane-hero-tower-climb under load): the HUD's rendorLevel() does this.levelNum.getComponent(...) while
+      // levelNum is still unbound (its onLoad has not run yet) and throws every frame ("this.levelNum is null" ×26). Bind lazily and retry.
+      // Re-press guard (page-level). Measured on the untouched export (Chromium, glue stripped): one Play press runs HomeView.startGame,
+      // which spends exactly ONE energy unit, loads the level and slides the button off screen. Main.startGame is a parallel legacy entry
+      // that ALSO spends a unit and stacks a second level (CubeNode 18 → 36) — never call both. Wrap the real entry so a double tap /
+      // DOM click + engine TOUCH_END for one press / a page re-dispatch cannot run it twice; a real "play again" on the result screen
+      // (button off screen) is never blocked.
+      var hv0 = findHome(sc);
+      if (hv0 && typeof hv0.startGame === 'function' && !hv0.__gzStartGuarded) {
+        hv0.__gzStartGuarded = true;
+        var origStart = hv0.startGame;
+        hv0.startGame = function () {
+          var onMenu = false; try { onMenu = !!(btn && btn.worldPosition && btn.worldPosition.y > 0); } catch (e) {}
+          if (hv0.__gzStarting || (onMenu && hv0.__gzLastStart && Date.now() - hv0.__gzLastStart < 4000)) return; // button still on screen within 4s of the previous start = re-press
+          hv0.__gzStarting = true; hv0.__gzLastStart = Date.now();
+          try { var r = origStart.apply(this, arguments); setTimeout(function () { hv0.__gzStarting = false; }, 3000); return r; } catch (e) { hv0.__gzStarting = false; throw e; }
+        };
+      }
+      // The exported binding (clickEvents[0] → HomeView.startGame) cannot deserialise its component id, so make it a no-op and let THIS
+      // handler be the single entry point — otherwise the engine's own dispatch and this handler both start the level (double energy).
+      try { var B0 = btn.getComponent(cc.Button); if (B0 && B0.clickEvents) B0.clickEvents.length = 0; } catch (e) {} // keep the cc.Button component itself enabled: it is what registers the node with the engine's touch hit-testing (disabling it kills TOUCH_END on WebKit). Only the broken binding is removed; the node-level listener below is the one entry.
+      function levelUp() { try { var c = 0; var q = function (x) { if (x.name === 'CubeNode') c = x.children.length; (x.children || []).forEach(q); }; q(sc); return c > 0; } catch (e) { return false; } }
+      function findMain() { var m = null; var q = function (x) { for (var c of (x._components || [])) { if (cc.js.getClassName(c) === 'Main') m = c; } (x.children || []).forEach(q); }; q(sc); return m; }
+      // EnergyMgr singleton readiness: the start paths read EnergyMgr.ins (set in EnergyMgr.start(), i.e. the frame after the component is
+      // in the tree). Under 3-way GPU load a tap that lands before that throws "I.ins is null" (Firefox mobile, 3 titles in the matrix).
+      function energyReady() { try { var C = cc.js && cc.js.getClassByName && cc.js.getClassByName('EnergyMgr'); return !!(C && C.ins); } catch (e) { return false; } }
+      function whenEnergyReady(fn) { var t = 0; (function go() { if (energyReady() || t++ >= 40) fn(); else setTimeout(go, 100); })(); }
+      var starting = false;
+      function startNow() {
+        if (starting || levelUp()) return; starting = true;
+        var e0 = null; try { e0 = localStorage.getItem('Energy'); } catch (x) {}
+        whenEnergyReady(function () {
+          try { var hv = findHome(sc); if (hv && typeof hv.startGame === 'function') hv.startGame(); } catch (e) {}
+          // Fallback for the loads where the real entry silently does nothing (WebKit lost TOUCH_END): once, after 1.5s, if the level
+          // is still not up AND nothing was spent, start through the parallel entry (guarded by the same readiness).
+          setTimeout(function () {
+            if (levelUp()) return;
+            var e1 = null; try { e1 = localStorage.getItem('Energy'); } catch (x) {}
+            if (e1 !== e0) return; // the real entry did spend → it is loading; do not double-start
+            whenEnergyReady(function () { try { var m = findMain(); if (m && typeof m.startGame === 'function' && !m.__gzFallbackGuard) { m.__gzFallbackGuard = true; m.startGame(); } } catch (e) {} });
+          }, 1500);
+        });
+        setTimeout(function () { starting = false; }, 2500);
+      }
+      btn.on(cc.Node.EventType.TOUCH_END, function () { startNow(); });
+      // WebKit (Safari's engine) intermittently drops the engine's TOUCH_END for this button on ~40% of loads (the DOM pointerup/click
+      // arrive at the canvas every time; the node never gets the event; HomeView.startGame() still works). A real player would tap again and
+      // again and be stuck → also listen at the DOM level and hit-test the button's box ourselves. Same handler, no new behaviour.
+      function domStart(ev) {
+        try {
+          if (!btn.activeInHierarchy) return;
+          var cv = document.querySelector('.gz-pk-canvas-wrap canvas') || document.querySelector('canvas'); if (!cv) return;
+          var b = cv.getBoundingClientRect(), v = cc.view.getVisibleSize(); var wp = btn.worldPosition; if (!wp) return;
+          var ut = btn.getComponent && cc.UITransform ? btn.getComponent(cc.UITransform) : null; var w = (ut ? ut.width : 397) * (btn.scaleX || 1), h = (ut ? ut.height : 136) * (btn.scaleY || 1);
+          var cx = b.left + wp.x / v.width * b.width, cy = b.top + b.height - wp.y / v.height * b.height; var hw = w / v.width * b.width / 2, hh = h / v.height * b.height / 2;
+          var x = ev.clientX, y = ev.clientY;
+          if (x >= cx - hw && x <= cx + hw && y >= cy - hh && y <= cy + hh) { ev.stopPropagation(); startNow(); }
+        } catch (e) {}
+      }
+      if (!btn.__gzDomStart) { btn.__gzDomStart = true; var cvEl = document.querySelector('.gz-pk-canvas-wrap canvas') || document.querySelector('canvas'); if (cvEl) { cvEl.addEventListener('pointerup', domStart, true); cvEl.addEventListener('click', domStart, true); } }
+      return true;
+    } catch (e) { return false; }
+  }
+  var n = 0; (function t() { if (!fix() && ++n < 200) setTimeout(t, 100); })();
+  // HUD level-label race (arcane-hero-tower-climb under load): the HUD's rendorLevel() does this.levelNum.getComponent(...) while levelNum
+  // is still unbound (its onLoad has not run) and throws every frame ("this.levelNum is null" ×26). Wrap lazily — the HUD is instantiated
+  // with the level, after the start tap — and retry the render once the label is bound.
+  var hardenHud = function (x) { try { for (var c of (x._components || [])) { if (typeof c.rendorLevel === 'function' && !c.__gzHudOk) { c.__gzHudOk = true; var r0 = c.rendorLevel; c.rendorLevel = function () { if (!this.levelNum) { var self = this; setTimeout(function () { try { if (!self.levelNum) { self.levelNum = (self.node.getChildByName && self.node.getChildByName('levelNum')) || null; } if (self.levelNum) r0.call(self); } catch (e) {} }, 100); return; } return r0.apply(this, arguments); }; } } } catch (e) {} (x.children || []).forEach(hardenHud); };
+  var hn = 0; (function ht() { try { if (window.cc && cc.director && cc.director.getScene()) hardenHud(cc.director.getScene()); } catch (e) {} if (++hn < 300) setTimeout(ht, 100); })();
 })();
 </script>
 </head>
