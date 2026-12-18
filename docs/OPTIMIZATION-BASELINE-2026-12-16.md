@@ -52,6 +52,25 @@ Web Vitals（近 14 天，修复前数据）：CLS good 29.7% → 预期修复�
 
 **执行中的一次回归（已修复，记录供复盘）**：gz-layout.js 内 `var GAMES = GAMES.filter(...)` 重声明被提升到 `typeof GAMES` 守卫之前 → 守卫读到 undefined → 首页 shelves 全空，线上约 20 分钟（run 50089615795 → 50091405134 之间）。改为 `VISIBLE` 变量。教训：对 const 全量做"过滤视图"时永远用新变量名，不碰原标识符。
 
+## 三b、12-18 数据驱动优化（commit d0dfc844bc，run 50354151789）
+
+**数据去噪发现**：12-16 起 UV 暴涨（69→267）中约一半是其他工作流的线上 QA 探针（`gametester2/1.0.0`、`HeadlessChrome`、`_probe_prod2.mjs`）——被我 12-16 恢复的游戏页埋点如实记录。**真实用户口径**（排除 Headless/gametester/X11 Linux 宿主/老 Chrome 农场）：
+
+| 日期 | 真实 UV | 真实游戏页 PV | blog PV |
+|---|---|---|---|
+| 12-13 | 41 | 0 | 27 |
+| 12-15 | 59 | 0 | 30 |
+| 12-16 | 92 | 222 | 26 |
+| 12-17 | 138 | 209 | 21 |
+| 12-18 | 178 | 165 | 29 |
+
+真实 UV 12-15→12-18 **+200%**。增长来源：第三方站外链/embed（lesgame.com、playvori.com、naulotechnology.tech、retroanalisis.com）链的是**旧游戏 URL**，12-14 的 stub noindex 修复让这条链路通了。
+
+**发现并修复的三个漏斗损耗**：
+1. **518/567 stub 全部跳 Magic Sort**——外站链 snake/wordle/chess 来的人看到的是"倒水"，预期错位 → 84% 真实用户单游戏会话。→ 已按品类重定向（snake→跑酷、chess→中国象棋、wordle→填字、sudoku→数独），确定性 hash 分散，最大单目标 9
+2. **侧栏推荐是无标签 64px 小图**：132 人在 Magic Sort 点了 Play，只 10 人点推荐；推荐货架在 816px（首屏 800px 外）→ 加游戏名 tooltip + Play 提示
+3. **iframe 内所有链接在 frame 内导航**：embed 用户永远到不了我们站 → embed 模式（`self!==top || utm_medium=embed`）下全部 target=_blank
+
 ## 四、7 天后复盘清单（2026-12-23）
 
 - [ ] GSC 周点击（W50 基线：待 12-20 数据）vs W51
