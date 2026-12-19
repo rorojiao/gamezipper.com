@@ -110,12 +110,13 @@
     if (nextInjected) return;
     var card = document.getElementById('card');
     if (!card || card.hidden) return;
-    var picks = NEXT_PICKS[location.pathname]; if (!picks) return;
+    var picks = NEXT_PICKS[location.pathname] || NEXT_PICKS[location.pathname.replace(/^\/es\//, '/')]; if (!picks) return;
     var row = document.createElement('div');
     row.id = 'gz-next-row';
     row.style.cssText = 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)';
     var html = '<div style="font:600 12px/1.2 system-ui,sans-serif;color:#8b93b0;margin-bottom:8px;letter-spacing:.06em">PLAY NEXT</div><div style="display:flex;gap:8px;justify-content:center">';
-    picks.forEach(function (k) { var m = NEXT_META[k]; html += '<a href="' + m[2] + '" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;font:700 12px/1.2 system-ui,sans-serif"><span style="font-size:22px">' + m[0] + '</span>' + m[1] + '</a>'; });
+    var inEs = /^\/es\//.test(location.pathname);
+    picks.forEach(function (k) { var m = NEXT_META[k]; html += '<a href="' + (inEs ? '/es' + m[2] : m[2]) + '" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;font:700 12px/1.2 system-ui,sans-serif"><span style="font-size:22px">' + m[0] + '</span>' + m[1] + '</a>'; });
     html += '</div>';
     row.innerHTML = html;
     row.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('a[href]'); if (a) { try { if (window.gzAnalytics && window.gzAnalytics.track) window.gzAnalytics.track('rec_click', { slot: 'end-card', target: a.getAttribute('href') }); } catch (e) {} } });
@@ -124,7 +125,8 @@
   }
 
   // ---- completion detection from the game's public state hook ----
-  var current = BY_PATH[location.pathname];
+  // /es/<slug>/ pages are the same games → map them onto the daily set too
+  var current = BY_PATH[location.pathname] || BY_PATH[location.pathname.replace(/^\/es\//, '/')];
   if (current) {
     var lastWinSeen = false;
     setInterval(function () {

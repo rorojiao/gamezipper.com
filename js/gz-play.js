@@ -7,7 +7,9 @@
 (function () {
   var h = location.hostname;
   if (!h || /^127\./.test(h) || /^(localhost|0\.0\.0\.0|\[::1\]|::1)$/i.test(h)) return;
-  var m = location.pathname.match(/^\/([a-z0-9][a-z0-9-]{0,99})\/?(?:index\.html)?$/i);
+  // /es/<slug>/ is the same game as /<slug>/ (A0 i18n slice) → count plays under the base slug
+  var m = location.pathname.match(/^\/es\/([a-z0-9][a-z0-9-]{0,99})\/?(?:index\.html)?$/i) ||
+          location.pathname.match(/^\/([a-z0-9][a-z0-9-]{0,99})\/?(?:index\.html)?$/i);
   if (!m) return;
   var slug = m[1].toLowerCase();
   // --- Continue playing (D3, 2026-12-19) ------------------------------------------
@@ -19,7 +21,7 @@
     var list = JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || [];
     var meta = null; try { (window.GAMES || []).forEach(function (g) { if (g && g.url === '/' + slug + '/') meta = g; }); } catch (e) {}
     list = list.filter(function (r) { return r && r.url !== '/' + slug + '/'; });
-    list.unshift({ name: meta ? meta.name : slug, emoji: meta ? meta.emoji : '🎮', url: '/' + slug + '/', cat: meta ? meta.cat : 'puzzle', ts: Date.now() });
+    list.unshift({ name: meta ? meta.name : slug, emoji: meta ? meta.emoji : '🎮', slug: slug, url: '/' + slug + '/', cat: meta ? meta.cat : 'puzzle', ts: Date.now() });
     if (list.length > 12) list = list.slice(0, 12);
     localStorage.setItem('gz_recent_games', JSON.stringify(list));
   } catch (e) {}
