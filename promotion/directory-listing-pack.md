@@ -27,7 +27,7 @@ browser games, html5 games, free games, no download, puzzle games, arcade, unblo
 - **Controls**: Arrow keys / WASD / swipe · Z = undo
 - **Platform**: Desktop, mobile, tablet · Keyboard, touch
 - **Build**: AI-assisted (OpenGame pipeline), play-tested end-to-end
-- **Cover**: https://gamezipper.com/thumbs/2048-sq800.jpg
+- **Cover**: https://gamezipper.com/og-images/2048.png
 
 ## Game 2 — Tetris Neon Stack
 
@@ -38,7 +38,7 @@ browser games, html5 games, free games, no download, puzzle games, arcade, unblo
 - **Controls**: ← → move · ↑/X rotate CW · Z rotate CCW · ↓ soft drop · Space hard drop · C hold · P pause
 - **Platform**: Desktop, mobile, tablet
 - **Build**: AI-assisted (OpenGame pipeline), play-tested end-to-end
-- **Cover**: https://gamezipper.com/thumbs/tetris-sq800.jpg
+- **Cover**: https://gamezipper.com/og-images/tetris.png
 
 ## Game 3 — Magic Sort: Chroma Lab
 
@@ -49,7 +49,7 @@ browser games, html5 games, free games, no download, puzzle games, arcade, unblo
 - **Controls**: Click/tap two tubes to pour
 - **Platform**: Desktop, mobile, tablet
 - **Build**: AI-assisted (OpenGame pipeline), play-tested end-to-end
-- **Cover**: https://gamezipper.com/thumbs/magic-sort-sq800.jpg
+- **Cover**: https://gamezipper.com/og-images/magic-sort.png
 
 ## Game 4 — Saltline (rainy-port FPS)
 
@@ -60,7 +60,7 @@ browser games, html5 games, free games, no download, puzzle games, arcade, unblo
 - **Controls**: WASD move · drag aim · click fire · R reload
 - **Platform**: Desktop (mobile: touch)
 - **Build**: AI-built (OpenGame), play-tested end-to-end
-- **Cover**: https://gamezipper.com/thumbs/saltline-sq800.jpg
+- **Cover**: https://gamezipper.com/og-images/saltline.png
 
 ## Game 5 — Pelican on a Bike (3D coastal ride)
 
@@ -71,7 +71,7 @@ browser games, html5 games, free games, no download, puzzle games, arcade, unblo
 - **Controls**: ← → lanes · ↑ jump · Space trick
 - **Platform**: Desktop, mobile
 - **Build**: AI-built (OpenGame), play-tested end-to-end
-- **Cover**: https://gamezipper.com/thumbs/pelican-on-a-bike-sq800.jpg
+- **Cover**: https://gamezipper.com/og-images/pelican-on-a-bike.png
 
 ---
 
