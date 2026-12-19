@@ -123,6 +123,22 @@ marmy 的打法需要人手建游戏；我们的管线 48h 能上线一款。
 
 ---
 
+## 3b. W1 执行记录（2026-12-19）
+
+| 项 | 状态 | 验证 |
+|---|---|---|
+| B1 country 字段 | ✅ | 服务端 CF-IPCountry + Accept-Language 兜底；隔离验证后零停机重启；已落库 |
+| B3 真实用户视图 | ✅ | `real_events` SQL 视图，raw 840 → real 495 UV |
+| C1 目录资产包 | ✅ | `promotion/directory-listing-pack.md`，5 游戏 × 10 目录，封面全 200（补了 5 张缺失 og-image） |
+| D1 结束卡推荐 | ✅ | 注入游戏自己的 #card；线上 `rec_click slot=end-card` 落库 |
+| D2 Daily v2 | ✅ | 旧版 4 卡全链到 magic-sort（游戏已下架）→ 重建为 3 精品；`daily_done` 落库 |
+| D3 Continue playing | ✅ | 12-02 起 dead（writer 不在游戏页）→ gz-play 记录；线上首页显示 2 款 |
+| A0 /es/ 切片（W2 提前） | ✅ | 3 精品西语化（fillText overlay，不改游戏）；hreflang 双向；sitemap；端到端 streak/推荐/continue 全通 |
+| B4 GSC AI 列 | ⏸ | 需核实 GSC API 是否已暴露该维度 |
+| C2 embed 包 | ⏸ | publisher-partner 已有 Get Started，增量小 |
+
+**W1 发现但未动**（归其他工作流）：首页 New 货架部分封面含中文（OpenGame 12-15 批次，i18n 前截的）。
+
 ## 4. 优先级与排期
 
 | 周 | 主线 | 具体动作 | 预期指标 |
