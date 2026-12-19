@@ -99,6 +99,30 @@
     renderAll.call(null); var s = markDone(hit.id); renderBadge(s); renderCards(s);
   });
 
+  // ---- end-of-run recommendation (D1, 2026-12-19) ----
+  // The boutique games' own end card (#card, fixed, z-index 10) offers only "Play again".
+  // A finished run is the strongest second-hop moment (Magic Sort real dwell ≈ 15 min).
+  // Inject a "Play next" row INTO that card the first time a run ends — game code untouched.
+  var NEXT_PICKS = { '/2048/': ['tetris', 'magic-sort'], '/tetris/': ['2048', 'magic-sort'], '/magic-sort/': ['2048', 'tetris'] };
+  var NEXT_META = { '2048': ['🌌', '2048 Nebula', '/2048/'], 'tetris': ['🧱', 'Tetris Neon Stack', '/tetris/'], 'magic-sort': ['🧪', 'Magic Sort', '/magic-sort/'] };
+  var nextInjected = false;
+  function injectNext() {
+    if (nextInjected) return;
+    var card = document.getElementById('card');
+    if (!card || card.hidden) return;
+    var picks = NEXT_PICKS[location.pathname]; if (!picks) return;
+    var row = document.createElement('div');
+    row.id = 'gz-next-row';
+    row.style.cssText = 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)';
+    var html = '<div style="font:600 12px/1.2 system-ui,sans-serif;color:#8b93b0;margin-bottom:8px;letter-spacing:.06em">PLAY NEXT</div><div style="display:flex;gap:8px;justify-content:center">';
+    picks.forEach(function (k) { var m = NEXT_META[k]; html += '<a href="' + m[2] + '" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;font:700 12px/1.2 system-ui,sans-serif"><span style="font-size:22px">' + m[0] + '</span>' + m[1] + '</a>'; });
+    html += '</div>';
+    row.innerHTML = html;
+    row.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('a[href]'); if (a) { try { if (window.gzAnalytics && window.gzAnalytics.track) window.gzAnalytics.track('rec_click', { slot: 'end-card', target: a.getAttribute('href') }); } catch (e) {} } });
+    card.appendChild(row);
+    nextInjected = true;
+  }
+
   // ---- completion detection from the game's public state hook ----
   var current = BY_PATH[location.pathname];
   if (current) {
@@ -112,8 +136,9 @@
         if (st.phase === 'win') {
           if (!lastWinSeen) { lastWinSeen = true; var s = markDone(current.id); renderBadge(s); renderCards(s); }
         } else if (st.phase === 'playing') {
-          lastWinSeen = false;   // a new run started — allow the next win to count only if today's not done (markDone guards)
+          lastWinSeen = false; nextInjected = false;   // new run — allow a fresh end-card row next time
         }
+        if (st.phase === 'win' || st.phase === 'loss') injectNext();
       } catch (e) {}
     }, 500);
   }
