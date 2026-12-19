@@ -11,7 +11,10 @@
  * Long-tail game-specific sentences stay English (no machine translation on live pages).
  */
 (function () {
-  var ES = {
+  var LANG = (document.documentElement.getAttribute('lang') || 'es').toLowerCase();
+  var DICT_FILE = { es: '/js/i18n-es-core.json?v=20261219A1d', pt: '/js/i18n-pt-core.json?v=20261219A2b' }[LANG] || '/js/i18n-es-core.json?v=20261219A1c';
+  // boutique inline strings are Spanish-only; Portuguese pages rely on the core dict + composites
+  var ES = LANG === 'es' ? {
     'Play': 'Jugar', 'Play again': 'Jugar otra vez', 'Score': 'Puntos', 'Best': 'Récord', 'Undo': 'Deshacer',
     'Paused too long': 'Pausa demasiado larga', 'Keep the pieces moving.': 'Mantén las piezas en movimiento.',
     'Keep the nebula moving.': 'No dejes de mover la nebulosa.', 'EN': 'ES',
@@ -26,12 +29,12 @@
     'Magic Sort: Chroma Lab': 'Magic Sort: Chroma Lab', 'Pour · Match · Clear the lab': 'Vierte · Combina · Limpia el laboratorio',
     'Hint': 'Pista', 'Restart': 'Reiniciar', 'Lab cleared!': '¡Laboratorio despejado!', 'Three tiers sorted. The lab keeps going.': 'Tres niveles ordenados. El laboratorio sigue.',
     'Moves': 'Movimientos', 'Tiers': 'Niveles', 'Siguiente level': 'Siguiente nivel', 'Next level': 'Siguiente nivel'
-  };
+  } : {};
   var READY = false, LISTENERS = [];
   function onReady(fn) { if (READY) fn(); else LISTENERS.push(fn); }
   // load the cross-game core dictionary (same origin, tiny)
   try {
-    var x = new XMLHttpRequest(); x.open('GET', '/js/i18n-es-core.json?v=20261219A1c', true);
+    var x = new XMLHttpRequest(); x.open('GET', DICT_FILE, true);
     x.onload = function () { try { var j = JSON.parse(x.responseText); for (var k in j) { if (k.charAt(0) !== '_') ES[k] = j[k]; } } catch (e) {} READY = true; LISTENERS.forEach(function (f) { try { f(); } catch (e) {} }); };
     x.onerror = function () { READY = true; LISTENERS.forEach(function (f) { try { f(); } catch (e) {} }); };
     x.send();
