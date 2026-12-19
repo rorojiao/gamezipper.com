@@ -412,6 +412,7 @@ var games = [
    h += '<a href="/" style="display:inline-flex;align-items:center;gap:4px;background:#4ecdc4;padding:4px 10px;border-radius:12px;text-decoration:none;color:#000;font-size:11px;font-family:sans-serif;font-weight:700;flex-shrink:0">🎮 All Games</a>';
    // Phase-2 2026-12-16: hub links so every page carrying the footer also feeds the
    // three new growth pages (zipper-game / advent / 1000-games had zero inbound).
+   h += '<a href="/new-year-games.html" style="display:inline-flex;align-items:center;gap:4px;background:#7c2d12;padding:4px 10px;border-radius:12px;text-decoration:none;color:#fff;font-size:11px;font-family:sans-serif;font-weight:700;flex-shrink:0">🎆 New Year</a>';
    h += '<a href="/advent-calendar.html" style="display:inline-flex;align-items:center;gap:4px;background:#7f1d1d;padding:4px 10px;border-radius:12px;text-decoration:none;color:#fff;font-size:11px;font-family:sans-serif;font-weight:700;flex-shrink:0">🎄 Advent</a>';
    h += '<a href="/zipper-game.html" style="display:inline-flex;align-items:center;gap:4px;background:#1a1a3e;border:1px solid #4ecdc4;padding:4px 10px;border-radius:12px;text-decoration:none;color:#4ecdc4;font-size:11px;font-family:sans-serif;font-weight:700;flex-shrink:0">⚡ Zipper Game</a>';
    h += '<a href="/blog/1000-free-games-to-play.html" style="display:inline-flex;align-items:center;gap:4px;background:#1a1a3e;padding:4px 10px;border-radius:12px;text-decoration:none;color:#fff;font-size:11px;font-family:sans-serif;flex-shrink:0">💯 1000 Games</a>';
