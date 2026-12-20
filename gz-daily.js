@@ -114,7 +114,8 @@
     var row = document.createElement('div');
     row.id = 'gz-next-row';
     row.style.cssText = 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)';
-    var html = '<div style="font:600 12px/1.2 system-ui,sans-serif;color:#8b93b0;margin-bottom:8px;letter-spacing:.06em">PLAY NEXT</div><div style="display:flex;gap:8px;justify-content:center">';
+    var HL = { '': 'PLAY NEXT', es: 'JUEGA AHORA', pt: 'JOGUE AGORA' }[/^\/(es|pt)\//.exec(location.pathname)?.[1] || ''] || 'PLAY NEXT';
+    var html = '<div style="font:600 12px/1.2 system-ui,sans-serif;color:#8b93b0;margin-bottom:8px;letter-spacing:.06em">' + HL + '</div><div style="display:flex;gap:8px;justify-content:center">';
     var inEs = /^\/es\//.test(location.pathname);
     picks.forEach(function (k) { var m = NEXT_META[k]; html += '<a href="' + (inEs ? '/es' + m[2] : m[2]) + '" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;font:700 12px/1.2 system-ui,sans-serif"><span style="font-size:22px">' + m[0] + '</span>' + m[1] + '</a>'; });
     html += '</div>';
