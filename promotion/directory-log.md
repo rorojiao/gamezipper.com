@@ -5,8 +5,10 @@
 | Date | Directory | Games | Signal | Live URL |
 |---|---|---|---|---|
 | 2026-12-19 | I Love Web Games | 2048 Nebula, Tetris Neon Stack, Magic Sort, Saltline, Pelican on a Bike | Supabase `201 Created` ×5 ("a real person plays every game, usually within 2 days") | pending review — recheck 12-21 |
-| 2026-12-19 | IgnLab GameHub | 2048 Nebula, Tetris Neon Stack, Magic Sort | API `200 {"ok":true}` ×3 ("checked within a day") | pending review — recheck 12-21 |
-| 2026-12-20 | IgnLab GameHub | Saltline, Pelican on a Bike | daily limit 3/day → cron 12-20 10:17 auto-retry | queued |
+| 2026-12-19 | IgnLab GameHub | **Magic Sort: Chroma Lab** | API `200 {"ok":true}` → **LIVE 12-20** | https://gamehub.ignlab.net/g/magic-sort-chroma-lab (home position 19, JSON-LD author+sameAs+Offer.url dofollow → /magic-sort/, /play/ redirects to our page) |
+| 2026-12-19 | IgnLab GameHub | **2048 Nebula** | → **LIVE 12-20** (page 200) | https://gamehub.ignlab.net/g/2048-nebula |
+| 2026-12-19 | IgnLab GameHub | Tetris Neon Stack | API `200 {"ok":true}` | pending (page 404 as of 12-20 09:00 UTC) |
+| 2026-12-20 | IgnLab GameHub | Saltline, Pelican on a Bike | 429 (rolling 24h per IP; yesterday's 3 were at 20:36 UTC) → cron 12-20 20:41 UTC | queued |
 
 ## ⚠️ Submitted, unverifiable
 | Date | Directory | Note |
@@ -23,4 +25,4 @@
 | itch.io / Game Jolt / Newgrounds / CrazyGames / Poki | account (+ AI disclosure on Jolt/NG) | 20 min setup, then 5 min each |
 | Low Time Games / Oya Jam | no JS submit observed (form likely needs file upload / review tier) — recheck once | — |
 
-**Confirmed: 8 (pending review) · Verified live backlinks: 0 (recheck 48h)** · target 40 → automation ceiling ≈ 10–15 without accounts; the rest need owner.
+**Confirmed: 8 submitted · Verified LIVE: 2 (GameHub: magic-sort, 2048) · pending: 6** · target 40 → automation ceiling ≈ 10–15 without accounts; the rest need owner.
