@@ -10,10 +10,16 @@
 | 2026-12-19 | IgnLab GameHub | Tetris Neon Stack | API `200 {"ok":true}` | pending (page 404 as of 12-20 09:00 UTC) |
 | 2026-12-20 | IgnLab GameHub | Saltline, Pelican on a Bike | 429 (rolling 24h per IP; yesterday's 3 were at 20:36 UTC) → cron 12-20 20:41 UTC | queued |
 
+## ⏳ Accepted, awaiting email confirmation (owner: click the link in hello@gamezipper.com)
+| Date | Directory | Games | Signal | Blocker |
+|---|---|---|---|---|
+| 2026-12-22 | **Hocus Games** (MCP, "games made with AI are welcome") | 2048 Nebula (#53), Tetris Neon Stack (#54), Magic Sort (#55) | accepted, `plays_inside_hocus: true`, 0 warnings, real gameplay screenshots + 512 icons | **email confirmation link** sent to hello@ — 3 clicks |
+
 ## ⚠️ Submitted, unverifiable
 | Date | Directory | Note |
 |---|---|---|
 | 2026-12-19 | ArcadeIndex | form accepted (navigated away) but Turnstile `challenge-platform` fired silently; MCP `submit_game` = same pipeline, needs free API key (`arcadeindex.io/portal/api-keys`) → owner 5 min for deterministic resubmit |
+| 2026-12-22 | Dreambit (AI-game directory, instant live) | — | REST + MCP both `500 server_error` on every URL incl. example.com — their storage is down (site says 0 games live) | retry 12-27 |
 | 2026-12-19 | browsergame.si | form navigated to home ("most games go live within seconds") but not found in search/sitemap → likely queued or dropped; recheck 12-21 |
 
 ## 🔒 Blocked for automation (owner manual, asset pack ready in directory-listing-pack.md)
@@ -22,7 +28,9 @@
 | IndieRadar | Cloudflare Turnstile managed challenge (invisible) — not bypassable by design | 5 min: open form, paste, solve Turnstile, ×5 |
 | SlowDen | Cloudflare Turnstile (same) | 5 min |
 | Foundplay | email-code login (hello@ inbox) | 3 min |
+| ArcadeIndex (MCP submit_game) | needs free API key from account portal | owner: sign in → /portal/api-keys → 1 min |
 | itch.io / Game Jolt / Newgrounds / CrazyGames / Poki | account (+ AI disclosure on Jolt/NG) | 20 min setup, then 5 min each |
+| Open Web Arcade | requires open-source licence + zip build upload — IP/licensing decision for owner | owner decision |
 | Low Time Games / Oya Jam | no JS submit observed (form likely needs file upload / review tier) — recheck once | — |
 
-**Confirmed: 8 submitted · Verified LIVE: 2 (GameHub: magic-sort, 2048) · pending: 6** · target 40 → automation ceiling ≈ 10–15 without accounts; the rest need owner.
+**Confirmed submitted: 11 (GameHub 8 · Hocus 3) · Verified LIVE: 4 (GameHub: magic-sort, 2048, abyss-whale, alpine-courier) · pending review/confirm: 7** · target 40 → automation ceiling ≈ 10–15 without accounts; the rest need owner.
