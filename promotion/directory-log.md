@@ -33,7 +33,7 @@
 | Open Web Arcade | requires open-source licence + zip build upload — IP/licensing decision for owner | owner decision |
 | Low Time Games / Oya Jam | no JS submit observed (form likely needs file upload / review tier) — recheck once | — |
 
-**Confirmed submitted: 15 (GameHub 12 · Hocus 3) · Verified LIVE: 6 (GameHub: 2048, magic-sort, abyss-whale, alpine-courier, arcane-ace-archer, arcane-arrow-out-3d — each with dofollow JSON-LD sameAs + Offer.url) · pending: 9**
+**Confirmed submitted: 20 (GameHub 12 · Hocus 3 · AI Game Vault 5) · Verified LIVE: 6 (GameHub: 2048, magic-sort, abyss-whale, alpine-courier, arcane-ace-archer, arcane-arrow-out-3d — each with dofollow JSON-LD sameAs + Offer.url) · pending: 9**
 
 ## 12-24 新发现渠道
 | Directory | Status |
@@ -41,5 +41,7 @@
 | **VibeGameBox** (MCP https://vibegamebox.com/mcp/, zero-auth) | `preflight_game_check` on /2048/ = **Grade A (73), embeddable:true, readyForSpotlight:true**. `submit_game` needs `hostToken` from `request_email_verification` → **6-digit code sent to hello@gamezipper.com** (tool explicitly requires the human to read it). Payload ready; one email code = 1 dofollow listing. |
 | Rad Van Games (MCP https://radvangames.com/mcp/) | submit sends a confirmation mail to the maker — same inbox blocker; also asks `show` (OK to play on YouTube) — owner decision |
 | PlayerTwo | raise needs identity check; store submission needs studio key — owner |
-| Relaycade | needs agent token — owner |
+| Relaycade | needs agent token (MCP sign-in) — owner |
+| **AI Game Vault** (MCP https://aigamevault.com/mcp, no auth) | ✅ **5/5 accepted** (#59 2048, #60 Tetris, #61 Magic Sort, #62 Saltline, #63 Pelican) — needs only title+play_url+email+2 AI build steps; email is for the post-approval edit link, NO confirmation step. In review queue; status pages saved in aigamevault_result(s2).json |
+| FanZero (MCP https://fanzero.app/mcp) | creator revenue-share pacts with influencers + human_approved + settlement — commercial terms, owner decision |
 | Dreambit | still HTTP 500 on every URL (12-24 re-checked) | · target 40 → automation ceiling ≈ 10–15 without accounts; the rest need owner.
