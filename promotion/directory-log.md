@@ -26,14 +26,13 @@
 | Directory | Blocker | Owner time |
 |---|---|---|
 | IndieRadar | Cloudflare Turnstile managed challenge (invisible) — not bypassable by design | 5 min: open form, paste, solve Turnstile, ×5 |
-| SlowDen | Cloudflare Turnstile (same) | 5 min |
 | Foundplay | email-code login (hello@ inbox) | 3 min |
 | ArcadeIndex (MCP submit_game) | needs free API key from account portal | owner: sign in → /portal/api-keys → 1 min |
 | itch.io / Game Jolt / Newgrounds / CrazyGames / Poki | account (+ AI disclosure on Jolt/NG) | 20 min setup, then 5 min each |
 | Open Web Arcade | requires open-source licence + zip build upload — IP/licensing decision for owner | owner decision |
 | Low Time Games / Oya Jam | no JS submit observed (form likely needs file upload / review tier) — recheck once | — |
 
-**Confirmed submitted: 30 (GameHub 12 · Hocus 3 · AI Game Vault 15) · Verified LIVE: 10 (GameHub 6: 2048, magic-sort, abyss-whale, alpine-courier, arcane-ace-archer, arcane-arrow-out-3d — dofollow JSON-LD sameAs + Offer.url · heyfungame.com 4 auto-embedded: glacier-rescue, orbit-marble, hanafuda-rings, aurora-turret — dofollow credit link + iframe) · pending: 9**
+**Confirmed submitted: 43 (GameHub 12 · Hocus 3 · AI Game Vault 15 · SlowDen 13) · Verified LIVE: 10 dofollow (GameHub 6: 2048, magic-sort, abyss-whale, alpine-courier, arcane-ace-archer, arcane-arrow-out-3d — dofollow JSON-LD sameAs + Offer.url · heyfungame.com 4 auto-embedded: glacier-rescue, orbit-marble, hanafuda-rings, aurora-turret — dofollow credit link + iframe) · +3 non-dofollow SlowDen pages (2048-nebula, magic-sort-chroma-lab, tetris-neon-stack — iframe + rel=ugc nofollow) · pending: 9**
 
 ## 12-24 新发现渠道
 | Directory | Status |
@@ -43,6 +42,7 @@
 | PlayerTwo | raise needs identity check; store submission needs studio key — owner |
 | Relaycade | needs agent token (MCP sign-in) — owner |
 | **AI Game Vault** (MCP https://aigamevault.com/mcp, no auth) | ✅ **15/15 accepted** (#59-73). #59-68: 2048, Tetris, Magic Sort, Saltline, Pelican, Turbo Tails, Starship Dogfight, Turbo Pals GP, What the Water Keeps (9 honest) + Iron Kitty Block Jam (reskin — only non-honest); #69-73 (12-24 later): Glacier Rescue, Asteroid Siege, Hanafuda Rings, Void Mahjong Slide & Pair, Aurora Turret — all 5 from the verified honest-games pool — needs only title+play_url+email+2 AI build steps; email is for the post-approval edit link, NO confirmation step. In review queue; status pages saved in aigamevault_result(s2).json |
+| **SlowDen** (slowden.com, Netlify form, no account) | ✅ **submitted → 3 live pages** (2048-nebula, magic-sort-chroma-lab, tetris-neon-stack: HTTP 200, iframe https://gamezipper.com/<slug>/, credit "Made by GameZipper", backlink rel="ugc nofollow" → **not counted for E**). 13 games sent via POST to https://slowden.com/thanks/ (form-name=game-submission); 10 more accepted by /thanks/ but no page appeared (same-domain rate gate). |
 | **heyfungame.com** (game aggregator, auto-embedded our games) | ✅ **4 verified live dofollow backlinks** (found via BI referrer, 12-24): /game/glacier-rescue/ · /game/orbit-marble/ · /game/hanafuda-rings/ · /game/aurora-turret/ — each page HTTP 200, iframes https://gamezipper.com/<slug>/?utm_source=embed and carries <a href="https://gamezipper.com/<slug>/" rel="noopener"> (dofollow, no nofollow). It also lists 2048 but that page embeds allpartygames.com (not ours). Discovery: heyfungame.com/sitemap.xml has 235 game pages; 5 of our live slugs listed. |
 | FanZero (MCP https://fanzero.app/mcp) | creator revenue-share pacts with influencers + human_approved + settlement — commercial terms, owner decision |
 | Dreambit | still HTTP 500 on every URL (12-24 re-checked) | · target 40 → automation ceiling ≈ 10–15 without accounts; the rest need owner.
