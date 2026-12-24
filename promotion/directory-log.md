@@ -33,7 +33,7 @@
 | Open Web Arcade | requires open-source licence + zip build upload — IP/licensing decision for owner | owner decision |
 | Low Time Games / Oya Jam | no JS submit observed (form likely needs file upload / review tier) — recheck once | — |
 
-**Confirmed submitted: 25 (GameHub 12 · Hocus 3 · AI Game Vault 10) · Verified LIVE: 6 (GameHub: 2048, magic-sort, abyss-whale, alpine-courier, arcane-ace-archer, arcane-arrow-out-3d — each with dofollow JSON-LD sameAs + Offer.url) · pending: 9**
+**Confirmed submitted: 30 (GameHub 12 · Hocus 3 · AI Game Vault 15) · Verified LIVE: 6 (GameHub: 2048, magic-sort, abyss-whale, alpine-courier, arcane-ace-archer, arcane-arrow-out-3d — each with dofollow JSON-LD sameAs + Offer.url) · pending: 9**
 
 ## 12-24 新发现渠道
 | Directory | Status |
@@ -42,6 +42,6 @@
 | Rad Van Games (MCP https://radvangames.com/mcp/) | submit sends a confirmation mail to the maker — same inbox blocker; also asks `show` (OK to play on YouTube) — owner decision |
 | PlayerTwo | raise needs identity check; store submission needs studio key — owner |
 | Relaycade | needs agent token (MCP sign-in) — owner |
-| **AI Game Vault** (MCP https://aigamevault.com/mcp, no auth) | ✅ **10/10 accepted** (#59-68: 2048, Tetris, Magic Sort, Saltline, Pelican, Turbo Tails, Starship Dogfight, Turbo Pals GP, What the Water Keeps, Iron Kitty Block Jam) — status page: 'Received · a person reviews it · usually 2 days' — needs only title+play_url+email+2 AI build steps; email is for the post-approval edit link, NO confirmation step. In review queue; status pages saved in aigamevault_result(s2).json |
+| **AI Game Vault** (MCP https://aigamevault.com/mcp, no auth) | ✅ **15/15 accepted** (#59-73). #59-68: 2048, Tetris, Magic Sort, Saltline, Pelican, Turbo Tails, Starship Dogfight, Turbo Pals GP, What the Water Keeps (9 honest) + Iron Kitty Block Jam (reskin — only non-honest); #69-73 (12-24 later): Glacier Rescue, Asteroid Siege, Hanafuda Rings, Void Mahjong Slide & Pair, Aurora Turret — all 5 from the verified honest-games pool — needs only title+play_url+email+2 AI build steps; email is for the post-approval edit link, NO confirmation step. In review queue; status pages saved in aigamevault_result(s2).json |
 | FanZero (MCP https://fanzero.app/mcp) | creator revenue-share pacts with influencers + human_approved + settlement — commercial terms, owner decision |
 | Dreambit | still HTTP 500 on every URL (12-24 re-checked) | · target 40 → automation ceiling ≈ 10–15 without accounts; the rest need owner.
