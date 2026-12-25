@@ -259,7 +259,7 @@
   // R1117 (2026-11-09): speculation-rules prerender ghosts. Homepage hover
   // rules (eagerness moderate on .game-card) + dynamic recent-game prerender
   // run this whole script in a HIDDEN prerender document that the user may
-  // never activate: page_view/u_enter queue immediately, game ms_* piggyback
+  // never activate: u_enter queues immediately, game ms_* piggyback
   // writes queue too, and pagehide-on-discard flushed them to BI.
   // BI 7d /magic-sort/: 13/24 "visits" were page_view+u_enter rows timestamped
   // while the same sid was visibly on another page (carousel sweep hovers).
@@ -350,8 +350,15 @@
 
   var t0 = Date.now();
 
-  // Page view (BI overview aggregates on event='page_view', not 'u_enter')
-  ps('page_view', { u: P, ref: REFERRER });
+  // Count an activated prerender when it becomes a real landing.
+  function recordPageView() {
+    ps('page_view', { u: P, ref: REFERRER });
+  }
+  if (document.prerendering) {
+    document.addEventListener('prerenderingchange', recordPageView, { once: true });
+  } else {
+    recordPageView();
+  }
 
   // Real active-session signal: initial visible view + one heartbeat per minute.
   // No presence event is generated while hidden or in an unactivated prerender.
@@ -900,7 +907,7 @@
     requestIdleCallback(function() {
       if (document.prerendering) return;  // R1117: idle flush fires even in
       // hidden prerender docs (Chrome runs idle callbacks there) — was the real
-      // ghost leak: page_view/u_enter/ms_* batch sent seconds after prerender
+      // ghost leak: u_enter/ms_* batch sent seconds after prerender
       // start, before any pagehide gate could purge. Activation's
       // prerenderingchange flush covers activated docs instead.
       var b = gB();
