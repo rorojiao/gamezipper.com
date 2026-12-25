@@ -143,7 +143,16 @@
   var catHref = { puzzle: '/puzzle-games.html', arcade: '/arcade-games.html', casual: '/casual-games.html', card: '/card-games.html', idle: '/idle-games.html' }[meta.cat] || '/sitemap-page.html';
   titlebar.innerHTML = '<div class="pk-icon" style="background-image:url(/thumbs/' + slug + '-sq.jpg)">' + (meta.emoji || '🎮') + '</div><div><div class="pk-name">' + esc(meta.name) + '</div></div><div class="pk-cat"><a href="' + catHref + '">' + catLabel + '</a> · <a href="/">GameZipper</a></div><div class="pk-actions"><button type="button" id="pk-fullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button><button type="button" id="pk-next" title="Next game" aria-label="Play a random next game">▶ Next</button><button type="button" id="pk-restart" title="Restart" aria-label="Restart">↻</button></div>';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  try { var rl = JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || []; rl = rl.filter(function (r) { return r !== slug && !(r && typeof r === 'object' && (r.slug === slug || (r.url || '').replace(/\//g, '') === slug)); }); rl.unshift(slug); localStorage.setItem('gz_recent_games', JSON.stringify(rl.slice(0, 12))); } catch (e) {}
+  if (window.self === window.top && !document.prerendering) {
+    try {
+      var recent = JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || [];
+      recent = recent.filter(function (r) {
+        return r !== slug && !(r && typeof r === 'object' && (r.slug === slug || (r.url || '').replace(/\//g, '') === slug));
+      });
+      recent.unshift(slug);
+      localStorage.setItem('gz_recent_games', JSON.stringify(recent.slice(0, 12)));
+    } catch (e) {}
+  }
   titlebar.querySelector('#pk-fullscreen').addEventListener('click', function () { var el = wrap; if (document.fullscreenElement) { document.exitFullscreen(); } else if (el.requestFullscreen) { el.requestFullscreen(); } });
   titlebar.querySelector('#pk-restart').addEventListener('click', function () { location.reload(); });
   // Next game: same category when possible (poki-style "play something else" without going back to the home page)

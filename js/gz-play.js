@@ -12,19 +12,24 @@
           location.pathname.match(/^\/([a-z0-9][a-z0-9-]{0,99})\/?(?:index\.html)?$/i);
   if (!m) return;
   var slug = m[1].toLowerCase();
-  // --- Continue playing (D3, 2026-12-19) ------------------------------------------
-  // gz-layout.js renders a "Continue playing" shelf from localStorage gz_recent_games, but
-  // the only writer was game-footer.js, which no game page has loaded since the 12-02 layout
-  // rebuild → the shelf was dead for 17 days. gz-play.js runs on every game page, so record
-  // here. Same entry shape footer used ({name, emoji, url, cat, ts}) so the reader is unchanged.
-  try {
-    var list = JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || [];
-    var meta = null; try { (window.GAMES || []).forEach(function (g) { if (g && g.url === '/' + slug + '/') meta = g; }); } catch (e) {}
-    list = list.filter(function (r) { return r && r.url !== '/' + slug + '/'; });
-    list.unshift({ name: meta ? meta.name : slug, emoji: meta ? meta.emoji : '🎮', slug: slug, url: '/' + slug + '/', cat: meta ? meta.cat : 'puzzle', ts: Date.now() });
-    if (list.length > 12) list = list.slice(0, 12);
-    localStorage.setItem('gz_recent_games', JSON.stringify(list));
-  } catch (e) {}
+  // Store deliberate visits and the first valid move in the homepage game.
+  function rememberGame() {
+    try {
+      var url = '/' + slug + '/';
+      var list = JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || [];
+      var meta = (window.GAMES || []).find(function (g) { return g && g.url === url; });
+      list = list.filter(function (r) { return r && r !== slug && r.slug !== slug && r.url !== url; });
+      list.unshift({ name: meta ? meta.name : slug, emoji: meta ? meta.emoji : '🎮', slug: slug, url: url, cat: meta ? meta.cat : 'puzzle', ts: Date.now() });
+      localStorage.setItem('gz_recent_games', JSON.stringify(list.slice(0, 12)));
+    } catch (e) {}
+  }
+  if (window.self !== window.top) {
+    window.addEventListener('gz:game-start', rememberGame, { once: true });
+  } else if (document.prerendering) {
+    document.addEventListener('prerenderingchange', rememberGame, { once: true });
+  } else {
+    rememberGame();
+  }
   var SID_KEY = 'gz_sid';
   var sid = '';
   try { sid = sessionStorage.getItem(SID_KEY) || ''; } catch (e) {}

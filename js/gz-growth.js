@@ -150,6 +150,7 @@
       } else if (changed && !started) {
         started = true;
         queue('game_start', { action: type });
+        if (embed === 'home') window.dispatchEvent(new Event('gz:game-start'));
       }
     },
   };
