@@ -223,6 +223,7 @@
     var b = gB();
     var ev = base();
     ev.e = n; ev.d = d || {}; ev.t = Date.now();
+    if (n === 'page_view') ev.event_id = uuidV4();
     if (document.prerendering) ev.d.pr = 1;  // R1117: tag prerender-doc events
     if (_inFrame) ev.d.emb = 1;  // R1193: iframe-embed session tag
     b.push(ev);
@@ -240,20 +241,68 @@
   var EP_AVAILABLE = true;
   // 2026-12-04: dead-tunnel guard. The collect endpoint lives on a rotating trycloudflare tunnel; when it is down
   // sendBeacon silently drops every event (g_start / g_end / engaged_time / ad clicks). Buffer failed sends in
-  // localStorage (bounded) and flush them on the next page load once the endpoint answers again.
-  var BUF_KEY = 'gz_evt_buf', BUF_MAX = 50, bufTimer = null;
-  function bufPush(d) { try { var b = JSON.parse(localStorage.getItem(BUF_KEY) || '[]'); b.push(d); if (b.length > BUF_MAX) b = b.slice(b.length - BUF_MAX); localStorage.setItem(BUF_KEY, JSON.stringify(b)); } catch (e) {} }
-  function bufDrain() {
-    try { var b = JSON.parse(localStorage.getItem(BUF_KEY) || '[]'); if (!b.length) return; localStorage.removeItem(BUF_KEY);
-      fetch(EP + '?v=' + Date.now() + '&drain=1', { method: 'POST', body: JSON.stringify({ batch: b }), keepalive: true, headers: { 'Content-Type': 'application/json' } }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { try { var cur = JSON.parse(localStorage.getItem(BUF_KEY) || '[]'); var merged = b.concat(cur); localStorage.setItem(BUF_KEY, JSON.stringify(merged.slice(merged.length - BUF_MAX))); } catch (e) {} });
+  // localStorage (bounded) and retry while the page is open or on the next load.
+  var BUF_KEY = 'gz_evt_buf', BUF_MAX = 50, bufTimer = null, bufSending = false;
+  function bufRead() {
+    try {
+      var b = JSON.parse(localStorage.getItem(BUF_KEY) || '[]');
+      return Array.isArray(b) ? b : [];
+    } catch (e) { return []; }
+  }
+  function bufPush(d) {
+    try {
+      var b = bufRead();
+      b.push(d);
+      localStorage.setItem(BUF_KEY, JSON.stringify(b.slice(-BUF_MAX)));
     } catch (e) {}
   }
-  setTimeout(bufDrain, 4000);
+  function scheduleBufDrain(delay) {
+    if (bufTimer !== null) return;
+    bufTimer = setTimeout(function () {
+      bufTimer = null;
+      bufDrain();
+    }, delay);
+  }
+  function bufDrain() {
+    if (bufSending || document.prerendering || navigator.onLine === false) return;
+    var pending = bufRead();
+    if (!pending.length) return;
+    bufSending = true;
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var deadline = controller && setTimeout(function () { controller.abort(); }, 10000);
+    function finish(delay) {
+      clearTimeout(deadline);
+      bufSending = false;
+      if (bufRead().length) scheduleBufDrain(delay);
+    }
+    // Keep queued batches in storage until the collector acknowledges them.
+    fetch(EP + '?v=' + Date.now() + '&drain=1', {
+      method: 'POST', body: JSON.stringify({ batch: pending }), signal: controller ? controller.signal : undefined,
+      headers: { 'Content-Type': 'application/json' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Analytics retry failed');
+      var remaining = bufRead();
+      pending.forEach(function (sent) {
+        var i = remaining.indexOf(sent);
+        if (i !== -1) remaining.splice(i, 1);
+      });
+      localStorage.setItem(BUF_KEY, JSON.stringify(remaining));
+      finish(0);
+    }).catch(function () { finish(15000); });
+  }
+  scheduleBufDrain(4000);
+  window.addEventListener('online', function () { scheduleBufDrain(0); });
+  document.addEventListener('prerenderingchange', function () { scheduleBufDrain(0); });
   function fS(d) {
     if (!EP_AVAILABLE) return;  // localStorage-only fallback
     var url = EP + '?v=' + Date.now();
     // keepalive fetch (not sendBeacon) so a dead endpoint is observable; queue on failure and retry later
-    fetch(url, { method: 'POST', body: d, keepalive: true, headers: { 'Content-Type': 'application/json' } }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { bufPush(d); if (!bufTimer) bufTimer = setTimeout(function () { bufTimer = null; bufDrain(); }, 15000); });
+    fetch(url, { method: 'POST', body: d, keepalive: true, headers: { 'Content-Type': 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('Analytics send failed'); })
+      .catch(function () {
+        bufPush(d);
+        scheduleBufDrain(15000);
+      });
   }
 
   // R1117 (2026-11-09): speculation-rules prerender ghosts. Homepage hover
