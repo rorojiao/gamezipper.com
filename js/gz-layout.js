@@ -58,15 +58,16 @@
     var hero = uniq(T.hero || []);
     var rest = uniq((T.top || []).concat((T.items || []).map(function (i) { return i.slug; }))).filter(function (s) { return hero.indexOf(s) < 0; });
     var heroList = hero.concat(rest).slice(0, 15);
-    // 2026-12-20 funnel: 56% of home visitors never click anything and leave in ~16s (choice overload
-    // across 142 cards). Make the hero big card a GAME YOU CAN PLAY RIGHT THERE — 2048 Nebula in an
-    // iframe, sized to the 2x2 hero cell; the card title bar links to the full page for full screen.
-    var HERO_PLAY = '/2048/';
-    var heroPlay = bySlug[HERO_PLAY.replace(/\//g, '')] ? card(HERO_PLAY.replace(/\//g, ''), { big: true, hot: true }) : '';
-    if (heroPlay) {
-      heroPlay = heroPlay.replace('<div class="pk-art">', '<div class="pk-art pk-art-play"><iframe data-gz-hero-play src="' + HERO_PLAY + '?utm_source=home-hero&utm_medium=embed" loading="lazy" allow="autoplay; fullscreen" title="2048 Nebula — playable on the home page" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0d1c"></iframe><div class="pk-play" style="pointer-events:none"><span>▶ PLAY NOW</span></div>', 1)
-        .replace('<img loading="lazy"', '<img loading="lazy" style="display:none"');
-      heroList = heroList.filter(function (s) { return s !== HERO_PLAY.replace(/\//g, ''); });
+    var heroGame = bySlug['2048'];
+    var heroPlay = '';
+    if (heroGame) {
+      // The frame needs its own hit area, separate from the full-game link.
+      heroPlay = '<div class="pk-card pk-hero-game" title="' + esc(heroGame.name) + '">' +
+        '<div class="pk-art pk-art-play"><iframe data-gz-hero-play src="/2048/?utm_source=home-hero&amp;utm_medium=embed" ' +
+        'loading="lazy" allow="autoplay; fullscreen" title="2048 Nebula — playable on the home page"></iframe></div>' +
+        '<a class="pk-title" href="/2048/" aria-label="Open the full 2048 Nebula game">' +
+        esc(heroGame.name) + ' <span>Full game ↗</span></a></div>';
+      heroList = heroList.filter(function (slug) { return slug !== '2048'; });
     }
     var heroHtml = heroPlay + heroList.map(function (s, i) { return card(s, { hot: hot[s], isNew: !hot[s] && isNew[s] }); }).join('');
     // Categories present in catalog
