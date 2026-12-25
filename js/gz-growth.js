@@ -85,13 +85,15 @@
     const entries = collect();
     if (!entries.length) return;
     sending = true;
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ events: entries }),
         keepalive: true,
-        signal: AbortSignal.timeout(10000),
+        signal: controller.signal,
       });
       const result = await response.json();
       if (!response.ok || result.status !== 'ok' ||
@@ -110,6 +112,7 @@
       timer = setTimeout(flush, delay);
       delay = Math.min(60000, delay * 2);
     } finally {
+      clearTimeout(deadline);
       sending = false;
     }
   }
