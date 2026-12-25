@@ -166,11 +166,26 @@
   window.addEventListener('pagehide', event => {
     if (!event.persisted) clearInterval(watcher);
   });
-  window.addEventListener('error', event => {
-    if (started || event.filename?.includes('/' + game + '/')) {
-      queue('game_error', { error: 'runtime' });
+  const gameDirectory = new URL('./', location.href).href;
+  const gameClient = gameDirectory + 'client.js';
+
+  function reportGameError(event) {
+    const target = event.target;
+    const clientLoad = target instanceof HTMLScriptElement &&
+      target.src.split(/[?#]/, 1)[0] === gameClient;
+    const runtime = event instanceof ErrorEvent &&
+      (started || event.filename?.startsWith(gameDirectory));
+    if (!clientLoad && !runtime) return;
+    window.removeEventListener('error', reportGameError, true);
+    const error = clientLoad ? 'client_load' : 'runtime';
+    if (document.prerendering) {
+      document.addEventListener('prerenderingchange', () => queue('game_error', { error }), { once: true });
+    } else {
+      queue('game_error', { error });
     }
-  }, { once: true });
+  }
+
+  window.addEventListener('error', reportGameError, true);
   checkReady();
   flush();
 })();
