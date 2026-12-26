@@ -6,7 +6,8 @@
    Badges: Hot = trending.hot, New = trending.new. All cards link to real game URLs (HTTP 200 via existing site). */
 (function () {
   var HOME = document.getElementById('gz-pk-home');
-  if (!HOME || typeof GAMES === 'undefined') return;
+  var featured = document.getElementById('gz-pk-hero');
+  if (!HOME || !featured || typeof GAMES === 'undefined') return;
   // 2026-12-17: 60 template clones are status:'hidden' (noindexed, kept reachable) — exclude from every home shelf.
   // VISIBLE is a const from games-data.js: never reassign/redeclare it; use VISIBLE instead.
   var VISIBLE = GAMES.filter(function (g) { return g.status !== 'hidden'; });
@@ -51,25 +52,23 @@
     var more = opts.more ? '<a class="pk-more" href="' + opts.more + '">See all →</a>' : '';
     return '<section class="gz-pk-row" id="' + id + '"' + (opts.stripe ? ' data-accent style="--pk-stripe:' + opts.stripe + '"' : '') + '><div class="gz-pk-row-head"><h2>' + title + (sub ? ' <em>' + sub + '</em>' : '') + '</h2>' + more + '</div><div class="gz-pk-shelf"><div class="pk-track">' + items + '</div></div></section>';
   }
-  fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (T) {
+  // Continue playing: last 6 games this browser opened (written by gz-game-layout.js). Hidden when empty — no dead shelf.
+  var recent = []; try { recent = (JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || []).map(function (r) { return typeof r === 'string' ? r : (r && (r.slug || (r.url || '').replace(/\//g, ''))); }).filter(function (s) { return bySlug[s]; }).slice(0, 6); } catch (e) {}
+  var recentHtml = recent.length ? shelf('pk-recent', '▶ Continue playing', 'pick up where you left off', recent, { stripe: 'linear-gradient(90deg,#1b2540,#121a2c)', limit: 6 }) : '';
+  if (recentHtml) featured.insertAdjacentHTML('beforebegin', recentHtml);
+  fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('Unable to load game rankings');
+    return r.json();
+  }).then(function (T) {
     var hot = {}; (T.hot || []).forEach(function (s) { hot[s] = 1; });
     var isNew = {}; (T.new || []).forEach(function (s) { isNew[s] = 1; });
     // Hero: top7 → first is big, rest small; pad to 13 with next ranked games
     var hero = uniq(T.hero || []);
     var rest = uniq((T.top || []).concat((T.items || []).map(function (i) { return i.slug; }))).filter(function (s) { return hero.indexOf(s) < 0; });
     var heroList = hero.concat(rest).slice(0, 15);
-    var heroGame = bySlug['2048'];
-    var heroPlay = '';
-    if (heroGame) {
-      // The frame needs its own hit area, separate from the full-game link.
-      heroPlay = '<div class="pk-card pk-hero-game" title="' + esc(heroGame.name) + '">' +
-        '<div class="pk-art pk-art-play"><iframe data-gz-hero-play src="/2048/?utm_source=home-hero&amp;utm_medium=embed" ' +
-        'loading="lazy" allow="autoplay; fullscreen" title="2048 Nebula — playable on the home page"></iframe></div>' +
-        '<a class="pk-title" href="/2048/" aria-label="Open the full 2048 Nebula game">' +
-        esc(heroGame.name) + ' <span>Full game ↗</span></a></div>';
-      heroList = heroList.filter(function (slug) { return slug !== '2048'; });
-    }
-    var heroHtml = heroPlay + heroList.map(function (s, i) { return card(s, { hot: hot[s], isNew: !hot[s] && isNew[s] }); }).join('');
+    var heroHtml = heroList.filter(function (slug) { return slug !== '2048'; }).map(function (slug) {
+      return card(slug, { hot: hot[slug], isNew: !hot[slug] && isNew[slug] });
+    }).join('');
     // Categories present in catalog
     var cats = {}; VISIBLE.forEach(function (g) { var c = (g.cat !== 'puzzle' && g.cat) ? g.cat : derivedCat(g); (cats[c] = cats[c] || []).push(g.url.replace(/\//g, '')); });
     var rank = {}; (T.items || []).forEach(function (i, k) { rank[i.slug] = k; });
@@ -81,20 +80,17 @@
       return shelf('pk-cat-' + c, CAT_LABEL[c] || c, cats[c].length + ' games', cats[c].slice().sort(byRank), { stripe: ROW_STRIPE[i % ROW_STRIPE.length], limit: 24, hotSet: hot, newSet: isNew, more: CAT_PAGE[c] });
     }).join('');
     var catChips = catOrder.filter(function (c) { return cats[c] && cats[c].length >= 10; }).map(function (c) { return '<a href="#pk-cat-' + c + '">' + (CAT_LABEL[c] || c) + '</a>'; }).join('');
-    // Continue playing: last 6 games this browser opened (written by gz-game-layout.js). Hidden when empty — no dead shelf.
-    var recent = []; try { recent = (JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || []).map(function (r) { return typeof r === 'string' ? r : (r && (r.slug || (r.url || '').replace(/\//g, ''))); }).filter(function (s) { return bySlug[s]; }).slice(0, 6); } catch (e) {}
-    var recentHtml = recent.length ? shelf('pk-recent', '▶ Continue playing', 'pick up where you left off', recent, { stripe: 'linear-gradient(90deg,#1b2540,#121a2c)', limit: 6 }) : '';
-    HOME.innerHTML =
-      '<h1 class="gz-pk-h1" role="link" tabindex="0" title="Browse the games" style="cursor:pointer" onclick="var t=document.getElementById(\'pk-trending\')||document.getElementById(\'games\');if(t)t.scrollIntoView({behavior:\'smooth\'})" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}">' + VISIBLE.length + ' free online games — play instantly, no download</h1>' +
-      recentHtml +
-      '<div class="gz-pk-hero" aria-label="Featured games">' + heroHtml + '</div>' +
+    // Keep the live iframe mounted when ranked games arrive.
+    featured.insertAdjacentHTML('beforeend', heroHtml);
+    HOME.insertAdjacentHTML('beforeend',
       shelf('pk-trending', '🔥 Trending', 'most played this week', trending, { stripe: ROW_STRIPE[0], limit: 20, hotSet: hot, newSet: isNew }) +
       '<div class="gz-pk-cats" aria-label="Categories">' + catChips + '</div>' +
       catShelves +
       shelf('pk-new', '✨ New', 'freshly added', newGames, { stripe: ROW_STRIPE[1], limit: 20, newSet: isNew }) +
-      '<div class="gz-pk-all"><a class="pk-more" href="/sitemap-page.html" style="display:inline-block;margin:18px 0 6px;font-weight:700">Browse all ' + VISIBLE.length + ' games →</a></div>';
-    HOME.hidden = false;
-  }).catch(function () { /* trending unavailable: home falls back to the existing grid */ });
+      '<div class="gz-pk-all"><a class="pk-more" href="/sitemap-page.html" style="display:inline-block;margin:18px 0 6px;font-weight:700">Browse all ' + VISIBLE.length + ' games →</a></div>');
+    document.getElementById('gz-home-static-links').remove();
+    if (pkSearch.value) applyFilter(pkSearch.value);
+  }).catch(function () { /* Keep the playable hero and fallback links available. */ });
   // Sticky nav: injected at body start; search wires to the existing search input if present
   var nav = document.createElement('div'); nav.className = 'gz-pk-topnav';
   nav.innerHTML = '<a class="pk-logo" href="/">Game<span>Zipper</span></a><label class="pk-search"><span aria-hidden="true">🔍</span><input id="pk-search" type="search" placeholder="Search games" aria-label="Search games"></label><nav class="pk-links"><a href="/puzzle-games.html">Puzzle</a><a href="/arcade-games.html">Arcade</a><a href="/casual-games.html">Casual</a><a href="/card-games.html">Card</a><a class="pk-more" href="/sitemap-page.html">All games</a></nav>';
