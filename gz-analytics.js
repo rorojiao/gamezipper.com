@@ -399,15 +399,18 @@
 
   var t0 = Date.now();
 
-  // Count an activated prerender when it becomes a real landing.
+  // Start the landing clock when the tab first becomes visible.
+  var pageViewRecorded = false;
   function recordPageView() {
+    if (pageViewRecorded || document.prerendering || document.visibilityState !== 'visible') return;
+    pageViewRecorded = true;
     ps('page_view', { u: P, ref: REFERRER });
+    document.removeEventListener('visibilitychange', recordPageView);
+    document.removeEventListener('prerenderingchange', recordPageView);
   }
-  if (document.prerendering) {
-    document.addEventListener('prerenderingchange', recordPageView, { once: true });
-  } else {
-    recordPageView();
-  }
+  document.addEventListener('visibilitychange', recordPageView);
+  document.addEventListener('prerenderingchange', recordPageView);
+  recordPageView();
 
   // Real active-session signal: initial visible view + one heartbeat per minute.
   // No presence event is generated while hidden or in an unactivated prerender.
