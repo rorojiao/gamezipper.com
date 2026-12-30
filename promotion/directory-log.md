@@ -61,3 +61,6 @@ POST https://arcadeindex.io/api/v1/submissions {"url","contact_email":"hello@gam
 aigamevault.com/games/<slug>: 2048-nebula · tetris-neon-stack · magic-sort-chroma-lab · saltline · pelican-on-a-bike · turbo-tails · starship-dogfight-arena · turbo-pals-grand-prix · what-the-water-keeps · iron-kitty-block-jam · glacier-rescue · asteroid-siege · hanafuda-rings · void-mahjong-slide-pair · aurora-turret
 每页 HTTP 200 + VideoGame JSON-LD "sameAs":"https://gamezipper.com/<slug>/" (dofollow) + "by @GameZipper" + Play 按钮 + build log。MCP 提交 (12-24, 无鉴权, ai_use 两步描述), 审核 ~6 天。verify_e.py 已加为第 4 来源。
 **E = 45** (gamehub 16 · arcadeindex 10 · heyfungame 4 · aigamevault 15)
+
+## 12-30 ArcadeIndex 第三批 (goal_daily.sh 自动提交)
+void-mahjong-slide-pair wgev75ifm0 · arcane-mahjong-slide-pairs 12ltvbfada · iron-classic-tetris-pro f08i461eon · pixel-cube-chain-2048 ohmogm15wz · arcane-arrow-out-3d z3hp6qmmnf — 全部 202 received (当日第 2 批未被拒, "5/day" 额度实际更宽松或按窗口计)
