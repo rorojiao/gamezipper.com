@@ -56,3 +56,8 @@
 POST https://arcadeindex.io/api/v1/submissions {"url","contact_email":"hello@gamezipper.com","ai_use":["code","graphics"]} — ai_use 必须是数组且枚举 graphics|code|audio|text (schema 由 400 响应逐步给出)
 全部 HTTP 202 received: hanafuda-rings loq9m8nirg · glacier-rescue hjm8nyono7 · stack-the-sun hcjxkzznss · asteroid-siege il8s2pimmj · pixel-kitty-match-3d vb8jvk5p7k
 (12-24 首批 5 个已 live: 2048-nebula-l0t2tj tetris-neon-stack-yimoyd magic-sort-chroma-lab-a7zyvc abyss-whale-nkczws alpine-courier-zltcxc)
+
+## 12-30 AI Game Vault — 12-24 提交的 15 个全部 live (E 30→45)
+aigamevault.com/games/<slug>: 2048-nebula · tetris-neon-stack · magic-sort-chroma-lab · saltline · pelican-on-a-bike · turbo-tails · starship-dogfight-arena · turbo-pals-grand-prix · what-the-water-keeps · iron-kitty-block-jam · glacier-rescue · asteroid-siege · hanafuda-rings · void-mahjong-slide-pair · aurora-turret
+每页 HTTP 200 + VideoGame JSON-LD "sameAs":"https://gamezipper.com/<slug>/" (dofollow) + "by @GameZipper" + Play 按钮 + build log。MCP 提交 (12-24, 无鉴权, ai_use 两步描述), 审核 ~6 天。verify_e.py 已加为第 4 来源。
+**E = 45** (gamehub 16 · arcadeindex 10 · heyfungame 4 · aigamevault 15)
