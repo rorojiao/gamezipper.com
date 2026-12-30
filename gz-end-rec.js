@@ -32,7 +32,7 @@
     ['arcade', /\b(shooter|sniper|blast|breakout|jump|hop|flappy|stack|bounce|slash|whack|billiard|dunk|shoot|ball|bow|knife|fight|arena)\b/i]
   ];
   function catOf(g) { var hay = (g.name + ' ' + (g.tags || []).join(' ')).toLowerCase(); for (var i = 0; i < DERIVED.length; i++) if (DERIVED[i][1].test(hay)) return DERIVED[i][0]; return 'puzzle'; }
-  var shown = false, lastPhase = 'ready';
+  var shown = false, lastPhase = 'ready', playLogged = false;
   function pick(list) {
     var me = null; list.forEach(function (g) { if (g.url.replace(/\//g, '') === slug) me = g; });
     var myCat = me ? catOf(me) : 'puzzle';
@@ -79,6 +79,12 @@
       var om = window.__omGame;
       if (!om || typeof om.getState !== 'function') { if (++n > 120) clearInterval(t); return; }
       var s = om.getState(); var ph = s && s.phase;
+      // play telemetry for the 170 non-boutique pages (gz-growth.js only ships on 2048/tetris/magic-sort):
+      // first time the universal phase contract says 'playing' == the player actually started a round.
+      if (ph === 'playing' && !playLogged) {
+        playLogged = true;
+        try { if (window.gzAnalytics && window.gzAnalytics.track) { window.gzAnalytics.track('game_ready', { ready_ms: Math.round(performance.now()), src: 'end-rec' }); window.gzAnalytics.track('game_start', { action: 'phase', src: 'end-rec' }); } } catch (e) {}
+      }
       if (ph === 'playing') lastPhase = 'playing';
       if ((ph === 'win' || ph === 'loss') && lastPhase === 'playing') { show(); clearInterval(t); }
       if (++n > 720) clearInterval(t);   // 6 min cap
