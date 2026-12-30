@@ -51,3 +51,8 @@
 | **heyfungame.com** (game aggregator, auto-embedded our games) | ✅ **4 verified live dofollow backlinks** (found via BI referrer, 12-24): /game/glacier-rescue/ · /game/orbit-marble/ · /game/hanafuda-rings/ · /game/aurora-turret/ — each page HTTP 200, iframes https://gamezipper.com/<slug>/?utm_source=embed and carries <a href="https://gamezipper.com/<slug>/" rel="noopener"> (dofollow, no nofollow). It also lists 2048 but that page embeds allpartygames.com (not ours). Discovery: heyfungame.com/sitemap.xml has 235 game pages; 5 of our live slugs listed. |
 | FanZero (MCP https://fanzero.app/mcp) | creator revenue-share pacts with influencers + human_approved + settlement — commercial terms, owner decision |
 | Dreambit | still HTTP 500 on every URL (12-24 re-checked) | · target 40 → automation ceiling ≈ 10–15 without accounts; the rest need owner.
+
+## 12-30 ArcadeIndex 第二批 (5 honest, API 直连)
+POST https://arcadeindex.io/api/v1/submissions {"url","contact_email":"hello@gamezipper.com","ai_use":["code","graphics"]} — ai_use 必须是数组且枚举 graphics|code|audio|text (schema 由 400 响应逐步给出)
+全部 HTTP 202 received: hanafuda-rings loq9m8nirg · glacier-rescue hjm8nyono7 · stack-the-sun hcjxkzznss · asteroid-siege il8s2pimmj · pixel-kitty-match-3d vb8jvk5p7k
+(12-24 首批 5 个已 live: 2048-nebula-l0t2tj tetris-neon-stack-yimoyd magic-sort-chroma-lab-a7zyvc abyss-whale-nkczws alpine-courier-zltcxc)
