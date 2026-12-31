@@ -143,8 +143,12 @@
   if (framed) document.documentElement.setAttribute('data-gz-embed', '1');
   var LIST = LIST0.filter(function (g) { return g.status === 'live'; });
   var meta = meta0 || { name: slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }) };
-  var category = { puzzle: 'Puzzle', arcade: 'Arcade', casual: 'Casual', card: 'Card', idle: 'Idle', simulation: 'Simulation' }[meta.cat];
-  var catHref = category ? '/' + meta.cat + '-games.html' : '/';
+  // Editions can have older category tags. Recommend by the actual game,
+  // and give the player a direct way to identify its original entry.
+  var primary = meta.editionOf && LIST.find(function (g) { return g.url === '/' + meta.editionOf + '/'; });
+  var source = primary || meta;
+  var category = { puzzle: 'Puzzle', arcade: 'Arcade', casual: 'Casual', card: 'Card', idle: 'Idle', simulation: 'Simulation' }[source.cat];
+  var catHref = category ? '/' + source.cat + '-games.html' : '/';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function icon(name) {
     var lines = {
@@ -167,7 +171,7 @@
   var bySlug = {};
   LIST.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
   var others = Object.keys(bySlug).filter(function (s) { return s !== (meta.editionOf || slug) && !bySlug[s].editionOf; });
-  var same = others.filter(function (s) { return bySlug[s].cat === meta.cat; });
+  var same = others.filter(function (s) { return bySlug[s].cat === source.cat; });
   var candidates = same.length ? same : others;
   var next = bySlug[candidates[Math.floor(Math.random() * candidates.length)]];
   var rail, picker, openPicker;
@@ -183,8 +187,9 @@
     titlebar.setAttribute('aria-label', 'Game controls');
     titlebar.innerHTML = '<a class="pk-back" href="/" title="Back to all games" aria-label="Back to all games">' + icon('home') + '</a>' +
       '<img class="pk-icon" alt="" src="/covers/' + (meta.editionOf || slug) + '.webp" width="44" height="44">' +
-      '<div class="pk-details"><div class="pk-name" title="' + esc(meta.name) + '">' + esc(meta.editionLabel || meta.name) + '</div>' +
-      '<a class="pk-cat" href="' + catHref + '">' + (category ? category + ' games' : 'All games') + '</a></div>' +
+      '<div class="pk-details"><div class="pk-name" title="' + esc(meta.name) + '">' + esc(meta.name) + '</div>' +
+      (primary ? '<a class="pk-cat" href="' + primary.url + '">Version of ' + esc(primary.name) + '</a>'
+        : '<a class="pk-cat" href="' + catHref + '">' + (category ? category + ' games' : 'All games') + '</a>') + '</div>' +
       '<div class="pk-actions">' + action('pk-restart', 'Restart game', 'restart') +
       (document.fullscreenEnabled ? action('pk-fullscreen', 'Enter fullscreen', 'expand') : '') +
       (next ? '<a id="pk-next" href="' + next.url + '" title="Next game · ' + esc(next.name) + '" aria-label="Next game · ' + esc(next.name) + '">' + icon('next') + '<span>Next</span></a>' : '') + '</div>';
@@ -223,6 +228,7 @@
         picker.setAttribute('aria-labelledby', 'gz-picker-heading');
         picker.innerHTML = '<div class="gz-picker-head"><h2 id="gz-picker-heading">More games</h2>' +
           action('gz-close-picker', 'Close game list', 'close') + '</div>' +
+          (primary ? '<a class="gz-base-game" href="' + primary.url + '">Original game · ' + esc(primary.name) + '</a>' : '') +
           '<div class="gz-picker-list"></div><div class="gz-picker-foot">' +
           '<a href="/">All games ' + icon('arrow') + '</a><a href="/blog.html">Game guides ' + icon('arrow') + '</a></div>';
         body.appendChild(picker);
@@ -255,8 +261,15 @@
       }
       handle.addEventListener('click', restore);
       document.addEventListener('pointerdown', function (ev) {
-        if (wrap.contains(ev.target) || ev.target.closest('#card button, #start')) compact(true);
+        if (wrap.contains(ev.target) ||
+          (!document.documentElement.dataset.board && ev.target.closest('#card button, #start'))) compact(true);
       }, { passive: true, capture: true });
+      // A disabled or cancelled press must leave navigation available.
+      document.addEventListener('click', function (ev) {
+        if (document.documentElement.dataset.board && ev.target.id === 'start' && !ev.target.disabled) compact(true);
+      }, true);
+      // On a slow connection the first move can precede this layout script.
+      if (document.documentElement.dataset.board && document.querySelector('#card[hidden]')) compact(true);
       document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape' && !handle.hidden) restore();
       });
@@ -281,8 +294,8 @@
     var ranked = (T.items || []).map(function (i) { return i.slug; }).concat(others).filter(function (s, i, all) {
       return others.indexOf(s) !== -1 && all.indexOf(s) === i;
     });
-    var recs = ranked.filter(function (s) { return bySlug[s].cat === meta.cat; })
-      .concat(ranked.filter(function (s) { return bySlug[s].cat !== meta.cat; })).slice(0, 12);
+    var recs = ranked.filter(function (s) { return bySlug[s].cat === source.cat; })
+      .concat(ranked.filter(function (s) { return bySlug[s].cat !== source.cat; })).slice(0, 12);
     if (rail) {
       rail.querySelector('.pk-rail').innerHTML = recs.slice(0, 5).map(function (s) {
         var g = bySlug[s];
