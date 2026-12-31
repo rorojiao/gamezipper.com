@@ -53,15 +53,36 @@
   const chips=document.createElement('nav');
   chips.className='zip-tabs'; chips.setAttribute('aria-label','Browse by category');
   chips.innerHTML='<a href="/" data-group="">'+icon('grid')+'All games</a>'+groups.map(([id,label,thumb],i)=>
-    '<a data-group="'+id+'" href="'+(i<5?'/'+id+'-games.html':'/?genre='+id)+'"><img width="26" height="26" alt="" src="/covers/'+thumb+'.webp">'+label+'</a>').join('');
+    '<a data-group="'+id+'" href="'+(i<5?'/'+id+'-games.html':'/?genre='+id)+'"><img width="26" height="26" alt="" src="/covers/s80/'+thumb+'.webp">'+label+'</a>').join('');
   const buttons = Array.from(chips.children);
   const heading = home?.querySelector('h1');
   if(heading){heading.removeAttribute('role');heading.removeAttribute('tabindex');heading.removeAttribute('style');heading.removeAttribute('title');heading.removeAttribute('onclick');heading.removeAttribute('onkeydown');heading.textContent='Free online games';}
   const discover = home?.querySelector('.zip-discover') || document.createElement('div'); discover.className='zip-discover';
   const results = document.createElement('section'); results.className='zip-results'; results.hidden=true;
   results.innerHTML='<div class="zip-row"><h2 aria-live="polite"></h2><select id="pk-sort" aria-label="Sort games"><option value="recommended">Recommended</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></div><div class="zip-grid"></div><p class="zip-empty" hidden></p><button class="zip-reset">Browse all games</button>';
-  const card=(g,pos=100)=>'<div class="zip-item"><a class="pk-card" href="'+g.url+'" aria-label="'+esc(g.name+(g.editionLabel?' · '+g.editionLabel:''))+'" title="'+esc(g.name)+'">'+(g.editionLabel?'<span class="edition-tag">'+esc(g.editionLabel)+'</span>':'')+'<div class="pk-art"><img width="408" height="408" '+(pos<8?'':'loading="lazy" ')+'decoding="async" src="/covers/'+(g.editionOf||g.slug)+'.webp" alt=""></div><span class="pk-title">'+esc(g.name)+'</span></a><button class="zip-save" type="button" data-save="'+g.slug+'" aria-label="Save '+esc(g.name)+'" aria-pressed="'+saved.has(g.slug)+'">'+icon('heart')+'</button></div>';
-  const row=(id,title,list,c='')=>'<section id="'+id+'" class="gz-pk-row '+c+'"><h2>'+title+'</h2><div class="zip-grid">'+list.map(g=>card(g)).join('')+'</div></section>';
+  // Match the static picture choices so hydration reuses the first request.
+  const tileSizes='(max-width:360px) calc(50vw - 19px), (max-width:620px) calc(31vw - 6px), (max-width:800px) calc(23.3vw - 9px), (max-width:1080px) calc(18.64vw - 10px), min(14.52vw, 220px)';
+  const coverSet=slug=>`/covers/s144/${slug}.webp 144w, /covers/s240/${slug}.webp 240w, /covers/s352/${slug}.webp 352w, /covers/${slug}.webp 408w`;
+  const pending=typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      const img=entry.target, slug=img.dataset.cover;
+      pending.unobserve(img);
+      img.sizes=tileSizes;
+      img.srcset=coverSet(slug);
+      img.src='/covers/'+slug+'.webp';
+      delete img.dataset.cover;
+    }
+  },{rootMargin:'360px 0px'}) : null;
+  const art=(slug,pos,section)=>{
+    const attrs=pending && (section==='pk-new'||section==='pk-editions')
+      ? 'data-cover="'+slug+'"'
+      : 'sizes="'+(section==='pk-recent'?'58px':tileSizes)+'" srcset="'+coverSet(slug)+'" src="/covers/'+slug+'.webp"';
+    return '<img width="408" height="408" '+(pos<8?'':'loading="lazy" ')+'decoding="async" '+attrs+' alt="">';
+  };
+  const card=(g,pos=100,section)=>'<div class="zip-item"><a class="pk-card" href="'+g.url+'" aria-label="'+esc(g.name+(g.editionLabel?' · '+g.editionLabel:''))+'" title="'+esc(g.name)+'">'+(g.editionLabel?'<span class="edition-tag">'+esc(g.editionLabel)+'</span>':'')+'<div class="pk-art">'+art(g.editionOf||g.slug,pos,section)+'</div><span class="pk-title">'+esc(g.name)+'</span></a><button class="zip-save" type="button" data-save="'+g.slug+'" aria-label="Save '+esc(g.name)+'" aria-pressed="'+saved.has(g.slug)+'">'+icon('heart')+'</button></div>';
+  const row=(id,title,list,c='')=>'<section id="'+id+'" class="gz-pk-row '+c+'"><h2>'+title+'</h2><div class="zip-grid">'+list.map(g=>card(g,100,id)).join('')+'</div></section>';
+  const view=history.state?.gzCatalog;
   const hero=find('gz-pk-hero');
   if(home){
     if(recent.length)hero.insertAdjacentHTML('beforebegin',row('pk-recent','Recently played',recent));
@@ -69,8 +90,22 @@
     discover.append(heading,...(find('pk-recent')?[find('pk-recent')]:[]));
     // Do not reparent the iframe. Detaching it discards a player's in-progress board.
     root.insertBefore(discover,hero);
+    const editions=priority.filter(g=>g.editionOf);
     hero.insertAdjacentHTML('afterend',row('pk-trending','More to play',picks.slice(0,6))+row('pk-new','Explore more games',priority.filter(g=>!top.includes(g)&&!picks.slice(0,6).includes(g)&&g.slug!=='2048'&&!g.editionOf))+
-      '<details id="pk-editions" class="gz-pk-row"><summary>Other editions <span>'+live.filter(g=>g.editionOf).length+'</span></summary><p class="edition-note">Looking for an older title? These links use the same gameplay as the games above. Check the label on a card to see what you’ll play.</p><div class="zip-grid">'+priority.filter(g=>g.editionOf).map(g=>card(g)).join('')+'</div></details>');
+      '<details id="pk-editions" class="gz-pk-row"><summary>Other editions <span>'+live.filter(g=>g.editionOf).length+'</span></summary><p class="edition-note">Looking for an older title? These links use the same gameplay as the games above. Check the label on a card to see what you’ll play.</p><div class="zip-grid">'+editions.map(g=>'<a href="'+g.url+'">'+esc(g.name)+'</a>').join('')+'</div></details>');
+    const watch=el=>el.querySelectorAll('img[data-cover]').forEach(img=>pending.observe(img));
+    watch(find('pk-new'));
+    const drawer=find('pk-editions');
+    const hydrate=()=>{
+      const grid=drawer.querySelector('.zip-grid');
+      if(grid.querySelector('.zip-item'))return;
+      grid.innerHTML=editions.map(g=>card(g,100,'pk-editions')).join('');
+      watch(grid);
+    };
+    drawer.querySelector('summary').addEventListener('click',hydrate,{once:true});
+    drawer.addEventListener('toggle',()=>{if(drawer.open)hydrate()});
+    if(view?.editions)drawer.open=true;
+    if(drawer.open)hydrate();
     find('gz-static-index')?.remove();
     const compact=matchMedia('(min-width:361px) and (max-width:620px), (min-width:801px) and (max-width:1080px)');
     const tail=Array.from(hero.querySelectorAll('.zip-item')).slice(-2);
@@ -82,7 +117,19 @@
     compact.addEventListener?.('change', balanceHero);
     find('gz-home-static-links')?.remove();
   }
-  root.prepend(chips);chips.after(results);
+  // Keep native links and horizontal swipe. A separate control reveals every genre at once.
+  const strip=document.createElement('div');
+  strip.className='zip-tabstrip';
+  chips.id='zip-categories';
+  const expand=document.createElement('button');
+  expand.className='zip-expand';
+  expand.hidden=true;
+  expand.type='button';
+  expand.setAttribute('aria-controls',chips.id);
+  expand.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  strip.append(chips,expand);
+  root.prepend(strip);
+  strip.after(results);
   let filter = groups.find(([id])=>id===(cat||new URLSearchParams(location.search).get('genre'))), savedOnly=false;
   const sort=find('pk-sort');
   // Use the same set and order as the genre links. Index titles once, including editions.
@@ -175,20 +222,22 @@
     if(savedOnly){refresh();(results.querySelector('[data-save]')||find('zip-saved')).focus()}
   });
   // The browser history entry owns this view. Keep personal queries out of URLs.
-  const view=history.state?.gzCatalog;
   q.value=q.value||view?.query||new URLSearchParams(location.search).get('q')||'';
   if(view){
-    if(home && view.editions)find("pk-editions").open=true;
     savedOnly=!!view.saved && !q.value;
     if(['az','za'].includes(view.sort))sort.value=view.sort;
   }
-  function rememberView(){
+  function rememberView(card){
     const gzCatalog={query:q.value,sort:sort.value,saved:savedOnly};
     if(home)gzCatalog.editions=find("pk-editions")?.open;
+    const box=card?.closest('.zip-item')?.getBoundingClientRect();
+    if(box && box.bottom>0 && box.top<innerHeight){
+      gzCatalog.anchor={path:card.pathname,top:box.top,recent:!!card.closest('#pk-recent')};
+    }
     try{history.replaceState({...history.state,gzCatalog},'')}catch{}
   }
   document.addEventListener('click',event=>{
-    if(event.target.closest('a[href]') || event.target.closest('#zip-random'))rememberView();
+    if(event.target.closest('a[href]') || event.target.closest('#zip-random'))rememberView(event.target.closest('a.pk-card'));
   },true);
   // Skip repetitive navigation and take keyboard users straight to playable results.
   document.querySelectorAll('a.gz-skip-link').forEach(a=>a.remove());
@@ -203,6 +252,72 @@
   refresh();
   document.body.classList.add('zip-ready');
   if(location.hash==='#pk-search')q.focus();
-  const chip=chips.querySelector('[aria-current]');
-  if(chip&&chip.offsetLeft+chip.offsetWidth>chips.clientWidth)chips.scrollLeft=chip.offsetLeft-40;
+  // On history traversal, a new Recently played row can move the old card.
+  // Let the browser handle cached pages and ordinary navigations.
+  if(view?.anchor && performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+    const {path,top,recent:inRecent}=view.anchor;
+    const target=Array.from(root.querySelectorAll('a.pk-card')).find(a=>a.pathname===path && !!a.closest('#pk-recent')===!!inRecent && a.getClientRects().length);
+    if(target && Number.isFinite(top)){
+      const restore=()=>{
+        const r=target.closest('.zip-item').getBoundingClientRect();
+        if(!r.height)return;
+        const y=Math.max(0,Math.min(top,innerHeight-r.height));
+        if(Math.abs(r.top-y)>1)window.scrollBy({top:r.top-y,behavior:'instant'});
+      };
+      restore();
+      // Browser scroll restoration follows pageshow. Account for the final font metrics too.
+      let interacted=false;
+      const stop=()=>{interacted=true};
+      for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,stop,{once:true,passive:true});
+      window.addEventListener('pageshow',e=>{
+        if(e.persisted)return;
+        const done=()=>{
+          for(const event of ['wheel','touchstart','pointerdown','keydown'])window.removeEventListener(event,stop);
+          if(!interacted)restore();
+        };
+        (document.fonts?.ready || Promise.resolve()).then(()=>requestAnimationFrame(done));
+      },{once:true});
+    }
+  }
+  function edges(){
+    chips.classList.toggle('clip-left',chips.scrollLeft>1);
+    chips.classList.toggle('clip-right',chips.scrollLeft+chips.clientWidth<chips.scrollWidth-1);
+  }
+  chips.addEventListener('scroll',edges,{passive:true});
+  function reveal(link){
+    if(!link)return;
+    const bounds=chips.getBoundingClientRect(), rect=link.getBoundingClientRect();
+    if(rect.left<bounds.left+4 || rect.right>bounds.right-4)
+      chips.scrollLeft+=rect.left-bounds.left-(bounds.width-rect.width)/2;
+  }
+  function setExpanded(open){
+    strip.classList.toggle('open',open);
+    expand.setAttribute('aria-expanded',String(open));
+    expand.setAttribute('aria-label',open?'Collapse categories':'Show all categories');
+    expand.title=expand.getAttribute('aria-label');
+    if(!open)reveal(chips.querySelector('[aria-current]'));
+    edges();
+  }
+  function fitStrip(){
+    // Measure the single row against the full width, including space taken by the toggle.
+    const open=strip.classList.contains('open');
+    strip.classList.remove('open');
+    const fits=chips.scrollWidth<=strip.clientWidth+8;
+    expand.hidden=fits;
+    setExpanded(open&&!fits);
+  }
+  expand.onclick=()=>{
+    const open=!strip.classList.contains('open');
+    setExpanded(open);
+    if(open && expand.matches(':focus-visible'))(chips.querySelector('[aria-current]')||buttons[0]).focus({preventScroll:true});
+  };
+  strip.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&strip.classList.contains('open')){
+      e.preventDefault();e.stopPropagation();setExpanded(false);expand.focus();
+    }
+  });
+  chips.addEventListener('focusin',e=>reveal(e.target.closest('a')));
+  fitStrip();
+  document.fonts?.ready.then(fitStrip);
+  window.addEventListener('resize',fitStrip);
 })();
