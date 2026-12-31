@@ -40,7 +40,12 @@
     guard(window);
   })();
   // runtime English layer for Cocos Labels (covers text inside packed resources the file-level pass can't reach)
-  if (document.querySelector('#Cocos2dGameContainer, #GameDiv') || /cocos/i.test(document.documentElement.outerHTML.slice(0, 20000))) { var i18n = document.createElement('script'); i18n.src = '/js/cocos-i18n.js?v=20261204W1'; i18n.defer = true; document.head.appendChild(i18n); }
+  var cocos = !!document.querySelector('#GameCanvas, #Cocos2dGameContainer, #GameDiv');
+  if (cocos && !document.querySelector('script[src^="/js/cocos-i18n.js"]')) {
+    var i18n = document.createElement('script');
+    i18n.src = '/js/cocos-i18n.js?v=20261220P3';
+    document.head.appendChild(i18n);
+  }
   // --- build structure around the game element (move, never modify) ---
   var stage = document.createElement('main'); stage.className = 'gz-pk-stage'; stage.setAttribute('role', 'main');
   var wrap = document.createElement('div'); wrap.className = 'gz-pk-canvas-wrap'; wrap.setAttribute('data-orient', 'landscape');
@@ -70,7 +75,6 @@
   // float above it. Detection: the game canvas has no explicit width/height and the page script references innerWidth + clientX.
   try {
     var fsGame = document.querySelector('.gz-pk-canvas-wrap > canvas');
-    var src = fsGame && (fsGame.ownerDocument.body.innerText || '');
     var inline = [...document.scripts].map(function (s) { return s.src; }).join(' ');
     var needsFs = /\/2048\/|\/tetris\/|\/magic-sort\/|\/neon-shanghai-vice\/|\/arcane-daily-drift-3d\//.test(location.pathname) || (/client\.js/.test(inline) && !document.querySelector('#GameDiv, #Cocos2dGameContainer'));
     if (needsFs && fsGame) { document.body.classList.add('gz-pk-fullscreen-game'); wrap.setAttribute('data-fullscreen', '1'); }
@@ -99,8 +103,8 @@
     return true;
   }
   // keep re-fitting while the engine boots (splash → design resolution → policy), then on resize. Idempotent.
-  (function waitC2() { var tries = 0; var tick = function () { try { fitCocos2(); fitCocos3(); } catch (e) {} if (++tries < 40) setTimeout(tick, 300); }; tick(); })();
-  window.addEventListener('resize', function () { setTimeout(fitCocos2, 120); setTimeout(fitCocos3, 120); });
+  if (cocos) (function waitC2() { var tries = 0; var tick = function () { try { fitCocos2(); fitCocos3(); } catch (e) {} if (++tries < 40) setTimeout(tick, 300); }; tick(); })();
+  if (cocos) window.addEventListener('resize', function () { setTimeout(fitCocos2, 120); setTimeout(fitCocos3, 120); });
   // Engine compatibility shim (no game source touched): Cocos 3.8 removed MeshRenderer.lightmapSettings (→ bakeSettings). Games built against
   // 3.7 still write `meshRenderer[i].lightmapSettings.bakeable = true` → "Cannot set properties of undefined (setting 'bakeable')" pageerror
   // storms on every model init (turbo-dino-merge-evolution et al.). Alias the removed property to its replacement.
@@ -109,7 +113,7 @@
       Object.defineProperty(pr, 'lightmapSettings', { configurable: true, enumerable: false, get: function () { if (!this.bakeSettings) { try { var BS = cc.ModelBakeSettings || (cc.js && cc.js.getClassByName && cc.js.getClassByName('cc.ModelBakeSettings')); this.bakeSettings = BS ? new BS() : { bakeable: false }; } catch (e) { this.bakeSettings = { bakeable: false }; } } return this.bakeSettings; }, set: function (v) { this.bakeSettings = v; } });
       return true; } catch (e) { return false; }
   }
-  (function waitShim() { var tries = 0; var tick = function () { try { if (!shimCocos38() && ++tries < 40) setTimeout(tick, 300); } catch (e) { if (++tries < 40) setTimeout(tick, 300); } }; tick(); })();
+  if (document.getElementById('GameDiv')) (function waitShim() { var tries = 0; var tick = function () { try { if (!shimCocos38() && ++tries < 40) setTimeout(tick, 300); } catch (e) { if (++tries < 40) setTimeout(tick, 300); } }; tick(); })();
   // Cocos 3.x (#GameDiv > #Cocos3dGameContainer > #GameCanvas, cc_exact_fit_screen): the engine sizes its frame from #GameDiv at boot and
   // maps pointer events through that frame. Our CSS letterboxes the <canvas> to the catalog aspect (9:16), so on a landscape desktop the frame
   // stayed 1280x800 while the element was 450x800 → every tap landed at the wrong game coordinate (start button unpressable).
@@ -176,7 +180,7 @@
     titlebar.setAttribute('role', 'group');
     titlebar.setAttribute('aria-label', 'Game controls');
     titlebar.innerHTML = '<a class="pk-back" href="/" title="Back to all games" aria-label="Back to all games">' + icon('home') + '</a>' +
-      '<img class="pk-icon" alt="" src="/covers/' + slug + '.webp" width="44" height="44">' +
+      '<img class="pk-icon" alt="" src="/covers/' + (meta.editionOf || slug) + '.webp" width="44" height="44">' +
       '<div class="pk-details"><div class="pk-name" title="' + esc(meta.name) + '">' + esc(meta.editionLabel || meta.name) + '</div>' +
       '<a class="pk-cat" href="' + catHref + '">' + (category ? category + ' games' : 'All games') + '</a></div>' +
       '<div class="pk-actions">' + action('pk-restart', 'Restart game', 'restart') +

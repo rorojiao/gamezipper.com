@@ -25,19 +25,20 @@
     flash:'M14 2 4 14h7l-1 8 10-12h-7Z'
   };
   const icon = key => '<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>';
+  // Assign genres by actual play. Legacy names are not reliable.
   const groups = [
-    ['puzzle','Puzzle','magic-sort',/match|2048|2248|sort|sudoku|puzzle|number|maze|tangle|merge|block|tile|logic|clear|gomoku|word|idiom|jigsaw|link|spot|draw|riddle/],
-    ['arcade','Arcade','tetris',/tetris|whale|alpine|courier|arcade|tower|rescue|turret|catch|shoot|aim|dash|run|hop|pop|bounce|jump|flap|rocket|stack|laser|war|knife|blast|siege|target|dogfight|strike|bullet|defen|speed|race|racing|drift|dunk/],
-    ['casual','Casual','pixel-kitty-match-3d',/casual|pet|color|tower|sort|idle|letter|fruit|candy|match|whale|cat|kitty|relax|cute|dress|bowl|bloom|melon/],
-    ['card','Cards & board','neon-gomoku-ai-pro',/card|mahjong|hanafuda|solitaire|gomoku|chess|board|memory|dice|poker/],
-    ['idle','Tap & manage','potion-pantry',/idle|sim|tycoon|clinic|hospital|farm|restaurant|bistro|clicker|bakery|cafe|store|market|manager|hotel|shop|potion-pantry|stack-the-sun|merge-dream-home|mega-melon/],
-    ['racing','Racing','turbo-pals-grand-prix',/racing|race|kart|prix|traffic|drift|car-|drive|motor/],
-    ['strategy','Strategy','starship-dogfight',/defense|defence|tactics|turret|guard|commander|strategy|siege|gomoku|chess|tower-td/]
+    ["puzzle", "Puzzle", "magic-sort", "2048 tetris magic-sort glacier-rescue hanafuda-rings orbit-marble potion-pantry pixel-ball-laser-bounce arcane-arrow-out-3d turbo-car-klotski-3d pixel-cube-chain-2048 neon-gomoku-ai-pro iron-ink-riddle arcane-idiom-hero-202 pixel-kitty-match-3d void-mahjong-slide-pair arcane-mahjong-slide-pairs iron-poetry-flower-chain void-tangle-knot-3d"],
+    ["arcade", "Arcade", "tetris", "tetris abyss-whale alpine-courier neon-abyss-squad asteroid-siege aurora-turret neon-reef-drift orbit-marble stack-the-sun pixel-ball-laser-bounce pixel-hoop-dunk-master iron-monkey-dash-3d arcane-catwalk-queen-run-3d turbo-stay-in-the-bowl iron-whack-a-mole-arcade saltline turbo-tails starship-dogfight pelican-on-a-bike turbo-pals-grand-prix"],
+    ["casual", "Casual", "pixel-kitty-match-3d", "magic-sort abyss-whale dawn-watch glacier-rescue potion-pantry stack-the-sun pixel-kitty-match-3d what-the-water-keeps pelican-on-a-bike turbo-stay-in-the-bowl arcane-catwalk-queen-run-3d iron-poetry-flower-chain"],
+    ["card", "Cards & board", "neon-gomoku-ai-pro", "neon-gomoku-ai-pro hanafuda-rings arcane-mahjong-slide-pairs void-mahjong-slide-pair 2048"],
+    ["idle", "Tap & manage", "potion-pantry", "potion-pantry stack-the-sun iron-whack-a-mole-arcade pixel-hoop-dunk-master glacier-rescue"],
+    ["racing", "Racing", "turbo-pals-grand-prix", "turbo-pals-grand-prix turbo-tails"],
+    ["strategy", "Strategy", "aurora-turret", "aurora-turret neon-gomoku-ai-pro asteroid-siege turbo-car-klotski-3d"]
   ];
   const primary = live.filter(g => !g.editionOf);
-  const groupList = group => primary.filter(g=>group[3].test([g.slug,g.cat==='puzzle'?'':g.cat,...(g.tags||[]).filter(t=>t!=='Puzzle')].join(' ').toLowerCase()));
+  const groupList = group => resolve(group[3].split(" ")).filter(g=>!g.editionOf);
   const top = resolve(['tetris','abyss-whale','magic-sort','starship-dogfight','turbo-pals-grand-prix','stack-the-sun','pixel-kitty-match-3d','neon-gomoku-ai-pro']);
-  const picks = resolve(['alpine-courier','hanafuda-rings','pixel-ball-laser-bounce','void-mahjong-slide-pair','glacier-rescue','neon-mega-melon-3d','void-tangle-knot-3d','saltline','turbo-tails','turbo-judge-idiom-court','iron-shelf-match-master','sky-periscope']).filter(g=>!g.editionOf);
+  const picks = resolve(['alpine-courier','hanafuda-rings','pixel-ball-laser-bounce','void-mahjong-slide-pair','glacier-rescue','orbit-marble','void-tangle-knot-3d','saltline','turbo-tails','arcane-idiom-hero-202','potion-pantry','aurora-turret']).filter(g=>!g.editionOf);
   const priority = resolve([...top,...picks,...primary,...live].map(g=>g.slug));
   // Start with functional native links and the final grid dimensions, even on slow connections.
   const nav=document.querySelector('header.gz-pk-topnav') || document.createElement('header');
@@ -59,7 +60,7 @@
   const discover = home?.querySelector('.zip-discover') || document.createElement('div'); discover.className='zip-discover';
   const results = document.createElement('section'); results.className='zip-results'; results.hidden=true;
   results.innerHTML='<div class="zip-row"><h2 aria-live="polite"></h2><select id="pk-sort" aria-label="Sort games"><option value="recommended">Recommended</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></div><div class="zip-grid"></div><p class="zip-empty" hidden></p><button class="zip-reset">Browse all games</button>';
-  const card=(g,pos=100)=>'<div class="zip-item"><a class="pk-card" href="'+g.url+'" aria-label="'+esc(g.name+(g.editionLabel?' · '+g.editionLabel:''))+'" title="'+esc(g.name)+'">'+(g.editionLabel?'<span class="edition-tag">'+esc(g.editionLabel)+'</span>':'')+'<div class="pk-art"><img width="408" height="408" '+(pos<8?'':'loading="lazy" ')+'decoding="async" src="/covers/'+g.slug+'.webp" alt=""></div><span class="pk-title">'+esc(g.name)+'</span></a><button class="zip-save" type="button" data-save="'+g.slug+'" aria-label="Save '+esc(g.name)+'" aria-pressed="'+saved.has(g.slug)+'">'+icon('heart')+'</button></div>';
+  const card=(g,pos=100)=>'<div class="zip-item"><a class="pk-card" href="'+g.url+'" aria-label="'+esc(g.name+(g.editionLabel?' · '+g.editionLabel:''))+'" title="'+esc(g.name)+'">'+(g.editionLabel?'<span class="edition-tag">'+esc(g.editionLabel)+'</span>':'')+'<div class="pk-art"><img width="408" height="408" '+(pos<8?'':'loading="lazy" ')+'decoding="async" src="/covers/'+(g.editionOf||g.slug)+'.webp" alt=""></div><span class="pk-title">'+esc(g.name)+'</span></a><button class="zip-save" type="button" data-save="'+g.slug+'" aria-label="Save '+esc(g.name)+'" aria-pressed="'+saved.has(g.slug)+'">'+icon('heart')+'</button></div>';
   const row=(id,title,list,c='')=>'<section id="'+id+'" class="gz-pk-row '+c+'"><h2>'+title+'</h2><div class="zip-grid">'+list.map(g=>card(g)).join('')+'</div></section>';
   const hero=find('gz-pk-hero');
   if(home){
@@ -68,9 +69,9 @@
     discover.append(heading,...(find('pk-recent')?[find('pk-recent')]:[]));
     // Do not reparent the iframe. Detaching it discards a player's in-progress board.
     root.insertBefore(discover,hero);
-    hero.insertAdjacentHTML('afterend',row('pk-trending','More to play',picks.slice(0,6))+row('pk-new','Explore all games',priority.filter(g=>!top.includes(g)&&!picks.slice(0,6).includes(g)&&g.slug!=='2048'&&!g.editionOf))+
-      row('pk-editions','Other editions',priority.filter(g=>g.editionOf)));
-    find('pk-editions').querySelector('h2').insertAdjacentHTML('afterend','<p class="edition-note">These listings share gameplay with games above. The label shows which game opens.</p>');
+    hero.insertAdjacentHTML('afterend',row('pk-trending','More to play',picks.slice(0,6))+row('pk-new','Explore more games',priority.filter(g=>!top.includes(g)&&!picks.slice(0,6).includes(g)&&g.slug!=='2048'&&!g.editionOf))+
+      '<details id="pk-editions" class="gz-pk-row"><summary>Other editions <span>'+live.filter(g=>g.editionOf).length+'</span></summary><p class="edition-note">Looking for an older title? These links use the same gameplay as the games above. Check the label on a card to see what you’ll play.</p><div class="zip-grid">'+priority.filter(g=>g.editionOf).map(g=>card(g)).join('')+'</div></details>');
+    find('gz-static-index')?.remove();
     const compact=matchMedia('(min-width:361px) and (max-width:620px), (min-width:801px) and (max-width:1080px)');
     const tail=Array.from(hero.querySelectorAll('.zip-item')).slice(-2);
     function balanceHero(){
@@ -87,7 +88,7 @@
   function refresh(){
     const query=q.value.trim().toLowerCase();
     const active=!!(query||filter||savedOnly);
-    let list = query?priority.filter(g=>query.split(/\s+/).every(word=>[g.name,g.slug,...(g.tags||[])].join(' ').toLowerCase().includes(word))):
+    let list = query?priority.filter(g=>query.split(/\s+/).every(word=>[g.name,g.slug,...(g.editionOf?[]:g.tags||[])].join(' ').toLowerCase().includes(word))):
       savedOnly?resolve([...saved].reverse()):filter?groupList(filter):priority;
     if(sort.value!=='recommended')list=list.slice().sort((a,b)=>a.name.localeCompare(b.name)*(sort.value==='za'?-1:1));
     buttons.forEach(btn=>{if(!query&&!savedOnly&&btn.dataset.group===(filter?.[0]||''))btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});
@@ -126,11 +127,13 @@
   const view=history.state?.gzCatalog;
   q.value=q.value||view?.query||new URLSearchParams(location.search).get('q')||'';
   if(view){
+    if(home && view.editions)find("pk-editions").open=true;
     savedOnly=!!view.saved && !q.value;
     if(['az','za'].includes(view.sort))sort.value=view.sort;
   }
   function rememberView(){
     const gzCatalog={query:q.value,sort:sort.value,saved:savedOnly};
+    if(home)gzCatalog.editions=find("pk-editions")?.open;
     try{history.replaceState({...history.state,gzCatalog},'')}catch{}
   }
   document.addEventListener('click',event=>{

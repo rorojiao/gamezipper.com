@@ -35,18 +35,23 @@
   var shown = false, lastPhase = 'ready', playLogged = false;
   function pick(list) {
     var me = null; list.forEach(function (g) { if (g.url.replace(/\//g, '') === slug) me = g; });
-    var myCat = me ? catOf(me) : 'puzzle';
+    var current = (me && me.editionOf) || slug;
+    var master = list.find(function(g){return g.url === '/' + current + '/';}) || me;
+    var myCat = master ? catOf(master) : 'puzzle';
+    list = list.filter(function(g){
+      return g.status === 'live' && !g.editionOf && g.url !== '/' + current + '/';
+    });
     var same = list.filter(function (g) { return g.url.replace(/\//g, '') !== slug && catOf(g) === myCat; });
     // deterministic per page so the strip is stable across runs
     function h(s) { var x = 0; for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return Math.abs(x); }
     var seed = h(slug), out = [];
-    for (var i = 0; i < 2 && same.length; i++) out.push(same[(seed + i * 7) % same.length]);
+    for (var i = 0; i < 2 && same.length; i++) out.push(same.splice(seed % same.length, 1)[0]);
     var wild = list.filter(function (g) { return out.indexOf(g) < 0 && g.url.replace(/\//g, '') !== slug; });
-    if (wild.length) out.push(wild[seed % wild.length]);
+    while (out.length < 3 && wild.length) out.push(wild.splice(seed % wild.length, 1)[0]);
     return { picks: out.slice(0, 3), cat: myCat };
   }
   function show() {
-    if (shown) return; shown = true;
+    if (shown || EMBED) return; shown = true;
     var list = (typeof GAMES !== 'undefined' && GAMES) || window.GAMES || [];
     list = list.filter(function (g) { return g && g.status !== 'hidden'; });
     if (!list.length) return;
@@ -57,21 +62,21 @@
     var cards = r.picks.map(function (g) {
       var href = pre + g.url, ext = EMBED ? ' target="_blank" rel="noopener"' : '';
       return '<a href="' + href + '"' + ext + ' data-gz-rec="' + g.url + '" style="display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;text-decoration:none;font:700 11px/1.2 system-ui,sans-serif;text-align:center;transition:transform .15s,border-color .15s" onmouseover="this.style.borderColor=\'#4ecdc4\';this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.borderColor=\'rgba(255,255,255,.12)\';this.style.transform=\'\'">' +
-        '<img src="/thumbs/' + g.url.replace(/\//g, '') + '-sq.jpg" alt="" width="56" height="56" loading="lazy" style="border-radius:8px;object-fit:cover;background:#1b2037">' +
+        '<img src="/covers/' + g.url.replace(/\//g, '') + '.webp" alt="" width="56" height="56" loading="lazy" style="border-radius:8px;object-fit:cover;background:#1b2037">' +
         '<span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.4em">' + String(g.name).replace(/[<>&]/g, '') + '</span></a>';
     }).join('');
     el.innerHTML = '<div style="display:flex;align-items:center;gap:10px;background:rgba(10,12,28,.94);border:1px solid rgba(78,205,196,.45);border-radius:16px;padding:10px 12px;box-shadow:0 10px 40px rgba(0,0,0,.6);backdrop-filter:blur(8px)">' +
       '<span style="color:#4ecdc4;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap">' + L.h + '</span>' +
       '<div style="display:flex;gap:6px">' + cards + '</div>' +
-      '<a href="' + (pre || '') + '/sitemap-page.html"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + ' style="color:#a9adc4;font:600 11px/1.2 system-ui,sans-serif;text-decoration:none;white-space:nowrap">' + L.all + ' →</a>' +
-      '<button type="button" aria-label="Dismiss" style="background:none;border:0;color:#666;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px" onclick="var r=document.getElementById(\'gz-end-rec\');if(r)r.remove()">×</button></div>';
-    el.style.cssText = 'position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 24px);animation:gzErIn .35s cubic-bezier(.2,.9,.3,1.2) both';
-    var st = document.createElement('style'); st.textContent = '@keyframes gzErIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}@media(max-width:560px){#gz-end-rec a[data-gz-rec]{width:70px}#gz-end-rec img{width:44px;height:44px}}';
+      '<a href="' + (pre || '') + '/sitemap-page.html"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + ' style="color:#a9adc4;font:600 11px/1.2 system-ui,sans-serif;text-decoration:none;white-space:nowrap">' + L.all + ' &rarr;</a>' +
+      '<button type="button" aria-label="Dismiss" style="min-width:44px;min-height:44px;background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:2px 4px" onclick="var r=document.getElementById(\'gz-end-rec\');if(r)r.remove()">&times;</button></div>';
+    el.style.cssText = 'position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 24px);animation:gzErIn .35s cubic-bezier(.2,.9,.3,1.2) both';
+    var st = document.createElement('style'); st.textContent = '@keyframes gzErIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}#gz-end-rec a:focus-visible,#gz-end-rec button:focus-visible{outline:3px solid #52efd7;outline-offset:1px}#gz-end-rec>div>a{display:flex;align-items:center;min-height:44px}@media(max-width:560px){#gz-end-rec{width:370px}#gz-end-rec>div{display:grid!important;grid-template-columns:1fr auto 44px;gap:4px!important;padding:4px 10px 10px!important}#gz-end-rec>div>div{grid-column:1/-1;grid-row:2}#gz-end-rec a[data-gz-rec]{width:auto!important;flex:1;min-width:0}#gz-end-rec img{width:42px;height:42px}}@media(prefers-reduced-motion:reduce){#gz-end-rec{animation:none!important}}';
     document.head.appendChild(st);
     document.body.appendChild(el);
     el.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('a[data-gz-rec]'); if (a) { try { if (window.gzAnalytics && window.gzAnalytics.track) window.gzAnalytics.track('rec_click', { slot: 'end-strip', target: a.getAttribute('data-gz-rec') }); } catch (e) {} } });
     // auto-hide after 25s if ignored
-    setTimeout(function () { if (el.parentNode) el.remove(); }, 25000);
+    setTimeout(function () { if (el.parentNode && !el.contains(document.activeElement)) el.remove(); }, 25000);
   }
   var n = 0;
   var t = setInterval(function () {
