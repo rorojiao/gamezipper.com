@@ -120,7 +120,29 @@
     root.querySelectorAll('[data-save="'+id+'"]').forEach(b=>b.setAttribute('aria-pressed',saved.has(id)));
     if(savedOnly){refresh();(results.querySelector('[data-save]')||find('zip-saved')).focus()}
   });
-  q.value=new URLSearchParams(location.search).get('q')||'';
+  // The browser history entry owns this view. Keep personal queries out of URLs.
+  const view=history.state?.gzCatalog;
+  q.value=view?.query ?? (new URLSearchParams(location.search).get('q')||'');
+  if(view){
+    savedOnly=!!view.saved && !q.value;
+    if(['az','za'].includes(view.sort))sort.value=view.sort;
+  }
+  function rememberView(){
+    const gzCatalog={query:q.value,sort:sort.value,saved:savedOnly};
+    try{history.replaceState({...history.state,gzCatalog},'')}catch{}
+  }
+  document.addEventListener('click',event=>{
+    if(event.target.closest('a[href]') || event.target.closest('#zip-random'))rememberView();
+  },true);
+  // Skip repetitive navigation and take keyboard users straight to playable results.
+  document.querySelectorAll('a.gz-skip-link').forEach(a=>a.remove());
+  const skip=document.createElement('button');
+  skip.className='zip-skip';skip.type='button';skip.textContent='Skip to games';
+  skip.onclick=()=>{
+    const first=results.hidden?root.querySelector('#pk-recent a.pk-card, .pk-hero-game iframe, a.pk-card'):results.querySelector('a.pk-card');
+    (first||q).focus();
+  };
+  nav.before(skip);
   if(!home)results.querySelector('h2').outerHTML='<h1 aria-live="polite"></h1>';
   refresh();
   document.body.classList.add('zip-ready');
