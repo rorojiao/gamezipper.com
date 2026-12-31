@@ -35,11 +35,9 @@
   (function keepPlayersOnSite() {
     var HOME = '/';
     var offSite = function (url) { try { var u = new URL(String(url), location.href); return u.origin !== location.origin && !/(^|\.)gamezipper\.com$/i.test(u.hostname); } catch (e) { return false; } };
-    var open = window.open; window.open = function (url) { if (offSite(url)) { try { if (window.__gzJourney) window.__gzJourney.blockedExit = String(url).slice(0, 80); } catch (e) {} return open.call(window, HOME, '_self'); } return open.apply(window, arguments); };
+    var open = window.open; window.open = function (url) { if (offSite(url)) { try { if (window.__gzJourney) window.__gzJourney.blockedExit = String(url).slice(0, 80); } catch (e) {} return window.self === window.top ? open.call(window, HOME, '_self') : null; } return open.apply(window, arguments); };
     var guard = function (win) { try { if (!win || win.__gzExitGuard) return; win.__gzExitGuard = 1; win.addEventListener('beforeunload', function (e) { try { var to = window.__gzNavTo; if (to && offSite(to)) { window.__gzNavTo = null; e.stopImmediatePropagation(); } } catch (err) {} }, true); } catch (e) {} };
-    try { guard(window); if (window.parent && window.parent !== window) guard(window.parent); } catch (e) {}
-    // `window.parent.location.href = "https://other"` (same-origin iframe parent = our page): intercept the assignment
-    try { if (window.parent && window.parent !== window) { var loc = window.parent.location; var desc = Object.getOwnPropertyDescriptor(Location.prototype, 'href'); if (desc && desc.set) { Object.defineProperty(Location.prototype, 'href', { configurable: true, enumerable: true, get: desc.get, set: function (v) { if (offSite(v)) { window.__gzNavTo = String(v).slice(0, 120); return desc.set.call(this, HOME); } return desc.set.call(this, v); } }); } } } catch (e) {}
+    guard(window);
   })();
   // runtime English layer for Cocos Labels (covers text inside packed resources the file-level pass can't reach)
   if (document.querySelector('#Cocos2dGameContainer, #GameDiv') || /cocos/i.test(document.documentElement.outerHTML.slice(0, 20000))) { var i18n = document.createElement('script'); i18n.src = '/js/cocos-i18n.js?v=20261204W1'; i18n.defer = true; document.head.appendChild(i18n); }
@@ -136,13 +134,97 @@
     try { gd.style.width = ''; gd.style.height = ''; gd.style.margin = ''; var cv = gd.querySelector('canvas'); if (cv && cv.getAttribute('style')) { cv.style.width = ''; cv.style.height = ''; } } catch (e) {}
     return true;
   }
-  // --- title bar ---
-  var LIST = ((typeof GAMES !== 'undefined' && GAMES) || window.GAMES || []).filter(function (g) { return g.status !== 'hidden'; });
-  var meta = LIST.filter(function (g) { return g.url.replace(/\//g, '') === slug; })[0] || { name: slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }), cat: 'puzzle', emoji: '🎮' };
-  var catLabel = { puzzle: 'Puzzle', arcade: 'Arcade', casual: 'Casual', card: 'Card', idle: 'Idle', racing: 'Racing', strategy: 'Strategy', shooter: 'Shooter', sports: 'Sports', word: 'Word', simulation: 'Simulation' }[meta.cat] || 'Game';
-  var catHref = { puzzle: '/puzzle-games.html', arcade: '/arcade-games.html', casual: '/casual-games.html', card: '/card-games.html', idle: '/idle-games.html' }[meta.cat] || '/sitemap-page.html';
-  titlebar.innerHTML = '<div class="pk-icon" style="background-image:url(/thumbs/' + slug + '-sq.jpg)">' + (meta.emoji || '🎮') + '</div><div><div class="pk-name">' + esc(meta.name) + '</div></div><div class="pk-cat"><a href="' + catHref + '">' + catLabel + '</a> · <a href="/">GameZipper</a></div><div class="pk-actions"><button type="button" id="pk-fullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button><button type="button" id="pk-next" title="Next game" aria-label="Play a random next game">▶ Next</button><button type="button" id="pk-restart" title="Restart" aria-label="Restart">↻</button></div>';
+  // Keep the current game controls and page level overlays in the same fullscreen root.
+  var framed = window.self !== window.top;
+  if (framed) document.documentElement.setAttribute('data-gz-embed', '1');
+  var LIST = LIST0.filter(function (g) { return g.status === 'live'; });
+  var meta = meta0 || { name: slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }) };
+  var category = { puzzle: 'Puzzle', arcade: 'Arcade', casual: 'Casual', card: 'Card', idle: 'Idle', simulation: 'Simulation' }[meta.cat];
+  var catHref = category ? '/' + meta.cat + '-games.html' : '/';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function icon(name) {
+    var lines = {
+      home: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+      search: 'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM16 16l5 5',
+      expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+      shrink: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
+      restart: 'M4 4v6h6M4.5 10a8 8 0 1 1 1 7',
+      next: 'M5 5v14l10-7zM19 5v14',
+      arrow: 'M4 12h16m-7-7 7 7-7 7',
+      menu: 'M4 6h16M4 12h16M4 18h16'
+    };
+    return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + lines[name] + '"/></svg>';
+  }
+  function action(id, label, image) {
+    return '<button type="button" id="' + id + '" title="' + label + '" aria-label="' + label + '">' + icon(image) + '</button>';
+  }
+  var bySlug = {};
+  LIST.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
+  var others = Object.keys(bySlug).filter(function (s) { return s !== (meta.editionOf || slug) && !bySlug[s].editionOf; });
+  var same = others.filter(function (s) { return bySlug[s].cat === meta.cat; });
+  var candidates = same.length ? same : others;
+  var next = bySlug[candidates[Math.floor(Math.random() * candidates.length)]];
+  var rail;
+  if (!framed) {
+    rail = document.createElement('aside');
+    rail.className = 'gz-pk-side';
+    rail.setAttribute('aria-label', 'Browse games');
+    rail.innerHTML = '<a class="pk-logo" href="/" title="GameZipper home" aria-label="GameZipper home"><img src="/gz-mark.svg" width="48" height="48" alt="">Home</a>' +
+      '<a class="pk-search" href="/#pk-search" title="Search games">' + icon('search') + 'Search</a>' +
+      '<nav class="pk-rail" aria-label="Recommended games"></nav>';
+    body.insertBefore(rail, body.firstChild);
+    titlebar.setAttribute('role', 'group');
+    titlebar.setAttribute('aria-label', 'Game controls');
+    titlebar.innerHTML = '<a class="pk-back" href="/" title="Back to all games" aria-label="Back to all games">' + icon('home') + '</a>' +
+      '<img class="pk-icon" alt="" src="/covers/' + slug + '.webp" width="44" height="44">' +
+      '<div class="pk-details"><div class="pk-name" title="' + esc(meta.name) + '">' + esc(meta.editionLabel || meta.name) + '</div>' +
+      '<a class="pk-cat" href="' + catHref + '">' + (category ? category + ' games' : 'All games') + '</a></div>' +
+      '<div class="pk-actions">' + action('pk-restart', 'Restart game', 'restart') +
+      (document.fullscreenEnabled ? action('pk-fullscreen', 'Enter fullscreen', 'expand') : '') +
+      (next ? '<a id="pk-next" href="' + next.url + '" title="Next game · ' + esc(next.name) + '" aria-label="Next game · ' + esc(next.name) + '">' + icon('next') + '<span>Next</span></a>' : '') + '</div>';
+    titlebar.querySelector('#pk-restart').addEventListener('click', function () { location.reload(); });
+    var fsButton = titlebar.querySelector('#pk-fullscreen');
+    if (fsButton) {
+      fsButton.addEventListener('click', function () {
+        var request = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        if (request) request.catch(function () { fsButton.hidden = true; });
+      });
+      document.addEventListener('fullscreenchange', function () {
+        var active = !!document.fullscreenElement;
+        var label = active ? 'Exit fullscreen' : 'Enter fullscreen';
+        fsButton.title = label;
+        fsButton.setAttribute('aria-label', label);
+        fsButton.innerHTML = icon(active ? 'shrink' : 'expand');
+      });
+    }
+    // Full-viewport games use raw screen coordinates. Retract floating controls while
+    // playing without resizing the canvas. Restore the controls by touch or Escape.
+    if (body.classList.contains('gz-pk-fullscreen-game')) {
+      var handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = 'gz-restore-controls';
+      handle.title = 'Show game controls';
+      handle.setAttribute('aria-label', handle.title);
+      handle.innerHTML = icon('menu');
+      handle.hidden = true;
+      body.appendChild(handle);
+      function compact(on) {
+        body.classList.toggle('gz-playing-focus', on);
+        handle.hidden = !on;
+      }
+      function restore() {
+        compact(false);
+        titlebar.querySelector('#pk-restart').focus({ preventScroll: true });
+      }
+      handle.addEventListener('click', restore);
+      document.addEventListener('pointerdown', function (ev) {
+        if (wrap.contains(ev.target) || ev.target.closest('#card button, #start')) compact(true);
+      }, { passive: true, capture: true });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !handle.hidden) compact(false);
+      });
+    }
+  }
   if (window.self === window.top && !document.prerendering) {
     try {
       var recent = JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || [];
@@ -153,34 +235,31 @@
       localStorage.setItem('gz_recent_games', JSON.stringify(recent.slice(0, 12)));
     } catch (e) {}
   }
-  titlebar.querySelector('#pk-fullscreen').addEventListener('click', function () { var el = wrap; if (document.fullscreenElement) { document.exitFullscreen(); } else if (el.requestFullscreen) { el.requestFullscreen(); } });
-  titlebar.querySelector('#pk-restart').addEventListener('click', function () { location.reload(); });
-  // Next game: same category when possible (poki-style "play something else" without going back to the home page)
-  titlebar.querySelector('#pk-next').addEventListener('click', function () {
-    var sameCat = LIST.filter(function (g) { var s = g.url.replace(/\//g, ''); return s !== slug && bySlug[s] && bySlug[s].cat === meta.cat; });
-    var pool = sameCat.length ? sameCat : LIST.filter(function (g) { return g.url.replace(/\//g, '') !== slug; });
-    var pick = pool[Math.floor(Math.random() * pool.length)]; if (pick) { if (EMBED) window.open(pick.url, '_blank', 'noopener'); else location.href = pick.url; }
-  });
-  // --- embed mode (2026-12-18): third-party sites iframes us (lesgame, playvori, naulotech…).
-  // In an iframe every internal link navigates INSIDE the host's frame — the player never reaches our
-  // site and the host page loses its frame. Open our links in a new tab instead so embed viewers
-  // become direct visitors (embed traffic was 100% single-game, zero second hop).
-  var EMBED = (function () { try { return window.self !== window.top || /[?&]utm_medium=embed/i.test(location.search); } catch (e) { return true; } })();
-  if (EMBED) document.documentElement.setAttribute('data-gz-embed', '1');
-  // --- side rail + below shelf from trending.json ---
-  var bySlug = {}; LIST.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
-  function cardHtml(s, i) { var g = bySlug[s]; if (!g) return ''; return '<a class="pk-card" href="' + g.url + '"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + ' title="' + esc(g.name) + ' — Click to play"><div class="pk-art"><span aria-hidden="true">' + (g.emoji || '🎮') + '</span><img loading="lazy" decoding="async" src="/thumbs/' + s + '-sq.jpg" alt="" width="480" height="480" onerror="this.remove()"><div class="pk-play"><span>▶ PLAY</span></div></div><div class="pk-title">' + esc(g.name) + '</div></a>'; }
-  fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (T) {
-    var ranked = (T.items || []).map(function (i) { return i.slug; }).filter(function (s) { return s !== slug && bySlug[s]; });
-    var sameCat = ranked.filter(function (s) { return bySlug[s].cat === meta.cat; });
-    var recs = sameCat.concat(ranked.filter(function (s) { return sameCat.indexOf(s) < 0; })).slice(0, 12);
-    // left rail: 5 recs (poki style 1:1 icons)
-    var rail = document.createElement('aside'); rail.className = 'gz-pk-side';
-    rail.innerHTML = '<a class="pk-logo" href="/" aria-label="GameZipper home"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + '><b>GZ</b></a><a class="pk-search" href="/?q=#games" aria-label="Search games"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + '>🔍</a><div class="pk-rail">' + recs.slice(0, 5).map(function (s) { var g = bySlug[s]; return '<a href="' + g.url + '"' + (EMBED ? ' target="_blank" rel="noopener"' : '') + ' title="' + esc(g.name) + '" data-name="' + esc(g.name) + '"><img loading="lazy" src="/thumbs/' + s + '-sq.jpg" alt="' + esc(g.name) + '"></a>'; }).join('') + '</div>';
-    body.insertBefore(rail, body.firstChild);
-    // below shelf: ≥10 cards + ad slot on the right
-    below.innerHTML = '<div><div class="pk-shelf-h"><h2>🔥 Games like this</h2><a href="' + catHref + '">See all →</a></div><div class="pk-track">' + recs.map(cardHtml).join('') + '</div></div><div class="pk-ad-slot" aria-label="Advertisement"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8346383990981353" data-ad-slot="1099212472" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});<\/script></div>';
-    below.dataset.recCount = String(recs.length);
-    below.dataset.recs = recs.join(',');
-  }).catch(function () { below.innerHTML = ''; });
+  // Keep the existing ad slot independent of rendered recommendation links.
+  function cardHtml(s) {
+    var g = bySlug[s];
+    return '<a class="pk-card" href="' + g.url + '" title="' + esc(g.name) + '"><div class="pk-art"><img loading="lazy" decoding="async" src="/covers/' + s + '.webp" alt="" width="320" height="320"><div class="pk-play" aria-hidden="true"><span>Play</span></div></div><div class="pk-title">' + esc(g.name) + '</div></a>';
+  }
+  function recommend(T) {
+    var ranked = (T.items || []).map(function (i) { return i.slug; }).concat(others).filter(function (s, i, all) {
+      return others.indexOf(s) !== -1 && all.indexOf(s) === i;
+    });
+    var recs = ranked.filter(function (s) { return bySlug[s].cat === meta.cat; })
+      .concat(ranked.filter(function (s) { return bySlug[s].cat !== meta.cat; })).slice(0, 12);
+    if (rail) {
+      rail.querySelector('.pk-rail').innerHTML = recs.slice(0, 5).map(function (s) {
+        var g = bySlug[s];
+        return '<a href="' + g.url + '" title="' + esc(g.name) + '"><img loading="lazy" src="/covers/' + s + '.webp" alt="" width="64" height="64"><span>' + esc(g.name) + '</span></a>';
+      }).join('');
+    }
+    var links = framed ? '' : '<div class="pk-recs"><div class="pk-shelf-h"><h2>More games to try</h2><a href="' + catHref + '">See all ' + icon('arrow') + '</a></div><div class="pk-track">' + recs.map(cardHtml).join('') + '</div></div>';
+    below.innerHTML = links + '<div class="pk-ad-slot" aria-label="Advertisement"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8346383990981353" data-ad-slot="1099212472" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});<\/script></div>';
+    if (!framed) {
+      below.dataset.recCount = String(recs.length);
+      below.dataset.recs = recs.join(',');
+    }
+  }
+  if (framed) recommend({});
+  else fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
+    .catch(function () { return {}; }).then(recommend);
 })();

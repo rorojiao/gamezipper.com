@@ -1,112 +1,130 @@
-/* gz-layout.js — Poki-aligned homepage layer (layout goal 2026-12-02). Vanilla JS, no framework.
-   Reads js/trending.json (score order) + window.VISIBLE (games-data.js). Injects:
-   - sticky top nav (logo / search / category links) at body start
-   - Hero collage (Top7 from trending → 1 big + 6 small; padded to 13 with next Top games)
-   - "Trending" shelf (Top20), per-category shelves (>= 10 cards each), "New" shelf (isNew)
-   Badges: Hot = trending.hot, New = trending.new. All cards link to real game URLs (HTTP 200 via existing site). */
-(function () {
-  var HOME = document.getElementById('gz-pk-home');
-  var featured = document.getElementById('gz-pk-hero');
-  if (!HOME || !featured || typeof GAMES === 'undefined') return;
-  // 2026-12-17: 60 template clones are status:'hidden' (noindexed, kept reachable) — exclude from every home shelf.
-  // VISIBLE is a const from games-data.js: never reassign/redeclare it; use VISIBLE instead.
-  var VISIBLE = GAMES.filter(function (g) { return g.status !== 'hidden'; });
-  var CAT_LABEL = { puzzle: '🧩 Puzzle', arcade: '🕹️ Arcade', casual: '🎲 Casual', card: '🃏 Card', idle: '⏰ Idle', racing: '🏁 Racing', strategy: '♟️ Strategy', shooter: '🎯 Shooter', sports: '⚽ Sports', word: '🔤 Word', simulation: '🏙️ Simulation', action: '⚡ Action', adventure: '🗺️ Adventure' };
-  var CAT_PAGE = { puzzle: '/puzzle-games.html', arcade: '/arcade-games.html', casual: '/casual-games.html', card: '/card-games.html', idle: '/idle-games.html' };
-  var ROW_STRIPE = ['rgba(255,79,109,.10)', 'rgba(78,205,196,.10)', 'rgba(255,176,32,.10)', 'rgba(167,139,250,.10)', 'rgba(74,222,128,.10)', 'rgba(56,189,248,.10)'];
-  var bySlug = {};
-  VISIBLE.forEach(function (g) { bySlug[g.url.replace(/\//g, '')] = g; });
-  // Derived category from name/tags/desc (catalog cat is uniformly "puzzle" after the reskin import).
-  var CAT_RULES = [
-    ['card', /\b(card|solitaire|poker|blackjack|mahjong|hanafuda|rummy|uno|klondike)\b/i],
-    ['idle', /\b(idle|tycoon|clicker|incremental|bakery|bistro|farm|cafe|shop|restaurant|hospital|clinic|hotel|merger)\b/i],
-    ['racing', /\b(racing|drift|racer|drive|car|speed|traffic|parking|motor|sprint|race)\b/i],
-    ['strategy', /\b(strategy|tower|defense|td\b|kingdom|war|battle|siege|tactics|commander|empire|chess|go\b|ludo|garden vs zombies)\b/i],
-    ['arcade', /\b(arcade|shooter|sniper|blast|breakout|pinball|jump|run|runner|dash|hop|flappy|snake|tetris|stack|bounce|slash|whack|bowling|billiards|pool|golf|soccer|basketball)\b/i],
-    ['puzzle', /\b(puzzle|match|sort|link|pop|clear|jam|rescue|escape|fill|pour|tile|block|hex|ring|screw|pin\b|color|bubble|candy|fruit|merge|2048|sudoku|word|quiz|trivia|draw|dress|jigsaw|nonogram|logic)\b/i],
+/* Shared game finder. The static catalog stays available when scripts are unavailable. */
+(() => {
+  const home = document.querySelector('#gz-pk-home');
+  const root = home || document.querySelector('#gz-cat-page');
+  if (!root || typeof GAMES === 'undefined') return;
+  const cat = root.dataset.cat || '';
+  const live = GAMES.filter(g => g.status === 'live').map(g => ({...g, slug:g.url.slice(1,-1)}));
+  const byId = new Map(live.map(g => [g.slug,g]));
+  const resolve = slugs => Array.from(new Set(slugs)).map(id=>byId.get(id)).filter(Boolean);
+  const read = key => {
+    try {
+      const rows = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(rows) ? resolve(rows.map(r=>typeof r === 'string' ? r : r.slug || r.url?.split('/')[1])) : [];
+    } catch { return []; }
+  };
+  const saved = new Set(read('gz_saved_v1').map(g=>g.slug));
+  const recent = read('gz_recent_games').slice(0,6);
+  const esc = str => String(str).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const icons = {
+    heart:'M20.8 5.9a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z',
+    search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+    random:'M3 6h3C12 6 12 18 18 18h3m-4-4 4 4-4 4M3 18h3c2 0 3-1 4-3m4-6c1-2 2-3 4-3h3m-4-4 4 4-4 4',
+    book:'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14',
+    play:'M6 4v16l14-8Z', grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    flash:'M14 2 4 14h7l-1 8 10-12h-7Z'
+  };
+  const icon = key => '<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>';
+  const groups = [
+    ['puzzle','Puzzle','magic-sort',/match|2048|2248|sort|sudoku|puzzle|number|maze|tangle|merge|block|tile|logic|clear|gomoku|word|idiom|jigsaw|link|spot|draw|riddle/],
+    ['arcade','Arcade','tetris',/tetris|whale|alpine|courier|arcade|tower|rescue|turret|catch|shoot|aim|dash|run|hop|pop|bounce|jump|flap|rocket|stack|laser|war|knife|blast|siege|target|dogfight|strike|bullet|defen|speed|race|racing|drift|dunk/],
+    ['casual','Casual','pixel-kitty-match-3d',/casual|pet|color|tower|sort|idle|letter|fruit|candy|match|whale|cat|kitty|relax|cute|dress|bowl|bloom|melon/],
+    ['card','Cards & board','neon-gomoku-ai-pro',/card|mahjong|hanafuda|solitaire|gomoku|chess|board|memory|dice|poker/],
+    ['idle','Tap & manage','potion-pantry',/idle|sim|tycoon|clinic|hospital|farm|restaurant|bistro|clicker|bakery|cafe|store|market|manager|hotel|shop|potion-pantry|stack-the-sun|merge-dream-home|mega-melon/],
+    ['racing','Racing','turbo-pals-grand-prix',/racing|race|kart|prix|traffic|drift|car-|drive|motor/],
+    ['strategy','Strategy','starship-dogfight',/defense|defence|tactics|turret|guard|commander|strategy|siege|gomoku|chess|tower-td/]
   ];
-  var CAT_KEYS = ['puzzle', 'arcade', 'card', 'idle', 'racing', 'strategy'];
-  function derivedCat(g) {
-    var hay = (g.name + ' ' + (g.tags || []).join(' ') + ' ' + (g.desc || '')).toLowerCase();
-    for (var i = 0; i < CAT_RULES.length; i++) { var r = CAT_RULES[i]; if (r[1].test(hay)) return r[0]; }
-    return 'casual';
+  const primary = live.filter(g => !g.editionOf);
+  const groupList = group => primary.filter(g=>group[3].test([g.slug,g.cat==='puzzle'?'':g.cat,...(g.tags||[]).filter(t=>t!=='Puzzle')].join(' ').toLowerCase()));
+  const top = resolve(['tetris','abyss-whale','magic-sort','starship-dogfight','turbo-pals-grand-prix','stack-the-sun','pixel-kitty-match-3d','neon-gomoku-ai-pro']);
+  const picks = resolve(['alpine-courier','hanafuda-rings','pixel-ball-laser-bounce','void-mahjong-slide-pair','glacier-rescue','neon-mega-melon-3d','void-tangle-knot-3d','saltline','turbo-tails','turbo-judge-idiom-court','iron-shelf-match-master','sky-periscope']).filter(g=>!g.editionOf);
+  const priority = resolve([...top,...picks,...primary,...live].map(g=>g.slug));
+  const nav=document.createElement('header');
+  nav.className='gz-pk-topnav';
+  nav.innerHTML='<div class="zip-bar"><a class="pk-logo" href="/" aria-label="GameZipper home"><img src="/gz-mark.svg" width="42" height="42" alt="">Game<span>Zipper</span></a>'+
+    '<label class="pk-search">'+icon('search')+'<input id="pk-search" placeholder="Search games" type="search" aria-label="Search all games" autocomplete="off" maxlength="80"><kbd>/</kbd></label>'+
+    '<nav aria-label="Shortcuts"><a href="/blog.html" title="Game guides" aria-label="Game guides">'+icon('book')+'<span>Guides</span></a><button id="zip-saved" aria-label="Saved games" aria-pressed="false" title="Saved games">'+icon('heart')+'<span>Saved</span></button><button id="zip-random" title="Play a random game" aria-label="Play a random game">'+icon('random')+'<span>Surprise me</span></button></nav></div>';
+  document.body.prepend(nav);
+  const find=id=>document.getElementById(id);
+  const q=find('pk-search');
+  const chips=document.createElement('nav');
+  chips.className='zip-tabs'; chips.setAttribute('aria-label','Browse by category');
+  chips.innerHTML='<a href="/" data-group="">'+icon('grid')+'All games</a>'+groups.map(([id,label,thumb],i)=>
+    '<a data-group="'+id+'" href="'+(i<5?'/'+id+'-games.html':'/?genre='+id)+'"><img width="26" height="26" alt="" src="/covers/'+thumb+'.webp">'+label+'</a>').join('');
+  const buttons = Array.from(chips.children);
+  const heading = home?.querySelector('h1');
+  if(heading){heading.removeAttribute('role');heading.removeAttribute('tabindex');heading.removeAttribute('style');heading.removeAttribute('title');heading.removeAttribute('onclick');heading.removeAttribute('onkeydown');heading.textContent='Free online games';}
+  const discover = document.createElement('div'); discover.className='zip-discover';
+  const results = document.createElement('section'); results.className='zip-results'; results.hidden=true;
+  results.innerHTML='<div class="zip-row"><h2 aria-live="polite"></h2><select id="pk-sort" aria-label="Sort games"><option value="recommended">Recommended</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></div><div class="zip-grid"></div><p class="zip-empty" hidden></p><button class="zip-reset">Browse all games</button>';
+  const card=(g,pos=100)=>'<div class="zip-item"><a class="pk-card" href="'+g.url+'" aria-label="'+esc(g.name+(g.editionLabel?' · '+g.editionLabel:''))+'" title="'+esc(g.name)+'">'+(g.editionLabel?'<span class="edition-tag">'+esc(g.editionLabel)+'</span>':'')+'<div class="pk-art"><img width="408" height="408" '+(pos<8?'':'loading="lazy" ')+'decoding="async" src="/covers/'+g.slug+'.webp" alt=""></div><span class="pk-title">'+esc(g.name)+'</span></a><button class="zip-save" type="button" data-save="'+g.slug+'" aria-label="Save '+esc(g.name)+'" aria-pressed="'+saved.has(g.slug)+'">'+icon('heart')+'</button></div>';
+  const row=(id,title,list,c='')=>'<section id="'+id+'" class="gz-pk-row '+c+'"><h2>'+title+'</h2><div class="zip-grid">'+list.map(g=>card(g)).join('')+'</div></section>';
+  const hero=find('gz-pk-hero');
+  if(home){
+    if(recent.length)hero.insertAdjacentHTML('beforebegin',row('pk-recent','Recently played',recent));
+    hero.insertAdjacentHTML('beforeend',top.map(card).join(''));
+    discover.append(heading,...(find('pk-recent')?[find('pk-recent')]:[]));
+    // Do not reparent the iframe. Detaching it discards a player's in-progress board.
+    root.insertBefore(discover,hero);
+    hero.insertAdjacentHTML('afterend',row('pk-trending','More to play',picks.slice(0,6))+row('pk-new','Explore all games',priority.filter(g=>!top.includes(g)&&!picks.slice(0,6).includes(g)&&g.slug!=='2048'&&!g.editionOf))+
+      row('pk-editions','Other editions',priority.filter(g=>g.editionOf)));
+    find('pk-editions').querySelector('h2').insertAdjacentHTML('afterend','<p class="edition-note">These listings share gameplay with games above. The label shows which game opens.</p>');
+    const compact=matchMedia('(min-width:361px) and (max-width:620px), (min-width:801px) and (max-width:1080px)');
+    const tail=Array.from(hero.querySelectorAll('.zip-item')).slice(-2);
+    function balanceHero(){
+      if(compact.matches)find('pk-trending').querySelector('.zip-grid').prepend(...tail);
+      else hero.append(...tail);
+    }
+    balanceHero();
+    compact.addEventListener?.('change', balanceHero);
+    find('gz-home-static-links')?.remove();
   }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function card(slug, opts) {
-    var g = bySlug[slug]; if (!g) return '';
-    opts = opts || {};
-    var badge = opts.hot ? '<span class="pk-badge hot">HOT</span>' : (opts.isNew ? '<span class="pk-badge new">NEW</span>' : '');
-    // 1:1 square thumb. <img loading=lazy> (background-image cannot lazy-load): hero = eager/high priority, first 10 in a shelf = eager, rest lazy.
-    var thumb = '/thumbs/' + slug + (opts.big ? '-sq800.jpg' : '-sq.jpg');
-    var eager = !!opts.big; var imgIdx = opts.imgIndex == null ? 99 : opts.imgIndex;
-    var imgAttrs = eager ? 'fetchpriority="high"' : (imgIdx < 10 ? '' : 'loading="lazy"');
-    return '<a class="pk-card" href="' + g.url + '" title="' + esc(g.name) + ' — Click to play" aria-label="' + esc(g.name) + '">' + badge +
-      '<div class="pk-art"><span aria-hidden="true">' + (g.emoji || '🎮') + '</span><img ' + imgAttrs + ' decoding="async" src="' + thumb + '" alt="" width="480" height="480" onerror="this.remove()"><div class="pk-play"><span>▶ PLAY</span></div></div>' +
-      '<div class="pk-title">' + esc(g.name) + '</div></a>';
+  root.prepend(chips);chips.after(results);
+  let filter = groups.find(([id])=>id===(cat||new URLSearchParams(location.search).get('genre'))), savedOnly=false;
+  const sort=find('pk-sort');
+  function refresh(){
+    const query=q.value.trim().toLowerCase();
+    const active=!!(query||filter||savedOnly);
+    let list = query?priority.filter(g=>query.split(/\s+/).every(word=>[g.name,g.slug,...(g.tags||[])].join(' ').toLowerCase().includes(word))):
+      savedOnly?resolve([...saved].reverse()):filter?groupList(filter):priority;
+    if(sort.value!=='recommended')list=list.slice().sort((a,b)=>a.name.localeCompare(b.name)*(sort.value==='za'?-1:1));
+    buttons.forEach(btn=>{if(!query&&!savedOnly&&btn.dataset.group===(filter?.[0]||''))btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});
+    find('zip-saved').setAttribute('aria-pressed',String(savedOnly&&!query));
+    results.hidden=!active;
+    root.classList.toggle('is-browsing',active);
+    if(!active)return;
+    const label=query?'Search results':savedOnly?'Saved games':filter[1]+' games';
+    const heading=results.querySelector('h2,h1');
+    heading.textContent=label+' · '+list.length;
+    results.querySelector('.zip-grid').innerHTML=list.map(card).join('');
+    const empty=results.querySelector('.zip-empty');empty.hidden=!!list.length;
+    empty.textContent=query?'No matches for “'+q.value.trim()+'”. Try “sort”, “racing” or “2048”.':'Use the heart on any game to save it on this device.';
+    sort.hidden=list.length<2;
   }
-  function uniq(list) { var seen = {}; return list.filter(function (s) { if (seen[s] || !bySlug[s]) return false; seen[s] = 1; return true; }); }
-  function shelf(id, title, sub, slugs, opts) {
-    opts = opts || {};
-    var items = uniq(slugs).slice(0, opts.limit || 30).map(function (s, i) { return card(s, { hot: opts.hotSet && opts.hotSet[s], isNew: opts.newSet && opts.newSet[s], imgIndex: i }); }).join('');
-    if (!items) return '';
-    var more = opts.more ? '<a class="pk-more" href="' + opts.more + '">See all →</a>' : '';
-    return '<section class="gz-pk-row" id="' + id + '"' + (opts.stripe ? ' data-accent style="--pk-stripe:' + opts.stripe + '"' : '') + '><div class="gz-pk-row-head"><h2>' + title + (sub ? ' <em>' + sub + '</em>' : '') + '</h2>' + more + '</div><div class="gz-pk-shelf"><div class="pk-track">' + items + '</div></div></section>';
-  }
-  // Continue playing: last 6 games this browser opened (written by gz-game-layout.js). Hidden when empty — no dead shelf.
-  var recent = []; try { recent = (JSON.parse(localStorage.getItem('gz_recent_games') || '[]') || []).map(function (r) { return typeof r === 'string' ? r : (r && (r.slug || (r.url || '').replace(/\//g, ''))); }).filter(function (s) { return bySlug[s]; }).slice(0, 6); } catch (e) {}
-  var recentHtml = recent.length ? shelf('pk-recent', '▶ Continue playing', 'pick up where you left off', recent, { stripe: 'linear-gradient(90deg,#1b2540,#121a2c)', limit: 6 }) : '';
-  if (recentHtml) featured.insertAdjacentHTML('beforebegin', recentHtml);
-  fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) {
-    if (!r.ok) throw new Error('Unable to load game rankings');
-    return r.json();
-  }).then(function (T) {
-    var hot = {}; (T.hot || []).forEach(function (s) { hot[s] = 1; });
-    var isNew = {}; (T.new || []).forEach(function (s) { isNew[s] = 1; });
-    // Hero: top7 → first is big, rest small; pad to 13 with next ranked games
-    var hero = uniq(T.hero || []);
-    var rest = uniq((T.top || []).concat((T.items || []).map(function (i) { return i.slug; }))).filter(function (s) { return hero.indexOf(s) < 0; });
-    var heroList = hero.concat(rest).slice(0, 15);
-    var heroHtml = heroList.filter(function (slug) { return slug !== '2048'; }).map(function (slug) {
-      return card(slug, { hot: hot[slug], isNew: !hot[slug] && isNew[slug] });
-    }).join('');
-    // Categories present in catalog
-    var cats = {}; VISIBLE.forEach(function (g) { var c = (g.cat !== 'puzzle' && g.cat) ? g.cat : derivedCat(g); (cats[c] = cats[c] || []).push(g.url.replace(/\//g, '')); });
-    var rank = {}; (T.items || []).forEach(function (i, k) { rank[i.slug] = k; });
-    var byRank = function (a, b) { return (rank[a] == null ? 1e9 : rank[a]) - (rank[b] == null ? 1e9 : rank[b]); };
-    var trending = uniq(T.top || []).slice(0, 20);
-    var newGames = VISIBLE.filter(function (g) { return isNew[g.url.replace(/\//g, '')]; }).sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); }).map(function (g) { return g.url.replace(/\//g, ''); }).slice(0, 20);
-    var catOrder = ['puzzle', 'arcade', 'casual', 'card', 'idle', 'racing', 'strategy'];
-    var catShelves = catOrder.filter(function (c) { return cats[c] && cats[c].length >= 10; }).map(function (c, i) {
-      return shelf('pk-cat-' + c, CAT_LABEL[c] || c, cats[c].length + ' games', cats[c].slice().sort(byRank), { stripe: ROW_STRIPE[i % ROW_STRIPE.length], limit: 24, hotSet: hot, newSet: isNew, more: CAT_PAGE[c] });
-    }).join('');
-    var catChips = catOrder.filter(function (c) { return cats[c] && cats[c].length >= 10; }).map(function (c) { return '<a href="#pk-cat-' + c + '">' + (CAT_LABEL[c] || c) + '</a>'; }).join('');
-    // Keep the live iframe mounted when ranked games arrive.
-    featured.insertAdjacentHTML('beforeend', heroHtml);
-    HOME.insertAdjacentHTML('beforeend',
-      shelf('pk-trending', '🔥 Trending', 'most played this week', trending, { stripe: ROW_STRIPE[0], limit: 20, hotSet: hot, newSet: isNew }) +
-      '<div class="gz-pk-cats" aria-label="Categories">' + catChips + '</div>' +
-      catShelves +
-      shelf('pk-new', '✨ New', 'freshly added', newGames, { stripe: ROW_STRIPE[1], limit: 20, newSet: isNew }) +
-      '<div class="gz-pk-all"><a class="pk-more" href="/sitemap-page.html" style="display:inline-block;margin:18px 0 6px;font-weight:700">Browse all ' + VISIBLE.length + ' games →</a></div>');
-    document.getElementById('gz-home-static-links').remove();
-    if (pkSearch.value) applyFilter(pkSearch.value);
-  }).catch(function () { /* Keep the playable hero and fallback links available. */ });
-  // Sticky nav: injected at body start; search wires to the existing search input if present
-  var nav = document.createElement('div'); nav.className = 'gz-pk-topnav';
-  nav.innerHTML = '<a class="pk-logo" href="/">Game<span>Zipper</span></a><label class="pk-search"><span aria-hidden="true">🔍</span><input id="pk-search" type="search" placeholder="Search games" aria-label="Search games"></label><nav class="pk-links"><a href="/puzzle-games.html">Puzzle</a><a href="/arcade-games.html">Arcade</a><a href="/casual-games.html">Casual</a><a href="/card-games.html">Card</a><a class="pk-more" href="/sitemap-page.html">All games</a></nav>';
-  document.body.insertBefore(nav, document.body.firstChild);
-  var pkSearch = document.getElementById('pk-search');
-  var hint = document.createElement('div'); hint.className = 'pk-filter-hint'; hint.hidden = true; nav.appendChild(hint);
-  function applyFilter(q) {
-    q = (q || '').trim().toLowerCase(); var shown = 0;
-    document.querySelectorAll('#gz-pk-home .pk-card').forEach(function (a) { var name = (a.getAttribute('title') || '').toLowerCase(); var hit = !q || name.indexOf(q) >= 0; a.style.display = hit ? '' : 'none'; if (hit && q) shown++; });
-    document.querySelectorAll('#gz-pk-home .gz-pk-row, #gz-pk-home .gz-pk-hero').forEach(function (sec) { var any = !!sec.querySelector('.pk-card:not([style*="display: none"])'); sec.hidden = !!q && !any; });
-    if (q) { hint.hidden = false; hint.textContent = '🔍 ' + shown + ' games match “' + q + '” — press Esc to clear'; } else { hint.hidden = true; }
-  }
-  if (pkSearch) {
-    var q0 = new URLSearchParams(location.search).get('q'); if (q0) { pkSearch.value = q0; }
-    pkSearch.addEventListener('input', function () { applyFilter(pkSearch.value); });
-    pkSearch.addEventListener('keydown', function (e) { if (e.key === 'Escape') { pkSearch.value = ''; applyFilter(''); } if (e.key === 'Enter') { e.preventDefault(); } });
-    setTimeout(function () { if (pkSearch.value) applyFilter(pkSearch.value); }, 1500);
-  }
+  const goTop=()=>window.scrollTo({top:0,behavior:'instant'});
+  q.addEventListener('input',()=>{savedOnly=false;refresh();goTop()});
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'&&q.value.trim())results.querySelector('a.pk-card')?.click()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();q.focus();q.select()}
+    if(e.key==='Escape'&&(q.value||savedOnly||document.activeElement===q)){q.value='';savedOnly=false;refresh();q.blur()}
+  });
+  sort.onchange=refresh;
+  results.querySelector('.zip-reset').onclick=()=>{if(!home||filter)location.href='/';else{q.value='';savedOnly=false;refresh();goTop()}};
+  find('zip-saved').onclick=()=>{savedOnly=!savedOnly;q.value='';refresh();goTop()};
+  find('zip-random').onclick=()=>{location.href=primary[Math.floor(Math.random()*primary.length)].url};
+  root.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-save]');if(!btn)return;
+    const id=btn.dataset.save;
+    if(saved.has(id))saved.delete(id);else saved.add(id);
+    try{localStorage.setItem('gz_saved_v1',JSON.stringify([...saved]))}catch{}
+    root.querySelectorAll('[data-save="'+id+'"]').forEach(b=>b.setAttribute('aria-pressed',saved.has(id)));
+    if(savedOnly){refresh();(results.querySelector('[data-save]')||find('zip-saved')).focus()}
+  });
+  q.value=new URLSearchParams(location.search).get('q')||'';
+  if(!home)results.querySelector('h2').outerHTML='<h1 aria-live="polite"></h1>';
+  refresh();
+  document.body.classList.add('zip-ready');
+  if(location.hash==='#pk-search')q.focus();
+  const chip=chips.querySelector('[aria-current]');
+  if(chip&&chip.offsetLeft+chip.offsetWidth>chips.clientWidth)chips.scrollLeft=chip.offsetLeft-40;
 })();
