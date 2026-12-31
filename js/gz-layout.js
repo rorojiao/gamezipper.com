@@ -29,10 +29,10 @@
   const groups = [
     ["puzzle", "Puzzle", "magic-sort", "2048 tetris magic-sort glacier-rescue hanafuda-rings orbit-marble potion-pantry pixel-ball-laser-bounce arcane-arrow-out-3d turbo-car-klotski-3d pixel-cube-chain-2048 neon-gomoku-ai-pro iron-ink-riddle arcane-idiom-hero-202 pixel-kitty-match-3d void-mahjong-slide-pair arcane-mahjong-slide-pairs iron-poetry-flower-chain void-tangle-knot-3d"],
     ["arcade", "Arcade", "tetris", "tetris abyss-whale alpine-courier neon-abyss-squad asteroid-siege aurora-turret neon-reef-drift orbit-marble stack-the-sun pixel-ball-laser-bounce pixel-hoop-dunk-master iron-monkey-dash-3d arcane-catwalk-queen-run-3d turbo-stay-in-the-bowl iron-whack-a-mole-arcade saltline turbo-tails starship-dogfight pelican-on-a-bike turbo-pals-grand-prix"],
-    ["casual", "Casual", "pixel-kitty-match-3d", "magic-sort abyss-whale dawn-watch glacier-rescue potion-pantry stack-the-sun pixel-kitty-match-3d what-the-water-keeps pelican-on-a-bike turbo-stay-in-the-bowl arcane-catwalk-queen-run-3d iron-poetry-flower-chain"],
+    ["casual", "Casual", "pixel-kitty-match-3d", "magic-sort abyss-whale dawn-watch glacier-rescue potion-pantry stack-the-sun pixel-kitty-match-3d what-the-water-keeps pelican-on-a-bike turbo-stay-in-the-bowl arcane-catwalk-queen-run-3d iron-poetry-flower-chain iron-whack-a-mole-arcade"],
     ["card", "Cards & board", "neon-gomoku-ai-pro", "neon-gomoku-ai-pro hanafuda-rings arcane-mahjong-slide-pairs void-mahjong-slide-pair 2048"],
     ["idle", "Tap & manage", "potion-pantry", "potion-pantry stack-the-sun iron-whack-a-mole-arcade pixel-hoop-dunk-master glacier-rescue"],
-    ["racing", "Racing", "turbo-pals-grand-prix", "turbo-pals-grand-prix turbo-tails"],
+    ["racing", "Racing", "turbo-pals-grand-prix", "turbo-pals-grand-prix turbo-tails neon-reef-drift arcane-catwalk-queen-run-3d"],
     ["strategy", "Strategy", "aurora-turret", "aurora-turret neon-gomoku-ai-pro asteroid-siege turbo-car-klotski-3d"]
   ];
   const primary = live.filter(g => !g.editionOf);
@@ -85,10 +85,60 @@
   root.prepend(chips);chips.after(results);
   let filter = groups.find(([id])=>id===(cat||new URLSearchParams(location.search).get('genre'))), savedOnly=false;
   const sort=find('pk-sort');
+  // Use the same set and order as the genre links. Index titles once, including editions.
+  const clean = s => s.normalize('NFKC').toLowerCase().replace(/[&+]/g,' and ')
+    .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const genres = new Map(groups.flatMap(group =>
+    [group[0],clean(group[1])].map(key=>[key,group])));
+  for (const [key,id] of Object.entries({
+    puzzles:'puzzle',cards:'card',board:'card','cards board':'card','card and board':'card',
+    tap:'idle',management:'idle','tap and management':'idle',race:'racing'
+  })) genres.set(key,genres.get(id));
+  // The collection also has three narrower categories not shown in the rail.
+  const collections = new Map([
+    ['action', 'neon-abyss-squad abyss-whale alpine-courier asteroid-siege dawn-watch pixel-ball-laser-bounce iron-monkey-dash-3d saltline starship-dogfight'],
+    ['sports', 'pixel-hoop-dunk-master pelican-on-a-bike'],
+    ['words', 'iron-ink-riddle arcane-idiom-hero-202 iron-poetry-flower-chain']
+  ]);
+  collections.set('word', collections.get('words'));
+  collections.set('sport', collections.get('sports'));
+  const catalog = priority.map(game=>{
+    const name=clean(game.name), slug=clean(game.slug);
+    const tags=game.editionOf ? '' : clean((game.tags||[]).join(' '));
+    return {game,name,slug,text:name+' '+slug+' '+tags};
+  });
+  function search(query) {
+    const raw=clean(query);
+    if(!raw)return [];
+    const term=raw.replace(/^(?:(?:free|online|browser) )+/,'')
+      .replace(/(?:^| )(?:(?:online|browser|free) )?games?(?: online)?$/,'').trim();
+    if(!term || term==='all')return primary;
+    if(genres.has(term))return groupList(genres.get(term));
+    if(collections.has(term))return resolve(collections.get(term).split(' '));
+    const words=term.split(' ');
+    const exact=[],titles=[],matches=[];
+    for(const {game,name,slug,text} of catalog){
+      if(name===raw||name===term||slug===term)exact.push(game);
+      else if(name.startsWith(term+' ')||slug.startsWith(term+' '))titles.push(game);
+      else if(words.every(word=>text.includes(word)))matches.push(game);
+    }
+    return [...exact,...titles,...matches];
+  }
+  // These are links to other categories, never hits for an unmatched query.
+  const alternatives=document.createElement('nav');
+  alternatives.className='zip-suggest';
+  alternatives.setAttribute('aria-label','Try another category');
+  for(const id of ['puzzle','arcade','racing']){
+    const link=buttons.find(btn=>btn.dataset.group===id).cloneNode(true);
+    link.removeAttribute('aria-current');
+    alternatives.append(link);
+  }
+  const empty=results.querySelector('.zip-empty');
+  empty.after(alternatives);
   function refresh(){
     const query=q.value.trim().toLowerCase();
     const active=!!(query||filter||savedOnly);
-    let list = query?priority.filter(g=>query.split(/\s+/).every(word=>[g.name,g.slug,...(g.editionOf?[]:g.tags||[])].join(' ').toLowerCase().includes(word))):
+    let list = query ? search(query) :
       savedOnly?resolve([...saved].reverse()):filter?groupList(filter):priority;
     if(sort.value!=='recommended')list=list.slice().sort((a,b)=>a.name.localeCompare(b.name)*(sort.value==='za'?-1:1));
     buttons.forEach(btn=>{if(!query&&!savedOnly&&btn.dataset.group===(filter?.[0]||''))btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});
@@ -100,8 +150,8 @@
     const heading=results.querySelector('h2,h1');
     heading.textContent=label+' · '+list.length;
     results.querySelector('.zip-grid').innerHTML=list.map(card).join('');
-    const empty=results.querySelector('.zip-empty');empty.hidden=!!list.length;
-    empty.textContent=query?'No matches for “'+q.value.trim()+'”. Try “sort”, “racing” or “2048”.':'Use the heart on any game to save it on this device.';
+    empty.hidden=alternatives.hidden=!!list.length;
+    empty.textContent=query?'No matches for “'+q.value.trim()+'”. Try a category below.':'Tap the heart on a game to save it here on this device.';
     sort.hidden=list.length<2;
   }
   const goTop=()=>window.scrollTo({top:0,behavior:'instant'});
@@ -110,10 +160,10 @@
   document.addEventListener('keydown',e=>{
     if(e.isComposing||e.keyCode===229)return;
     if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();q.focus();q.select()}
-    if(e.key==='Escape'&&(q.value||savedOnly||document.activeElement===q)){q.value='';savedOnly=false;refresh();q.blur()}
+    if(e.key==='Escape'&&(q.value||savedOnly)){e.preventDefault();q.value='';savedOnly=false;refresh();goTop();q.focus({preventScroll:true})}
   });
   sort.onchange=refresh;
-  results.querySelector('.zip-reset').onclick=()=>{if(!home||filter)location.href='/';else{q.value='';savedOnly=false;refresh();goTop()}};
+  results.querySelector('.zip-reset').onclick=()=>{if(!home||filter)location.href='/';else{q.value='';savedOnly=false;refresh();goTop();q.focus({preventScroll:true})}};
   find('zip-saved').onclick=()=>{savedOnly=!savedOnly;q.value='';refresh();goTop()};
   find('zip-random').onclick=()=>{location.href=primary[Math.floor(Math.random()*primary.length)].url};
   root.addEventListener('click',e=>{
