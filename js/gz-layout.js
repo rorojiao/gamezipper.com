@@ -106,8 +106,9 @@
   }
   const goTop=()=>window.scrollTo({top:0,behavior:'instant'});
   q.addEventListener('input',()=>{savedOnly=false;refresh();goTop()});
-  q.addEventListener('keydown',e=>{if(e.key==='Enter'&&q.value.trim())results.querySelector('a.pk-card')?.click()});
+  q.addEventListener('keydown',e=>{if(!e.isComposing&&e.keyCode!==229&&e.key==='Enter'&&q.value.trim())results.querySelector('a.pk-card')?.click()});
   document.addEventListener('keydown',e=>{
+    if(e.isComposing||e.keyCode===229)return;
     if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();q.focus();q.select()}
     if(e.key==='Escape'&&(q.value||savedOnly||document.activeElement===q)){q.value='';savedOnly=false;refresh();q.blur()}
   });

@@ -155,6 +155,8 @@
       restart: 'M4 4v6h6M4.5 10a8 8 0 1 1 1 7',
       next: 'M5 5v14l10-7zM19 5v14',
       arrow: 'M4 12h16m-7-7 7 7-7 7',
+      grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+      close: 'M6 6l12 12M18 6 6 18',
       menu: 'M4 6h16M4 12h16M4 18h16'
     };
     return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + lines[name] + '"/></svg>';
@@ -168,7 +170,7 @@
   var same = others.filter(function (s) { return bySlug[s].cat === meta.cat; });
   var candidates = same.length ? same : others;
   var next = bySlug[candidates[Math.floor(Math.random() * candidates.length)]];
-  var rail;
+  var rail, picker, openPicker;
   if (!framed) {
     rail = document.createElement('aside');
     rail.className = 'gz-pk-side';
@@ -211,21 +213,52 @@
       handle.setAttribute('aria-label', handle.title);
       handle.innerHTML = icon('menu');
       handle.hidden = true;
-      body.appendChild(handle);
+      body.insertBefore(handle, stage);
+      // The page cannot scroll in this mode. Keep fallback links out of the tab
+      // order and expose the recommendations through a native modal instead.
+      below.setAttribute('inert', '');
+      picker = document.createElement('dialog');
+      if (typeof picker.showModal === 'function') {
+        picker.id = 'gz-game-picker';
+        picker.setAttribute('aria-labelledby', 'gz-picker-heading');
+        picker.innerHTML = '<div class="gz-picker-head"><h2 id="gz-picker-heading">More games</h2>' +
+          action('gz-close-picker', 'Close game list', 'close') + '</div>' +
+          '<div class="gz-picker-list"></div><div class="gz-picker-foot">' +
+          '<a href="/">All games ' + icon('arrow') + '</a><a href="/blog.html">Game guides ' + icon('arrow') + '</a></div>';
+        body.appendChild(picker);
+        titlebar.querySelector('.pk-actions').insertAdjacentHTML('afterbegin', action('pk-more', 'More games', 'grid'));
+        openPicker = titlebar.querySelector('#pk-more');
+        openPicker.setAttribute('aria-haspopup', 'dialog');
+        openPicker.setAttribute('aria-controls', picker.id);
+        openPicker.addEventListener('click', function () {
+          picker.showModal();
+          picker.querySelector('.gz-picker-list').scrollTop = 0;
+        });
+        picker.querySelector('#gz-close-picker').addEventListener('click', function () { picker.close(); });
+        picker.addEventListener('click', function (e) {
+          if (e.target !== picker) return;
+          var r = picker.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) picker.close();
+        });
+        picker.addEventListener('close', function () { openPicker.focus({ preventScroll: true }); });
+        ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click'].forEach(function (type) {
+          picker.addEventListener(type, function (ev) { ev.stopPropagation(); });
+        });
+      } else { picker = null; }
       function compact(on) {
         body.classList.toggle('gz-playing-focus', on);
         handle.hidden = !on;
       }
       function restore() {
         compact(false);
-        titlebar.querySelector('#pk-restart').focus({ preventScroll: true });
+        (openPicker || titlebar.querySelector('#pk-next') || titlebar.querySelector('.pk-back')).focus({ preventScroll: true });
       }
       handle.addEventListener('click', restore);
       document.addEventListener('pointerdown', function (ev) {
         if (wrap.contains(ev.target) || ev.target.closest('#card button, #start')) compact(true);
       }, { passive: true, capture: true });
       document.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Escape' && !handle.hidden) compact(false);
+        if (ev.key === 'Escape' && !handle.hidden) restore();
       });
     }
   }
@@ -256,13 +289,18 @@
         return '<a href="' + g.url + '" title="' + esc(g.name) + '"><img loading="lazy" src="/covers/' + s + '.webp" alt="" width="64" height="64"><span>' + esc(g.name) + '</span></a>';
       }).join('');
     }
-    var links = framed ? '' : '<div class="pk-recs"><div class="pk-shelf-h"><h2>More games to try</h2><a href="' + catHref + '">See all ' + icon('arrow') + '</a></div><div class="pk-track">' + recs.map(cardHtml).join('') + '</div></div>';
+    var links = framed || picker ? '' : '<div class="pk-recs"><div class="pk-shelf-h"><h2>More games to try</h2><a href="' + catHref + '">See all ' + icon('arrow') + '</a></div><div class="pk-track">' + recs.map(cardHtml).join('') + '</div></div>';
     below.innerHTML = links + '<div class="pk-ad-slot" aria-label="Advertisement"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8346383990981353" data-ad-slot="1099212472" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});<\/script></div>';
     if (!framed) {
+      if (picker) {
+        var list = picker.querySelector('.gz-picker-list');
+        if (!picker.open) list.innerHTML = recs.map(cardHtml).join('');
+      }
       below.dataset.recCount = String(recs.length);
       below.dataset.recs = recs.join(',');
     }
   }
+  if (picker) picker.querySelector('.gz-picker-list').innerHTML = same.concat(others.filter(function (s) { return same.indexOf(s) < 0; })).slice(0, 12).map(cardHtml).join('');
   if (framed) recommend({});
   else fetch('/js/trending.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })
     .catch(function () { return {}; }).then(recommend);

@@ -1,39 +1,78 @@
-// GameZipper Service Worker v18
+// GameZipper Service Worker v19
 // Pure game caching — Monetag push NOTIFICATIONS DISABLED per user request
 // Strategies: cache-first (static), stale-while-revalidate with 4h max-age (HTML), network-first (API)
 // v12: navigationPreload for faster TTFB on navigation requests
 // v18: bypass browser cache for /gz-analytics.js so EP rotation propagates immediately
 //      (tunnel rotates every ~5min; SW would otherwise hold stale EP for the lifetime of the SW)
-const CACHE='gz-v67';
-const HTML_MAX_AGE=4*60*60*1000; // 4 hours in ms
+const CACHE='gz-v68';
+const HTML_MAX_AGE=4*60*60*1000;
+const OFFLINE_GAMES = ['/2048/', '/magic-sort/', '/tetris/'];
 
-// === Install ===
-self.addEventListener('install',e=>{
-  // Enable navigation preload for faster TTFB on navigation
-  if(self.registration.navigationPreload){
-    e.waitUntil(self.registration.navigationPreload.enable());
+// Read the exact, versioned local dependencies of these self-contained games.
+// Analytics, ads and API requests are never part of an offline bundle.
+async function gameFiles(path, response) {
+  const html = await response.text();
+  const base = new URL(path, self.location.origin);
+  const files = new Set(['/covers/' + path.split('/')[1] + '.webp']);
+  for (const match of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) {
+    const url = new URL(match[1].replace(/&amp;/g, '&'), base);
+    if (url.origin !== base.origin || !/\.(?:js|css)$/.test(url.pathname)) continue;
+    if (/^\/gz-analytics[.]/.test(url.pathname)) continue;
+    files.add(url.pathname + url.search);
   }
+  if (![...files].some(f => f.split('?')[0] === path + 'client.js')) return [];
+  return [...files];
+}
 
-  // Precache top 5 game pages + offline fallback for instant access
-  var precacheURLs=[
-    '/pocket-sort/','/goods-sort/','/100-doors/','/2048/','/akari/','/basketball-shoot/','/blackjack/','/brick-breaker/','/build-a-queen/','/chess/','/circuit-logic/','/helix-jump/','/magic-sort/','/crossmath/','/crossword/','/cryptograms/','/slice-master/','/hex-minesweeper/','/heyawake/','/hidato/','/hotaru-beam/','/flood-fill/','/letter-boxed/','/masyu/','/minesweeper/','/neon-dash/','/nurikabe/','/nyt-tiles/','/shikaku/','/snake/','/solitaire/','/star-battle/','/strands/','/sudoku/','/sugar-sugar/','/suguru/','/tapa/','/tents/','/tetris/','/who-is/','/yajilin/','/stained-glass/','/sandtrix/','/solitaire-roguelite/','/knotwords/','/draw-bridge/','/gobble/','/pin-master/','/tomb-of-the-mask/','/threes/','/gecko-out/','/bus-traffic-fever/','/triple-match-3d/','/love-balls/','/arrow-puzzle/','/rope-rescue/','/woodoku/','/maze-paint/','/seating-puzzle/','/rule-rewrite/','/metro-lines/','/virus-buster/','/spin-rings/','/family-tree/','/color-by-number/','/gravity-orbit/','/hotel-rush/','/onet/','/zen-garden/','/centrifuge-separation/','/antikythera-mechanism/'];
-  e.waitUntil(
-    caches.open(CACHE).then(function(c){
-      return Promise.allSettled(
-        precacheURLs.map(function(url){
-          return c.match(url).then(function(r){
-            if(r)return; // already cached
-            return fetch(url).then(function(resp){
-              if(resp&&resp.status===200){
-                return c.put(url,resp.clone());
-              }
-            }).catch(function(){});
-          });
-        })
-      );
-    }).catch(function(){})
-  );
-  self.skipWaiting();
+async function prepareOffline() {
+  const cache = await caches.open(CACHE);
+  const queue = new Map();
+  async function download(path) {
+    const response = await fetch(path, {cache: 'reload'});
+    if (response.status !== 200 || response.redirected) throw new Error(path);
+    return response;
+  }
+  function save(path) {
+    if (!queue.has(path)) queue.set(path, download(path).then(r => cache.put(path, r)));
+    return queue.get(path);
+  }
+  // A failed upgrade must leave the installed worker and its fallback intact.
+  await save('/offline.html');
+  await Promise.allSettled([
+    save('/fonts/nunito.woff2'), save('/gz-mark.svg'),
+    ...OFFLINE_GAMES.map(async path => {
+      const page = await download(path);
+      const files = await gameFiles(path, page.clone());
+      if (!files.length) return;
+      const results = await Promise.allSettled(files.map(save));
+      if (results.every(x => x.status === 'fulfilled')) await cache.put(path, page);
+    })
+  ]);
+}
+
+async function isPlayable(cache, path, page) {
+  if (!page) return false;
+  const files = await gameFiles(path, page);
+  if (!files.length) return false;
+  const present = await Promise.all(files.map(f => cache.match(f).then(Boolean)));
+  return present.every(Boolean);
+}
+
+async function availableGames() {
+  const cache = await caches.open(CACHE);
+  const ready = await Promise.all(OFFLINE_GAMES.map(async path =>
+    isPlayable(cache, path, await cache.match(path))));
+  return OFFLINE_GAMES.filter((_, i) => ready[i]);
+}
+
+self.addEventListener('message', e => {
+  if (e.data === 'gz-offline-games' && e.ports[0]) {
+    e.waitUntil(availableGames().catch(() => []).then(paths => e.ports[0].postMessage(paths)));
+  }
+});
+
+self.addEventListener('install', e => {
+  e.waitUntil(prepareOffline().then(() => self.skipWaiting()));
 });
 
 // === Activate ===
@@ -41,10 +80,13 @@ self.addEventListener('activate',e=>{
   e.waitUntil(
     caches.keys().then(function(ks){
       // Clean old caches
-      return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));
+      return Promise.all(ks.filter(function(k){return /^gz-v\d+$/.test(k)&&k!==CACHE;}).map(function(k){return caches.delete(k);}));
     }).catch(function(){})
   );
-  e.clients.claim();
+  if (self.registration.navigationPreload) {
+    e.waitUntil(self.registration.navigationPreload.enable().catch(() => {}));
+  }
+  e.waitUntil(self.clients.claim());
 
   // Prune oversized cache entries (keep cache under 50MB)
   e.waitUntil(
@@ -109,7 +151,7 @@ self.addEventListener('fetch',e=>{
           return fetch(e.request).then(function(resp){
             if(resp&&resp.status===200){
               var clone=resp.clone();
-              c.put(e.request,clone);
+              c.put(e.request,clone).catch(function(){});
             }
             return resp;
           });
@@ -119,38 +161,39 @@ self.addEventListener('fetch',e=>{
     return;
   }
 
-  // Stale-while-revalidate for HTML pages (same-origin navigation)
-  // With 4-hour max-age: if cache is older than 4h, prefer fresh network response
-  // Uses navigationPreload for faster TTFB when network response is needed
-  if(url.pathname.endsWith('/')||url.pathname.endsWith('.html')||url.pathname==='/'){
-    e.respondWith(
-      caches.open(CACHE).then(function(c){
-        return c.match(e.request).then(function(cached){
-          // Use navigationPreload response if available, otherwise fetch
-          var networkPromise=(e.preloadResponse||fetch(e.request)).then(function(resp){
-            if(resp&&resp.status===200){
-              var clone=resp.clone();
-              c.put(e.request,clone).catch(function(){});
-            }
-            return resp;
-          }).catch(function(){return cached;});
-
-          // If cached is fresh (<4h), return immediately; else wait for network
-          if(cached){
-            var dateHeader=cached.headers.get('date');
-            var age=dateHeader?(Date.now()-new Date(dateHeader).getTime()):HTML_MAX_AGE+1;
-            if(age<HTML_MAX_AGE)return cached;
-          }
-          return cached||networkPromise;
-        });
-      }).catch(function(){
-        // Offline fallback: serve offline.html for navigation requests
-        if(e.request.mode==='navigate'){
-          return caches.match('/offline.html');
+  // Preload can resolve to undefined. Fall back to a real request in that case.
+  // Keep the refresh alive when a fresh cached response wins the race.
+  if (url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
+    const cached = caches.open(CACHE).then(async cache => {
+      const page = await cache.match(e.request);
+      // After eviction, bookmarks must offer the same choices as the offline list.
+      if (page && e.request.mode === 'navigate' && OFFLINE_GAMES.includes(url.pathname)
+          && !await isPlayable(cache, url.pathname, page.clone())) return null;
+      return page;
+    }).catch(() => null);
+    const network = (async () => {
+      let response;
+      try { response = await e.preloadResponse; } catch (_) {}
+      return response || fetch(e.request);
+    })();
+    e.waitUntil(network.then(response => {
+      if (response.status === 200 && !response.redirected) {
+        const copy = response.clone();
+        return caches.open(CACHE).then(cache => cache.put(e.request, copy));
+      }
+    }).catch(() => {}));
+    e.respondWith((async () => {
+      const old = await cached;
+      if (old && Date.now() - Date.parse(old.headers.get('date')) < HTML_MAX_AGE) return old;
+      try { return await network; } catch (_) {
+        if (old) return old;
+        if (e.request.mode === 'navigate') {
+          const fallback = await caches.open(CACHE).then(cache => cache.match('/offline.html')).catch(() => null);
+          if (fallback) return fallback;
         }
-        return fetch(e.request);
-      })
-    );
+        return Response.error();
+      }
+    })());
     return;
   }
 
