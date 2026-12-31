@@ -39,12 +39,14 @@
   const top = resolve(['tetris','abyss-whale','magic-sort','starship-dogfight','turbo-pals-grand-prix','stack-the-sun','pixel-kitty-match-3d','neon-gomoku-ai-pro']);
   const picks = resolve(['alpine-courier','hanafuda-rings','pixel-ball-laser-bounce','void-mahjong-slide-pair','glacier-rescue','neon-mega-melon-3d','void-tangle-knot-3d','saltline','turbo-tails','turbo-judge-idiom-court','iron-shelf-match-master','sky-periscope']).filter(g=>!g.editionOf);
   const priority = resolve([...top,...picks,...primary,...live].map(g=>g.slug));
-  const nav=document.createElement('header');
+  // Start with functional native links and the final grid dimensions, even on slow connections.
+  const nav=document.querySelector('header.gz-pk-topnav') || document.createElement('header');
+  root.querySelectorAll('[data-zip-initial]').forEach(el=>el.remove());
   nav.className='gz-pk-topnav';
-  nav.innerHTML='<div class="zip-bar"><a class="pk-logo" href="/" aria-label="GameZipper home"><img src="/gz-mark.svg" width="42" height="42" alt="">Game<span>Zipper</span></a>'+
+  if(!nav.isConnected)nav.innerHTML='<div class="zip-bar"><a class="pk-logo" href="/" aria-label="GameZipper home"><img src="/gz-mark.svg" width="42" height="42" alt="">Game<span>Zipper</span></a>'+
     '<label class="pk-search">'+icon('search')+'<input id="pk-search" placeholder="Search games" type="search" aria-label="Search all games" autocomplete="off" maxlength="80"><kbd>/</kbd></label>'+
     '<nav aria-label="Shortcuts"><a href="/blog.html" title="Game guides" aria-label="Game guides">'+icon('book')+'<span>Guides</span></a><button id="zip-saved" aria-label="Saved games" aria-pressed="false" title="Saved games">'+icon('heart')+'<span>Saved</span></button><button id="zip-random" title="Play a random game" aria-label="Play a random game">'+icon('random')+'<span>Surprise me</span></button></nav></div>';
-  document.body.prepend(nav);
+  if(!nav.isConnected)document.body.prepend(nav);
   const find=id=>document.getElementById(id);
   const q=find('pk-search');
   const chips=document.createElement('nav');
@@ -54,7 +56,7 @@
   const buttons = Array.from(chips.children);
   const heading = home?.querySelector('h1');
   if(heading){heading.removeAttribute('role');heading.removeAttribute('tabindex');heading.removeAttribute('style');heading.removeAttribute('title');heading.removeAttribute('onclick');heading.removeAttribute('onkeydown');heading.textContent='Free online games';}
-  const discover = document.createElement('div'); discover.className='zip-discover';
+  const discover = home?.querySelector('.zip-discover') || document.createElement('div'); discover.className='zip-discover';
   const results = document.createElement('section'); results.className='zip-results'; results.hidden=true;
   results.innerHTML='<div class="zip-row"><h2 aria-live="polite"></h2><select id="pk-sort" aria-label="Sort games"><option value="recommended">Recommended</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></div><div class="zip-grid"></div><p class="zip-empty" hidden></p><button class="zip-reset">Browse all games</button>';
   const card=(g,pos=100)=>'<div class="zip-item"><a class="pk-card" href="'+g.url+'" aria-label="'+esc(g.name+(g.editionLabel?' · '+g.editionLabel:''))+'" title="'+esc(g.name)+'">'+(g.editionLabel?'<span class="edition-tag">'+esc(g.editionLabel)+'</span>':'')+'<div class="pk-art"><img width="408" height="408" '+(pos<8?'':'loading="lazy" ')+'decoding="async" src="/covers/'+g.slug+'.webp" alt=""></div><span class="pk-title">'+esc(g.name)+'</span></a><button class="zip-save" type="button" data-save="'+g.slug+'" aria-label="Save '+esc(g.name)+'" aria-pressed="'+saved.has(g.slug)+'">'+icon('heart')+'</button></div>';
@@ -122,7 +124,7 @@
   });
   // The browser history entry owns this view. Keep personal queries out of URLs.
   const view=history.state?.gzCatalog;
-  q.value=view?.query ?? (new URLSearchParams(location.search).get('q')||'');
+  q.value=q.value||view?.query||new URLSearchParams(location.search).get('q')||'';
   if(view){
     savedOnly=!!view.saved && !q.value;
     if(['az','za'].includes(view.sort))sort.value=view.sort;
