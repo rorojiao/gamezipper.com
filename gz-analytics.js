@@ -723,25 +723,41 @@
       // NEW window if gap since previous shift > 20s or window span >= 5s;
       // metric = max window sum. perf 'cls' line (L371) stays cumulative for
       // continuity.
-      var _clsWin = 0, _clsWinStart = 0, _clsLast = 0, _clsBest = 0;
+      /* CLS source attribution (2027-01-01): production mobile CLS was 0.3–1.2 on the
+         home page and the three boutique games, yet every lab reproduction (ads, fonts,
+         overlays, viewport resize) measured 0.000. Record WHICH elements moved in the
+         worst window so the next day of real traffic names the culprit instead of us
+         guessing. Compact: up to 3 "id|tag.class" strings, 48 chars each. */
+      var _clsWin = 0, _clsWinStart = 0, _clsLast = 0, _clsBest = 0, _clsWinSrc = {}, _clsBestSrc = [];
+      function _clsNodeKey(n){
+        if (!n) return '?';
+        var id = n.id ? '#' + n.id : '';
+        var cls = n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).slice(0,2).join('.') : '';
+        return (n.nodeName || '?').toLowerCase() + id + cls;
+      }
       new pObs2(function(list){
         var es = list.getEntries();
         for (var i = 0; i < es.length; i++) {
           var e = es[i];
           if (e.hadRecentInput) continue;
           if (!_clsWin || e.startTime - _clsLast > 20000 || e.startTime - _clsWinStart >= 5000) {
-            if (_clsWin > _clsBest) _clsBest = _clsWin;
-            _clsWin = 0; _clsWinStart = e.startTime;
+            if (_clsWin > _clsBest) { _clsBest = _clsWin; _clsBestSrc = Object.keys(_clsWinSrc).sort(function(a,b){return _clsWinSrc[b]-_clsWinSrc[a]}).slice(0,3); }
+            _clsWin = 0; _clsWinStart = e.startTime; _clsWinSrc = {};
           }
           _clsWin += e.value;
           _clsLast = e.startTime;
-          if (_clsWin > _clsBest) _clsBest = _clsWin;
+          var srcs = e.sources || [];
+          for (var k = 0; k < srcs.length && k < 5; k++) {
+            var key = _clsNodeKey(srcs[k].node).slice(0, 48);
+            _clsWinSrc[key] = (_clsWinSrc[key] || 0) + e.value;
+          }
+          if (_clsWin > _clsBest) { _clsBest = _clsWin; _clsBestSrc = Object.keys(_clsWinSrc).sort(function(a,b){return _clsWinSrc[b]-_clsWinSrc[a]}).slice(0,3); }
         }
       }).observe({ type: 'layout-shift', buffered: true });
       var _clsReport = function(){
         if (!reported.cls && _clsBest) {
           reported.cls = true;
-          ps('vitals_rating', { u: P, metric: 'cls', v: Math.round(_clsBest * 1000) / 1000, r: rate('cls', _clsBest) });
+          ps('vitals_rating', { u: P, metric: 'cls', v: Math.round(_clsBest * 1000) / 1000, r: rate('cls', _clsBest), src: _clsBestSrc.join('|').slice(0, 150) });
         }
       };
       document.addEventListener('visibilitychange', function(){

@@ -80,7 +80,19 @@
       : 'sizes="'+(section==='pk-recent'?'58px':tileSizes)+'" srcset="'+coverSet(slug)+'" src="/covers/'+slug+'.webp"';
     return '<img width="408" height="408" '+(pos<8?'':'loading="lazy" ')+'decoding="async" '+attrs+' alt="">';
   };
-  const card=(g,pos=100,section)=>'<div class="zip-item"><a class="pk-card" href="'+g.url+'" aria-label="'+esc(g.name+(g.editionLabel?' · '+g.editionLabel:''))+'" title="'+esc(g.name)+'">'+(g.editionLabel?'<span class="edition-tag">'+esc(g.editionLabel)+'</span>':'')+'<div class="pk-art">'+art(g.editionOf||g.slug,pos,section)+'</div><span class="pk-title">'+esc(g.name)+'</span></a><button class="zip-save" type="button" data-save="'+g.slug+'" aria-label="Save '+esc(g.name)+'" aria-pressed="'+saved.has(g.slug)+'">'+icon('heart')+'</button></div>';
+  /* Card markup depends only on (game, pos<8, section) and the saved set. Memoise the string so a
+     search keystroke that narrows 173 -> 19 -> 12 games re-serialises only the new entries instead
+     of all 173 every time. Keyed by the saved-pressed state so the heart stays correct. */
+  const cardCache=new Map();
+  const card=(g,pos=100,section)=>{
+    const key=g.url+'|'+(pos<8?'1':'0')+'|'+(section||'')+'|'+(saved.has(g.slug)?'1':'0');
+    let html=cardCache.get(key);
+    if(html)return html;
+    html='<div class="zip-item"><a class="pk-card" href="'+g.url+'" aria-label="'+esc(g.name+(g.editionLabel?' · '+g.editionLabel:''))+'" title="'+esc(g.name)+'">'+(g.editionLabel?'<span class="edition-tag">'+esc(g.editionLabel)+'</span>':'')+'<div class="pk-art">'+art(g.editionOf||g.slug,pos,section)+'</div><span class="pk-title">'+esc(g.name)+'</span></a><button class="zip-save" type="button" data-save="'+g.slug+'" aria-label="Save '+esc(g.name)+'" aria-pressed="'+saved.has(g.slug)+'">'+icon('heart')+'</button></div>';
+    if(cardCache.size>2000)cardCache.clear();
+    cardCache.set(key,html);
+    return html;
+  };
   const row=(id,title,list,c='')=>'<section id="'+id+'" class="gz-pk-row '+c+'"><h2>'+title+'</h2><div class="zip-grid">'+list.map(g=>card(g,100,id)).join('')+'</div></section>';
   const view=history.state?.gzCatalog;
   const hero=find('gz-pk-hero');
@@ -202,8 +214,22 @@
     sort.hidden=list.length<2;
   }
   const goTop=()=>window.scrollTo({top:0,behavior:'instant'});
-  q.addEventListener('input',()=>{savedOnly=false;refresh();goTop()});
-  q.addEventListener('keydown',e=>{if(!e.isComposing&&e.keyCode!==229&&e.key==='Enter'&&q.value.trim())results.querySelector('a.pk-card')?.click()});
+  /* INP fix (2027-01-01): each keystroke re-ran refresh() synchronously, rebuilding the whole result
+     grid with <img> cards. On Android 9-11 (the largest mobile cohort, 55% of mobile PV) that cost
+     400ms+ per key — the home page's p75 INP of 224-316ms in BI was this handler. Yield the search
+     work off the input event: render after the frame so the key paints first. IME composition
+     (keyCode 229 / isComposing) must not refresh mid-composition. */
+  let pendingSearch=0;
+  function scheduleSearch(){
+    if(pendingSearch)return;
+    // setTimeout (not rAF): rAF callbacks run BEFORE paint, so the heavy rebuild would still
+    // delay the frame that shows the typed character. A 0ms timeout lets that frame paint first.
+    pendingSearch=setTimeout(()=>{pendingSearch=0;if(!q.__composing)refresh()},0);
+  }
+  q.addEventListener('compositionstart',()=>{q.__composing=true});
+  q.addEventListener('compositionend',()=>{q.__composing=false;scheduleSearch()});
+  q.addEventListener('input',()=>{savedOnly=false;scheduleSearch()});
+  q.addEventListener('keydown',e=>{if(!e.isComposing&&e.keyCode!==229&&e.key==='Enter'&&q.value.trim()){if(pendingSearch){clearTimeout(pendingSearch);pendingSearch=0}refresh();results.querySelector('a.pk-card')?.click()}});
   document.addEventListener('keydown',e=>{
     if(e.isComposing||e.keyCode===229)return;
     if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();q.focus();q.select()}

@@ -78,6 +78,23 @@
     // auto-hide after 25s if ignored
     setTimeout(function () { if (el.parentNode && !el.contains(document.activeElement)) el.remove(); }, 25000);
   }
+  /* Start attribution (2027-01-01). Phase alone is NOT a start: 5 of 10 sampled Cocos games report
+     phase 'playing' the moment the scene mounts, with no user input at all (void-fix-the-typo,
+     neon-ink-word-defense, void-merge-tower-defense, pixel-kitty-match-3d, void-mahjong-slide-pair).
+     That inflated game_start for indexers and bounced visitors (void-zuma-marble-blast: 52 starts /
+     7d, almost all of them non-players) and corrupted KPI I and J. Require a real pointer or key
+     event inside the game surface BEFORE the first 'playing' counts. If the game is already playing
+     on load, the start is attributed to the player's first input — not to page load. */
+  var interacted = 0, interactedAt = 0;
+  function gameSurface(el) {
+    return !!(el && el.closest && el.closest('canvas, #card, #card button, #toolbar, #touch, .gz-pk-canvas-wrap, [class*="touch"], [class*="controls"], [class*="hud"], #game, .game-root, #GameCanvas'));
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab|Escape|CapsLock)$/.test(e.key || '')) return;
+      if (!interacted && gameSurface(e.target)) { interacted = 1; interactedAt = performance.now(); }
+    }, { capture: true, passive: true });
+  });
   var n = 0;
   var t = setInterval(function () {
     try {
@@ -85,12 +102,12 @@
       if (!om || typeof om.getState !== 'function') { if (++n > 120) clearInterval(t); return; }
       var s = om.getState(); var ph = s && s.phase;
       // play telemetry for the 170 non-boutique pages (gz-growth.js only ships on 2048/tetris/magic-sort):
-      // first time the universal phase contract says 'playing' == the player actually started a round.
-      if (ph === 'playing' && !playLogged) {
+      // 'playing' + a real input on the game surface == the player actually started a round.
+      if (ph === 'playing' && !playLogged && interacted) {
         playLogged = true;
-        try { if (window.gzAnalytics && window.gzAnalytics.track) { window.gzAnalytics.track('game_ready', { ready_ms: Math.round(performance.now()), src: 'end-rec' }); window.gzAnalytics.track('game_start', { action: 'phase', src: 'end-rec' }); } } catch (e) {}
+        try { if (window.gzAnalytics && window.gzAnalytics.track) { window.gzAnalytics.track('game_ready', { ready_ms: Math.round(interactedAt || performance.now()), src: 'end-rec' }); window.gzAnalytics.track('game_start', { action: 'phase', src: 'end-rec', input: 1 }); } } catch (e) {}
       }
-      if (ph === 'playing') lastPhase = 'playing';
+      if (ph === 'playing' && interacted) lastPhase = 'playing';
       if ((ph === 'win' || ph === 'loss') && lastPhase === 'playing') { show(); clearInterval(t); }
       if (++n > 720) clearInterval(t);   // 6 min cap
     } catch (e) { if (++n > 120) clearInterval(t); }
